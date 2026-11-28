@@ -4,6 +4,9 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import MagicMock
+
+import pytest
 
 import scripts.run_named_tunnel as tunnel
 from src.no_window import NEW_GROUP_NO_WINDOW
@@ -47,3 +50,27 @@ def test_spawn_cloudflared_gets_its_own_process_group(tmp_path, monkeypatch):
     monkeypatch.setattr(tunnel.subprocess, "Popen", fake_popen)
     tunnel._spawn_cloudflared(tmp_path / "cloudflared.yml")
     assert calls["kwargs"]["creationflags"] == NEW_GROUP_NO_WINDOW
+
+
+@pytest.mark.parametrize(
+    ("platform", "code", "listening"),
+    [
+        ("win32", 0, True),
+        ("win32", 10061, False),  # refused
+        ("win32", 10035, False),  # still unanswered at the probe timeout
+        ("darwin", 0, True),
+        ("darwin", 61, False),
+        ("darwin", 35, False),
+        ("linux", 0, True),
+        ("linux", 111, False),
+        ("linux", 11, False),
+    ],
+)
+def test_have_listener_reads_each_platforms_connect_result(monkeypatch, platform, code, listening):
+    fake_socket = MagicMock()
+    connect_ex = fake_socket.socket.return_value.__enter__.return_value.connect_ex
+    connect_ex.return_value = code
+    monkeypatch.setattr(tunnel, "socket", fake_socket)
+
+    assert tunnel._have_listener(8502) is listening
+    connect_ex.assert_called_once_with(("127.0.0.1", 8502))

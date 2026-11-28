@@ -12,6 +12,7 @@ shape        = "webapp-tray"
 depends_on   = ["local-llm-hub", "voice-transcriber"]
 
 [vendored]
+probe_fake_ratchet = { src = "scripts/probe_fake_ratchet.py", sha = "660fa8273ada93f4f4d2c17a2d89deb1031f3c0d", dest = "scripts/probe_fake_ratchet.py" }
 windows_only_ratchet = { src = "scripts/windows_only_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/windows_only_ratchet.py" }
 single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
 home-head = { src = "app/webapp/static/_vendored/home-head", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/home-head" }
@@ -262,6 +263,15 @@ paths    = ["app/webapp/static/**"]
 # docs/windows-only-ratchet.md.
 [windows_only_ratchet]
 enabled = true
+
+# [probe_fake_ratchet] -- scripts/probe_fake_ratchet.py fails when a probe module below
+# lacks a test that fakes each platform's probe output (win32, darwin), beyond
+# .ratchets/probe-fake.json, or when the branch changes one with no change to a test that
+# reaches it. Vendored probes stay out: their fakes belong to the scaffold. Exit 3 is
+# "not confirmed", never clean. Mechanism: project-scaffolding docs/probe-fake-ratchet.md.
+[probe_fake_ratchet]
+enabled = true
+probes  = ["app/tray/manager.py", "src/net.py", "scripts/run_named_tunnel.py"]
 
 # [request_budget_ratchet] -- scripts/request_budget_ratchet.py (with its reader
 # scripts/request_budget_scan.py) fails when a fixed-rate browser poll that reaches the server,
