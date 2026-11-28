@@ -1,8 +1,11 @@
-"""Unit tests for src.net's whisper host-hint and audio-health helpers."""
+"""Unit tests for src.net's port probe and its whisper host-hint and audio-health helpers."""
+
+from unittest.mock import MagicMock
 
 import httpx
+import pytest
 
-from src.net import whisper_host_hint, whisper_route_ok
+from src.net import is_port_open, whisper_host_hint, whisper_route_ok
 
 
 def _response(status_code: int, **kwargs) -> httpx.Response:
@@ -88,3 +91,28 @@ def test_route_not_ok_when_nothing_listens(monkeypatch):
 
     monkeypatch.setattr("src.net.httpx.get", fake_get)
     assert whisper_route_ok("http://hub:8000") is False
+
+
+# What `socket.create_connection` does per platform: connects, raises the platform's
+# refused error, or times out.
+@pytest.mark.parametrize(
+    ("platform", "error", "is_open"),
+    [
+        ("win32", None, True),
+        ("win32", ConnectionRefusedError(10061, "No connection could be made"), False),
+        ("win32", TimeoutError("timed out"), False),
+        ("darwin", None, True),
+        ("darwin", ConnectionRefusedError(61, "Connection refused"), False),
+        ("darwin", TimeoutError("timed out"), False),
+        ("linux", None, True),
+        ("linux", ConnectionRefusedError(111, "Connection refused"), False),
+        ("linux", TimeoutError("timed out"), False),
+    ],
+)
+def test_is_port_open_reads_each_platforms_connect_outcome(monkeypatch, platform, error, is_open):
+    fake_socket = MagicMock()
+    fake_socket.create_connection.side_effect = error
+    monkeypatch.setattr("src.net.socket", fake_socket)
+
+    assert is_port_open("http://127.0.0.1:8000") is is_open
+    fake_socket.create_connection.assert_called_once_with(("127.0.0.1", 8000), timeout=1.5)

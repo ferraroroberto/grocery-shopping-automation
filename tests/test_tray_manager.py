@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 from cryptography import x509
@@ -132,3 +133,35 @@ def test_renew_tailscale_cert_logs_a_clean_check_at_info_level(
     with caplog.at_level("INFO", logger=manager_module.__name__):
         _renew_tailscale_cert()
     assert "Tailscale cert renewed." in caplog.text
+
+
+# `connect_ex` results per platform: listening, refused, and still unanswered when the
+# 0.2 s probe timeout ends (Windows retries a refused loopback connect for longer than that).
+@pytest.mark.parametrize(
+    ("platform", "code", "in_use"),
+    [
+        ("win32", 0, True),
+        ("win32", 10061, False),
+        ("win32", 10035, False),
+        ("darwin", 0, True),
+        ("darwin", 61, False),
+        ("darwin", 35, False),
+        ("linux", 0, True),
+        ("linux", 111, False),
+        ("linux", 11, False),
+    ],
+)
+def test_is_port_in_use_reads_each_platforms_connect_result(
+    monkeypatch: pytest.MonkeyPatch, platform: str, code: int, in_use: bool
+) -> None:
+    import app.tray.manager as manager_module
+
+    fake_socket = MagicMock()
+    connect_ex = fake_socket.socket.return_value.__enter__.return_value.connect_ex
+    connect_ex.return_value = code
+    monkeypatch.setattr(manager_module, "socket", fake_socket)
+
+    manager = WebappManager(WebappManagerConfig(host="0.0.0.0", port=8502))
+    assert manager.is_port_in_use() is in_use
+    # The wildcard bind address is not connectable everywhere, so loopback is probed.
+    connect_ex.assert_called_once_with(("127.0.0.1", 8502))
