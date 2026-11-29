@@ -48,3 +48,7 @@ Household grocery inventory + shopping list web app, backed by an Excel file. Pr
 - Flaky leg: the e2e step's WebKit iPhone 13 check (`test_phone_geometry_fits_and_targets_meet_the_floor`) can wedge on the hosted runner. A wedge is a flake, not the diff.
 - CI's only signal beyond the local gate is a clean machine (fresh `.venv` from `requirements.txt`, only the committed `config/*.sample.*` seeded) plus the e2e suite on the hosted runner. Its e2e surface = `app/webapp/static/`, `app/api.py`, `app/webapp/routers/`, `app/middleware.py`, `src/`, `tests/e2e/`, `tests/conftest.py`. A diff touching **none** of these gains nothing from CI.
 - Tests never read live state (Gmail config, processed state, the real spreadsheet); the `smoke_*.py` / `automation_smoke_*.py` scripts drive real stores and stay out of CI.
+
+## Naming
+
+Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`scripts/glossary_ratchet.py`) in the gate fails a new use of a word either lists under _Avoid_.
