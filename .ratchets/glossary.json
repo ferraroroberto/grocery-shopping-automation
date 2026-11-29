@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "README.md", "counts": {"avoided-word": 2}},
+    {"key": "docs/layout.md", "counts": {"avoided-word": 2}},
+    {"key": "docs/project-structure.md", "counts": {"avoided-word": 2}},
+    {"key": "docs/testing.md", "counts": {"avoided-word": 1}},
+    {"key": "scripts/verify-before-ship.ps1", "counts": {"avoided-word": 1}},
+    {"key": "tests/_ratchet_gate_contract.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchet_gates/test_comment_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/ratchet_gates/test_conventions_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/ratchet_gates/test_dead_code_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/ratchet_gates/test_doc_refs_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/ratchet_gates/test_docs_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/ratchet_gates/test_gate_result.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchet_gates/test_instruction_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/ratchet_gates/test_static_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/ratchet_gates/test_structure_ratchet_gate.py", "counts": {"avoided-word": 2}}
+  ]
+}

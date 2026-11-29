@@ -107,6 +107,7 @@ Invoke-Stage "ux surface ratchet" { & $py "scripts/ux_surface_ratchet.py" }
 Invoke-Stage "request budget ratchet" { & $py "scripts/request_budget_ratchet.py" }
 Invoke-Stage "windows-only ratchet" { & $py "scripts/windows_only_ratchet.py" }
 Invoke-Stage "probe fake ratchet" { & $py "scripts/probe_fake_ratchet.py" }
+Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
 
 Write-Host ""
 Write-Host "[PASS] verify-before-ship" -ForegroundColor Green
