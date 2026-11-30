@@ -898,6 +898,10 @@ a.button-tint[data-open-link-page] {
    chevron to a sheet), their text on the row's own 14px inset in the
    full-bleed card; the Data rows act on tap, so they carry no chevron. */
 .settings-group .sheet-link { padding-inline: 10px; }
+/* The vendored Google rows' glyph and chevron at their own sizes: the global
+   .icon box (1em) loads after the component and would otherwise win. */
+.settings-row .settings-row-icon { width: var(--icon-title); height: var(--icon-title); }
+.settings-row .settings-row-chevron { width: var(--icon-inline); height: var(--icon-inline); }
 /* Text size, changed in place: its label, then the vendored segmented control (the
    raised one is the value). One minmax(0, 1fr) track, so Large never widens
    the card. */
