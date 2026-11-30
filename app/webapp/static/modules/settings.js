@@ -1,12 +1,14 @@
 // Settings: inset groups under overline headers
-// (design.md "settings group") — Display, Stores, Data — every row showing its
-// value. Store logins opens its sheet here; Email watch is email.js's sheet;
-// the Data rows act on tap.
+// (design.md "settings group") — Display, Stores, Google, Data — every row
+// showing its value. Store logins opens its sheet here; Email watch is
+// email.js's sheet; Google is the vendored connection group; the Data rows act
+// on tap.
 //
 // The login check reports into its sheet, one row per store, never the
 // error toast: a logged-out store is an exception (an attention chip), not a
 // failure of the command (COLOR-02). The last result is kept on the device, so
 // the row's value survives a reload.
+import { initGoogleConnection } from "../_vendored/google-connection/google-connection.js";
 import { showToast } from "../_vendored/toast/toast.js";
 import { fetchBlob, fetchJson } from "./api.js";
 import { storeLabel } from "./automation.js";
@@ -20,6 +22,18 @@ const LOGINS_ID = "store-logins-sheet";
 const LOGINS_KEY = "grocery.loginCheck";
 
 let checking = false;
+
+// Asked when Settings opens, never on a render: each answer is a live call to
+// Google.
+let google = null;
+
+export function refreshGoogle() {
+  google ??= initGoogleConnection(document.querySelector("#googleConnection"), {
+    fetchJson,
+    glyphs: { gmail: "mail", "gmail-old": "mail" },
+  });
+  google.refresh();
+}
 
 // ------------------------------------------------------------ the pane
 // On every Settings render: each row's value, then the email watch's status.

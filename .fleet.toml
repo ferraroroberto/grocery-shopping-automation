@@ -73,6 +73,11 @@ webapp_serve = { src = "app/webapp/serve.py", sha = "056f31e029e9ca8e6df5dede1a9
 instruction_frontmatter = { src = "scripts/instruction_frontmatter.py", sha = "c5535ac326c398df8f44486f386ff0e0b6d4c61c", dest = "scripts/instruction_frontmatter.py" }
 instruction_repeats = { src = "scripts/instruction_repeats.py", sha = "c5535ac326c398df8f44486f386ff0e0b6d4c61c", dest = "scripts/instruction_repeats.py" }
 no_window = { src = "src/no_window.py", sha = "ade32f799c9102daf72535b4899ab2843f65910b", dest = "src/no_window.py" }
+fleet_root = { src = "src/fleet_root.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/fleet_root.py" }
+google_oauth = { src = "src/google_oauth", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_oauth" }
+google_connection_routes = { src = "src/google_connection_routes.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_connection_routes.py" }
+google-connection = { src = "app/webapp/static/_vendored/google-connection", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "app/webapp/static/_vendored/google-connection" }
+settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "app/webapp/static/_vendored/settings-group" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
 # (scripts/verify-before-ship.ps1) runs scripts/static_ratchet.py through

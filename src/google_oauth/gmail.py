@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import base64
-import html
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -11,7 +10,8 @@ from email.utils import parseaddr, parsedate_to_datetime
 from html.parser import HTMLParser
 from typing import Any, Protocol
 
-GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
+from .errors import safe_error
+
 _SELECTED_HEADERS = (
     "message-id",
     "in-reply-to",
@@ -107,10 +107,6 @@ class NormalizedEmail:
         return value or None
 
 
-class GmailReadError(RuntimeError):
-    """A privacy-safe Gmail failure suitable for logs and status surfaces."""
-
-
 class GmailReadClient(Protocol):
     """Minimal Gmail read surface; implementations must expose no writes."""
 
@@ -151,7 +147,7 @@ class GmailMailbox:
                 threads_total=_optional_int(raw.get("threadsTotal")),
             )
         except Exception as exc:
-            raise GmailReadError(_safe_error_detail(exc)) from exc
+            raise safe_error(exc, "Gmail") from None
 
     def resolve_sources(
         self,
@@ -181,7 +177,7 @@ class GmailMailbox:
                 if label.get("name") and label.get("id")
             }
         except Exception as exc:
-            raise GmailReadError(_safe_error_detail(exc)) from exc
+            raise safe_error(exc, "Gmail") from None
         missing = [name for name in label_names if name not in available]
         if missing:
             raise ValueError(f"{len(missing)} configured Gmail label(s) were not found")
@@ -232,6 +228,27 @@ class GmailMailbox:
         """Retrieve and normalize matching messages, sorted oldest first."""
         return self._retrieve(search, metadata_only=False, limit=limit)
 
+    def search_ids(self, search: GmailSearch) -> list[str]:
+        """Matching message ids only — the cheap first half of an incremental read.
+
+        Callers that already hold some messages can diff these ids against their
+        store and download full content for the genuinely new ones via
+        :meth:`messages_by_ids`, instead of re-fetching every body.
+        """
+        return self._message_ids(search)
+
+    def messages_by_ids(self, message_ids: list[str]) -> list[NormalizedEmail]:
+        """Retrieve and normalize exactly these messages, sorted oldest first."""
+        try:
+            messages = [
+                normalize_message(raw)
+                for raw in self._get_many(list(message_ids), metadata_only=False)
+            ]
+        except Exception as exc:
+            raise safe_error(exc, "Gmail") from None
+        messages.sort(key=lambda message: (message.timestamp, message.message_id))
+        return messages
+
     def close(self) -> None:
         """Release the underlying HTTP transport."""
         self._client.close()
@@ -243,7 +260,7 @@ class GmailMailbox:
                 label_ids=list(search.label_ids) or None,
             )
         except Exception as exc:
-            raise GmailReadError(_safe_error_detail(exc)) from exc
+            raise safe_error(exc, "Gmail") from None
 
     def _retrieve(
         self,
@@ -259,17 +276,32 @@ class GmailMailbox:
             if limit is not None:
                 message_ids = message_ids[:limit]
             messages = [
-                normalize_message(
-                    self._client.get_message(message_id, metadata_only=metadata_only)
-                )
-                for message_id in message_ids
+                normalize_message(raw)
+                for raw in self._get_many(message_ids, metadata_only=metadata_only)
             ]
-        except GmailReadError:
-            raise
         except Exception as exc:
-            raise GmailReadError(_safe_error_detail(exc)) from exc
+            raise safe_error(exc, "Gmail") from None
         messages.sort(key=lambda message: (message.timestamp, message.message_id))
         return messages
+
+    def _get_many(
+        self, message_ids: list[str], *, metadata_only: bool
+    ) -> list[dict[str, Any]]:
+        """Fetch raw messages, batched when the client supports it.
+
+        ``get_messages`` is an optional acceleration, not part of the minimal
+        :class:`GmailReadClient` protocol — portable implementations and test
+        fakes stay one-method simple, while the official adapter collapses a
+        window of sequential GETs into a few batch round-trips.
+        """
+        bulk = getattr(self._client, "get_messages", None)
+        if callable(bulk):
+            result: list[dict[str, Any]] = bulk(message_ids, metadata_only=metadata_only)
+            return result
+        return [
+            self._client.get_message(message_id, metadata_only=metadata_only)
+            for message_id in message_ids
+        ]
 
 
 def normalize_message(raw: dict[str, Any]) -> NormalizedEmail:
@@ -307,19 +339,6 @@ def masked_email_address(address: str) -> str:
     return f"{visible}***@{domain}" if domain else "***"
 
 
-def _safe_error_detail(exc: Exception) -> str:
-    status = getattr(getattr(exc, "resp", None), "status", None)
-    if status == 401:
-        return "OAuth token is invalid or expired"
-    if status == 403:
-        return "Gmail API permission or quota denied"
-    if status == 429:
-        return "Gmail API quota exceeded"
-    if isinstance(exc, FileNotFoundError):
-        return str(exc)
-    return f"Gmail API request failed ({type(exc).__name__})"
-
-
 def _optional_int(value: Any) -> int | None:
     return int(value) if value is not None else None
 
@@ -355,12 +374,27 @@ def _message_body(payload: dict[str, Any]) -> str:
     return "\n\n".join(part for part in (plain or rich) if part).strip()
 
 
+# HTMLParser hands the CSS/JS inside these to handle_data; it is not message text.
+_NON_TEXT_TAGS = frozenset({"style", "script"})
+
+
 class _TextExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in _NON_TEXT_TAGS:
+            self._skip_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in _NON_TEXT_TAGS and self._skip_depth:
+            self._skip_depth -= 1
 
     def handle_data(self, data: str) -> None:
+        if self._skip_depth:
+            return
         value = data.strip()
         if value:
             self.parts.append(value)
@@ -368,7 +402,7 @@ class _TextExtractor(HTMLParser):
 
 def _html_to_text(value: str) -> str:
     parser = _TextExtractor()
-    parser.feed(html.unescape(value))
+    parser.feed(value)
     return re.sub(r"\s+([.,;:!?])", r"\1", " ".join(parser.parts))
 
 

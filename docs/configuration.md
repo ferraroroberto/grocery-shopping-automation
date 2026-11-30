@@ -57,11 +57,10 @@ Manual smoke check:
 
 The app can read order-confirmation emails (read-only `gmail.readonly` scope)
 to catch items a store dropped from an order, via the vendored
-`src/gmail_readonly/` component (see `src/automation/README.md`'s "Order-confirmation
-email check" section for the full setup, matching, and notification details).
-Copy `auth/gmail/credentials.json` + `auth/gmail/token.json` from the
-`whatsapp-radar` sister repo (same account, same scope) and
-`config/gmail_config.sample.json` → gitignored `config/gmail_config.json`.
+`src/google_oauth/` component (see `src/automation/README.md`'s "Order-confirmation
+email check" section for matching and notification details). Copy
+`config/gmail_config.sample.json` → gitignored `config/gmail_config.json`, and
+connect the app to Google (below).
 
 The PWA's ⚙️ Settings (the header gear) drives this via the **Email watch** row and its sheet: pick the
 monitored senders (each mapped to a store), switch automatic polling on/off
@@ -75,6 +74,34 @@ Manual smoke check:
 ```powershell
 & .\.venv\Scripts\python.exe tests\smoke_email_check.py [store]
 ```
+
+### Connecting to Google
+
+The fleet has one Google OAuth client, and each app holds its own token. The
+client is a Google Cloud **Desktop app** file kept outside every repo at
+`~/.config/fleet/google/oauth_client.json`; this app carries no copy of it
+(location, overrides and rules:
+[google-oauth.md](https://github.com/ferraroroberto/project-scaffolding/blob/main/docs/google-oauth.md)).
+
+Run the consent once, from the app's folder on the computer it runs on. It opens
+Google's sign-in in a browser and saves the app's own token with the one scope
+it needs, `gmail.readonly`:
+
+```powershell
+.venv\Scripts\python.exe -m src.google_oauth --token auth\google\gmail_token.json --scope gmail.readonly
+```
+
+**Until it has been run**, the app reads the old token, `auth/gmail/token.json`
+(or the file `GMAIL_TOKEN_PATH` in `.env` names), so the email check keeps
+working. Only a missing `auth/google/gmail_token.json` falls back: an expired or
+unreadable one is shown as it is. Once the new token is there the old one is
+never read, and `auth/gmail/` can be deleted.
+
+**Settings → Google** shows the state, asked each time Settings opens: **Gmail**
+is this app's own connection (`Missing` until the consent), and **Gmail (old
+token)** appears under it while the old token stands in. A row opens the masked
+account, the permission, the last use and, when not connected, the command
+above.
 
 ## 📊 Data Format
 

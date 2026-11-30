@@ -32,7 +32,7 @@ from src.automation.item_matching import (
 from src.automation.item_matching import normalize as _normalize_text
 from src.data import purchase_logs_dir as default_purchase_logs_dir
 from src.gmail_config import build_gmail_mailbox, load_monitored_senders
-from src.gmail_readonly import GmailReadError, GmailSender, NormalizedEmail
+from src.google_oauth import GmailSender, NormalizedEmail
 from src.notify_config import build_notify_notifier
 
 logger = logging.getLogger("email_check")
@@ -93,7 +93,7 @@ class ProcessedEntry:
     that can observe that message id.
 
     It is `NormalizedEmail.timestamp` verbatim — always a UTC-normalized ISO
-    string (`src.gmail_readonly.core._message_timestamp`), so it orders
+    string (`src.google_oauth.gmail.normalize_message`), so it orders
     lexicographically, exactly as the `max()` over candidates already relies
     on. Comparing it against any other clock would need parsing first.
     """
@@ -219,7 +219,7 @@ def _fetch_candidates(mailbox, senders) -> tuple[list, Optional[str]]:
         candidates = []
         for source in sources:
             candidates.extend(mailbox.messages(source.search, limit=_MAX_MESSAGES_PER_SOURCE))
-    except (GmailReadError, ValueError) as exc:
+    except (RuntimeError, ValueError) as exc:  # every google_oauth failure is a RuntimeError
         return [], f"Gmail fetch failed: {exc}"
     finally:
         mailbox.close()
@@ -300,7 +300,7 @@ def check_latest_confirmation(
 
     try:
         mailbox = build_gmail_mailbox()
-    except (GmailReadError, FileNotFoundError, RuntimeError) as exc:
+    except (OSError, RuntimeError) as exc:
         return ConfirmationCheckResult(store, checked=False, reason=f"Gmail connection failed: {exc}")
 
     candidates, fetch_error = _fetch_candidates(mailbox, senders)

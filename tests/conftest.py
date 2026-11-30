@@ -32,12 +32,15 @@ if not Path(os.environ.get(_USAGE_DIR_ENV, "")).name.startswith("grocery-usage-"
 os.environ["APP_PASSWORD_FILE"] = str(Path(tempfile.mkdtemp(prefix="grocery-password-")) / "app_password.json")
 
 import src.data as data  # noqa: E402
+import src.gmail_config as gmail_config  # noqa: E402
 from app.api import app  # noqa: E402
 from src.inventory_extract import ExtractionResult
 from tests.e2e._surface import pytest_collection_modifyitems  # noqa: E402,F401
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = REPO_ROOT / "tests" / "fixtures" / "list_test_fixture.xlsx"
+# A folder no token is ever written to.
+_NO_GOOGLE_TOKENS = Path(tempfile.mkdtemp(prefix="grocery-google-"))
 
 
 @pytest.hookimpl(hookwrapper=True)
@@ -45,6 +48,15 @@ def pytest_runtest_makereport(item, call):
     """Keep each phase's report on the item so a fixture can tell, at teardown, that its test failed."""
     report = (yield).get_result()
     setattr(item, f"rep_{report.when}", report)
+
+
+@pytest.fixture(autouse=True)
+def no_live_google_token(monkeypatch):
+    """No test reads a real Google token: opening Settings would then call Google."""
+    monkeypatch.setattr(gmail_config, "load_dotenv", lambda **_: False)
+    monkeypatch.delenv("GMAIL_TOKEN_PATH", raising=False)
+    monkeypatch.setattr(gmail_config, "APP_TOKEN_PATH", _NO_GOOGLE_TOKENS / "gmail_token.json")
+    monkeypatch.setattr(gmail_config, "LEGACY_TOKEN_PATH", _NO_GOOGLE_TOKENS / "token.json")
 
 
 @pytest.fixture(autouse=True)

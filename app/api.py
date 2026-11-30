@@ -19,6 +19,7 @@ from app.webapp.routers import (
     audio,
     automation,
     email,
+    google,
     inventory,
     product_search,
     restart,
@@ -82,6 +83,7 @@ for _router in (
     audio.router,
     voice.router,
     email.router,
+    google.router,
     usage.router,
     restart.router,
 ):
