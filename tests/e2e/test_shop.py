@@ -43,7 +43,7 @@ def _check_carts_glance(page, shop_tab):
     assert page.locator("#pane-shopping > :nth-child(2)").get_attribute("id") == "fill-carts-host"
     rows = fill.locator("#carts-stores .action-row")
     assert rows.locator(".action-row-title").all_inner_texts() == ["Ametller Origen", "Mercadona"]
-    assert rows.nth(1).locator(".chip[data-tone='danger']").inner_text() == "1 not in cart"
+    assert rows.nth(1).locator(".status-chip[data-tone='danger']").inner_text() == "1 not in cart"
     assert "1 in cart" in rows.nth(1).locator(".action-row-meta").inner_text()
     assert fill.locator("#carts-last-fill").inner_text() == "Last fill Tue 6 Oct"
     assert page.locator("#shop-context").inner_text().startswith("1 not in cart")
@@ -194,12 +194,12 @@ def _assert_history_lists_every_item(phone, sheet) -> None:
     days = sheet.locator(".fill-day")
     assert days.locator(".fill-day-title").all_inner_texts() == ["Wed 14 Oct · 19:17", "Wed 7 Oct · 18:00"]
     assert [d.get_attribute("open") is not None for d in days.all()] == [True, False]
-    assert sheet.locator(".chip", has_text="Done").count() == 0
+    assert sheet.locator(".status-chip", has_text="Done").count() == 0
     newest = days.first.locator(".fill-store")
     assert newest.locator(".fill-store-name").all_inner_texts() == ["Carrefour", "Mercadona"]
     assert "2 in cart" in newest.first.inner_text() and "Clean cart" in newest.first.inner_text()
-    assert newest.first.locator(".chip[data-tone='attention']").inner_text() == "1 not confirmed"
-    assert newest.nth(1).locator(".chip[data-tone='danger']").inner_text() == "1 not in cart"
+    assert newest.first.locator(".status-chip[data-tone='attention']").inner_text() == "1 not confirmed"
+    assert newest.nth(1).locator(".status-chip[data-tone='danger']").inner_text() == "1 not in cart"
 
     def group(store, label):
         return store.locator(".fill-group", has=phone.locator(".fill-group-head span:first-child", has_text=re.compile(f"^{label}$")))
@@ -270,7 +270,7 @@ def test_fill_history_and_mark_done_on_a_phone(pw, server, tmp_path, monkeypatch
         phone.locator("#toast").filter(has_text="Marked done. Still in History.").wait_for()
         mark.wait_for(state="hidden")
         assert fill.locator("#carts-last-fill").inner_text() == "Last fill Wed 14 Oct · done"
-        assert fill.locator("#carts-stores .chip").count() == 0
+        assert fill.locator("#carts-stores .status-chip").count() == 0
         assert "in cart" not in fill.locator("#carts-stores").inner_text()
         assert not phone.locator("#shop-context").inner_text().startswith("1 not in cart")
         assert phone.locator("nav.tabs [data-tab='shopping'] .tab-badge").count() == 0
@@ -283,8 +283,8 @@ def test_fill_history_and_mark_done_on_a_phone(pw, server, tmp_path, monkeypatch
 
         # History keeps the cleared fill, with its outcome and a Done chip.
         sheet = open_fill_history(phone)
-        assert sheet.locator(".fill-day").first.locator(".chip", has_text="Done").count() == 1
-        assert sheet.locator(".fill-day").first.locator(".chip[data-tone='danger']").inner_text() == "1 not in cart"
+        assert sheet.locator(".fill-day").first.locator(".status-chip", has_text="Done").count() == 1
+        assert sheet.locator(".fill-day").first.locator(".status-chip[data-tone='danger']").inner_text() == "1 not in cart"
         surface(phone, "shop.fill-history-done")
         phone.keyboard.press("Escape")
         sheet.wait_for(state="hidden")

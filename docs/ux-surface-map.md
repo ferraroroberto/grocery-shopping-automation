@@ -519,18 +519,18 @@ flowchart LR
 
 ### `audit.manual` Manual view
 
-- **Root:** none — zone pills and rows rendered into the Audit tab's body, which audit.tab roots.
+- **Root:** none — zone chips and rows rendered into the Audit tab's body, which audit.tab roots.
 - **Reach:**
   - the Manual segment
   - Find in Manual from a Voice mention
 - **Holds:**
-  - a swipeable line of zone pills, then the zone's kept items (target above 0) in name order
+  - a swipeable line of zone chips, then the zone's kept items (target above 0) in name order
   - one in-stock stepper per row, with the target in its meta line
 - **Does:**
   - the stepper changes the in-stock count and saves at once
   - a row opens the item sheet, where the target is edited
 - **States:**
-  - a search looks in every zone and drops the pills, with the zone leading the meta
+  - a search looks in every zone and drops the chips, with the zone leading the meta
   - a phrase as it was said matches by word, so dos yogures de fresa finds yogur fresa
   - an empty zone shows No items in this zone, an empty search shows No matching items
 - **Leads to:** [Item sheet](#itemsitem-sheet-item-sheet) (a row)
@@ -779,7 +779,7 @@ flowchart LR
   - the Prices row of This week
 - **Holds:**
   - the Monthly cost glance
-  - an Items card with a count, the search, All and Needs checking and Checked filters, a store filter and two switches (Only items I buy, Show all stores)
+  - an Items card with a count, the search, All and Needs checking and Checked filters, a store chip filter and two switches (Only items I buy, Show all stores)
   - one row per item with its review chip, a what-if store picker and the store links as pills under it
 - **Does:**
   - the what-if picks are local, nothing is written until Review and apply posts them

@@ -150,7 +150,7 @@ def _check_store_filter(page):
     assert page.locator(".store-row").count() == 1
     assert "Carrefour" in page.locator(".store-row").first.inner_text()
     page.click(_STORE_PILL.format("ametller"))
-    ametller = int(page.locator(f"{_STORE_PILL.format('ametller')} .pill-count").inner_text())
+    ametller = int(page.locator(f"{_STORE_PILL.format('ametller')} .chip-count").inner_text())
     assert page.locator(".store-row").count() == 1 + ametller
     page.click(_STORE_PILL.format("carrefour"))
     page.click(_STORE_PILL.format("ametller"))
@@ -167,7 +167,7 @@ def _check_only_items_i_buy(page, server, all_rows):
     page.wait_for_function(f"document.querySelectorAll('.store-row').length === {len(bought)}")
     assert zero_row.count() == 0
     mercadona = sum(i["super"] == "mercadona" for i in bought)
-    assert page.locator(f"{_STORE_PILL.format('mercadona')} .pill-count").inner_text() == str(mercadona)
+    assert page.locator(f"{_STORE_PILL.format('mercadona')} .chip-count").inner_text() == str(mercadona)
     page.click("[data-stores-targetonly]")
     page.wait_for_function(f"document.querySelectorAll('.store-row').length === {all_rows}")
     assert zero_row.count() == 1
@@ -194,7 +194,7 @@ def _filter_needs_checking(page):
     assert page.locator(".store-row").count() == 1
     # The reason is the one status chip, in the attention tone (#254), and the
     # Items header names the exception instead of the mode.
-    assert burger.locator(".chip[data-tone='attention']").inner_text().startswith("Moved store")
+    assert burger.locator(".status-chip[data-tone='attention']").inner_text().startswith("Moved store")
     assert page.locator("#items-context").inner_text() == "1 needs checking"
     return burger
 
@@ -266,7 +266,7 @@ def _open_price_editor(page, burger, dialog):
 
 def _override_and_reset_price(page, dialog, carrefour_chip, total):
     dialog.locator("[data-review-form='carrefour'] button[type='submit']").click()
-    dialog.locator("tr[data-review-store='carrefour'] .chip:has-text('yours')").wait_for()
+    dialog.locator("tr[data-review-store='carrefour'] .status-chip:has-text('yours')").wait_for()
     page.wait_for_function(
         "(before) => document.querySelector('.stores-total strong')?.textContent !== before", arg=total,
     )
@@ -276,7 +276,7 @@ def _override_and_reset_price(page, dialog, carrefour_chip, total):
     page.wait_for_function(
         "(before) => document.querySelector('.stores-total strong')?.textContent === before", arg=total,
     )
-    assert dialog.locator(".chip:has-text('yours')").count() == 0
+    assert dialog.locator(".status-chip:has-text('yours')").count() == 0
 
 
 def _check_needs_checking_and_quantity(dialog):

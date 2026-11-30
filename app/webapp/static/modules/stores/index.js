@@ -94,7 +94,6 @@ export async function onStoresClick(event) {
     const on = !local.stores.includes(key);
     local.stores = on ? [...local.stores, key] : local.stores.filter((k) => k !== key);
     writeStored(STORE_FILTER_KEY, local.stores);
-    store.classList.toggle("active", on);
     store.setAttribute("aria-pressed", String(on));
     paintList();
     return;

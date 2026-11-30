@@ -143,9 +143,9 @@ function storeFilterMarkup(inUse = storesInUse()) {
   const selected = selectedStores(inUse);
   const keys = [...inUse].sort((a, b) => storeName(a).localeCompare(storeName(b)));
   if (!keys.length) return "";
-  return `<div class="pills stores-filter" role="group" aria-labelledby="stores-store-label"><span class="stores-filter-label" id="stores-store-label">Store</span>${keys.map((key) => {
+  return `<div class="chip-group stores-filter" role="group" aria-labelledby="stores-store-label"><span class="stores-filter-label" id="stores-store-label">Store</span>${keys.map((key) => {
     const on = selected.includes(key);
-    return `<button type="button" class="pill${on ? " active" : ""}" aria-pressed="${on}" data-track="prices.store-pill" data-stores-store="${esc(key)}">${esc(storeName(key))} <span class="pill-count">${counts[key] || 0}</span></button>`;
+    return `<button type="button" class="chip" aria-pressed="${on}" data-track="prices.store-pill" data-stores-store="${esc(key)}">${esc(storeName(key))} <span class="chip-count">${counts[key] || 0}</span></button>`;
   }).join("")}</div>`;
 }
 

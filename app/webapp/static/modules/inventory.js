@@ -26,11 +26,10 @@ export function valueRow(item, cols, { zone = true } = {}) {
   });
 }
 
+// The zone strip: the vendored chips on one swipeable line, one zone pressed.
 function zoneTabs() {
-  // .pills, not .tabs — the vendored nav owns the .tabs class app-wide.
-  // zone-pills keeps all zones on one swipeable line.
-  return `<div class="pills zone-pills">${state.payload.summary.zones.map((zone) =>
-    `<button type="button" class="pill ${zone === state.zone ? "active" : ""}" data-track="inventory.zone" data-zone="${html(zone)}" data-user-content>${html(zone)}</button>`,
+  return `<div class="chip-group chip-group--scroll" role="group" aria-label="Zones">${state.payload.summary.zones.map((zone) =>
+    `<button type="button" class="chip" aria-pressed="${zone === state.zone}" data-track="inventory.zone" data-zone="${html(zone)}" data-user-content>${html(zone)}</button>`,
   ).join("")}</div>`;
 }
 
