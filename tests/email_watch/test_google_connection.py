@@ -22,7 +22,6 @@ from src.gmail_config import MonitoredSender
 from src.google_connection_routes import connection_payload
 from src.google_oauth import GMAIL_READONLY, build_gmail_client
 
-
 # Read at import, before the suite's isolation points it at a temp folder.
 _DEFAULT_APP_TOKEN = gmail_config.APP_TOKEN_PATH
 
