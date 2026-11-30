@@ -68,7 +68,7 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     surface(page, "settings.store-logins")
     logins.locator("#check-logins").click()
     logins.locator(".login-rows .action-row").nth(1).wait_for()
-    assert logins.locator(".login-rows .chip[data-tone='attention']").inner_text() == "Logged out"
+    assert logins.locator(".login-rows .status-chip[data-tone='attention']").inner_text() == "Logged out"
     assert logins.locator(".login-ok").count() == 1
     surface(page, "settings.store-logins-checked")
     page.wait_for_function("document.querySelector('#toast')?.textContent === '1 store logged out'")

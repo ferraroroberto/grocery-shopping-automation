@@ -90,10 +90,10 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 /* The same expansion for every control drawn at --control-h: (36 - 44) / 2 = -4px
    a side. Neighbours keep >= 8px between them (--space-sm) so the expanded
    rectangles touch but never overlap. */
-:is(.pill, .store-chip, .button-surface) {
+:is(.store-chip, .button-surface) {
   position: relative;
 }
-:is(.pill, .store-chip, .button-surface)::before {
+:is(.store-chip, .button-surface)::before {
   content: "";
   position: absolute;
   inset: calc((var(--control-h) - var(--hit-min)) / 2);
@@ -143,36 +143,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 }
 .toolbar #items-add[hidden] { display: none; }
 
-/* --------------------------------------------------------- sub-mode pills */
-.pills { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-/* Zone pills: ONE compact swipeable line — six zones wrapped to two rows and
-   ate the screen. Scrollbar hidden; overflow affords the swipe. */
-.zone-pills {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.zone-pills::-webkit-scrollbar { display: none; }
-.zone-pills .pill { flex: none; padding: 0 12px; }
+/* ------------------------------------------------------------- fields */
 /* The vendored native field recipes are drawn at --control-h; a field uses real
    44px geometry (--field-h) since an input / select cannot carry a ::before. */
 .input-native, .select-native { height: var(--field-h); }
 .select-native { width: 100%; }
-.pill {
-  min-height: var(--control-h);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  padding: 0 14px;
-  font-size: var(--font-label);
-  font-weight: 600;
-}
-.pill.active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
 
 /* ------------------------------------------------------------- surfaces */
 .card {
@@ -212,7 +187,7 @@ h3 { font-size: var(--font-body); font-weight: 600; }
 
 /* Every stack in the pane chain pins its single track to minmax(0, 1fr):
    an implicit `auto` track takes the min-content of its widest item
-   (grid items default to min-width:auto), so the zone-pills' no-wrap row
+   (grid items default to min-width:auto), so the zone strip's no-wrap row
    was silently widening .pane-body → .pane past the viewport and
    the WHOLE PAGE scrolled horizontally on the phone — its own
    overflow-x:auto never got the chance to scroll. */
@@ -418,8 +393,9 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
 }
 .candidate-actions { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-xs); }
 /* The one status chip (design.md "status chip"; dom.js chip()): the chip
-   geometry, the tone in data-tone. Exceptions only; success is never a chip. */
-.chip {
+   geometry, the tone in data-tone. Exceptions only; success is never a chip.
+   `.status-chip`, because `.chip` is the vendored toggle chip's class. */
+.status-chip {
   display: inline-block;
   padding: 2px var(--space-sm);
   border-radius: var(--radius-pill);
@@ -431,9 +407,9 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
   white-space: nowrap;
   vertical-align: 0.1em;
 }
-.chip[data-tone="accent"] { background: var(--accent-soft); color: var(--accent-text); }
-.chip[data-tone="attention"] { background: color-mix(in srgb, var(--attention) 16%, transparent); color: var(--attention-text); }
-.chip[data-tone="danger"] { background: var(--danger-soft); color: var(--danger-text); }
+.status-chip[data-tone="accent"] { background: var(--accent-soft); color: var(--accent-text); }
+.status-chip[data-tone="attention"] { background: color-mix(in srgb, var(--attention) 16%, transparent); color: var(--attention-text); }
+.status-chip[data-tone="danger"] { background: var(--danger-soft); color: var(--danger-text); }
 
 /* ------------------------------------------------- Items → Prices */
 /* The glance card: the figure and its delta, the frequency, the one
@@ -524,7 +500,7 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
 .store-chip.is-search, .store-chip.is-suspect { border-style: dashed; }
 /* "Only items I buy" and "Show all stores": each row is a full 44px
    hit-target tall, so the switches' expanded tap areas (26 + 2x9) stack
-   edge to edge and never reach into each other or the pill rows above. */
+   edge to edge and never reach into each other or the chip rows above. */
 .stores-switches { margin: var(--space-sm) 0; }
 .stores-switches .flag-row { min-height: var(--row-sm); }
 
@@ -576,23 +552,13 @@ details[open] > summary .inline-chevron { transform: rotate(90deg); }
 .inline-disclosure[open] > .log { margin-top: var(--space-sm); }
 
 /* All · Needs checking · Checked (a segmented control), then the multi-select
-   Store row — above the show-all switch; the store pills wrap on a phone. */
+   Store row — above the show-all switch; the store chips wrap on a phone. */
 .stores-filter { margin-top: var(--space-sm); }
 /* "Needs checking 12" is wider than a third of a phone card: columns stay equal
    while they fit and grow to their label when they would clip. */
 .segmented.stores-filter { grid-auto-columns: minmax(max-content, 1fr); }
 .segmented-count { font-weight: 400; font-variant-numeric: tabular-nums; }
-.stores-filter .pill { display: inline-flex; align-items: center; gap: var(--space-xs); padding: 0 12px; }
 .stores-filter-label { align-self: center; color: var(--muted); font-size: var(--font-label); font-weight: 600; }
-.pill-count {
-  min-width: 1.6em;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--neutral-soft);
-  font-size: var(--font-caption);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
 
 /* --------------------------------------------------- item sheet
    item-sheet.js on the vendored modal shell: the detail sheet every item row
@@ -723,7 +689,7 @@ a.button-tint[data-open-link-page] {
 }
 .review-stores thead th { border-top: 0; color: var(--muted); font-weight: 600; }
 .review-store-name { display: block; font-weight: 600; }
-.review-cell-store .chip { margin: var(--space-xs) var(--space-xs) 0 0; white-space: nowrap; }
+.review-cell-store .status-chip { margin: var(--space-xs) var(--space-xs) 0 0; white-space: nowrap; }
 .review-cell-product > * { display: block; }
 .review-cell-product > * + * { margin-top: var(--space-xs); }
 .review-product-name { font-weight: 600; }
@@ -742,7 +708,7 @@ a.button-tint[data-open-link-page] {
 }
 .review-url .icon { flex: none; width: var(--icon-inline); height: var(--icon-inline); }
 .review-bench { display: block; color: var(--muted); }
-.review-cell-num .chip { margin-top: var(--space-xs); }
+.review-cell-num .status-chip { margin-top: var(--space-xs); }
 .review-cell-edit { text-align: right; }
 .review-edit-row td { padding: 0 0 var(--space-md); border-top: 0; }
 @media (max-width: 720px) {

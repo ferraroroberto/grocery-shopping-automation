@@ -31,7 +31,7 @@ export function html(value) {
 // (needs you soon) or danger (broken). Exceptions only: a normal state gets no
 // chip, and success is never one. `title` carries the longer reason, if any.
 export function chip(label, tone = "neutral", title = "") {
-  return `<span class="chip" data-tone="${tone}"${title ? ` title="${esc(title)}"` : ""}>${esc(label)}</span>`;
+  return `<span class="status-chip" data-tone="${tone}"${title ? ` title="${esc(title)}"` : ""}>${esc(label)}</span>`;
 }
 
 // A pick-from-a-list field with a "New…" escape hatch, for values that live in

@@ -97,6 +97,21 @@ def _check_named_item_is_never_offered_for_zeroing(page, monkeypatch):
     )
 
 
+def _check_zone_strip_presses_one_zone(page):
+    """The zone strip is the vendored toggle chips on one line: exactly one is
+    pressed, and a tap moves the press and the rows to that zone."""
+    strip = page.locator("#pane-audit .chip-group--scroll[aria-label='Zones']")
+    pressed = strip.locator(".chip[aria-pressed='true']")
+    assert pressed.count() == 1
+    first = pressed.inner_text()
+    other = strip.locator(".chip[aria-pressed='false']").first
+    zone = other.get_attribute("data-zone")
+    assert zone != first
+    other.click()
+    assert pressed.count() == 1 and pressed.get_attribute("data-zone") == zone
+    assert len(set(strip.locator(".chip").evaluate_all("els => els.map((e) => e.offsetTop)"))) == 1
+
+
 @pytest.mark.e2e
 def test_voice_match_apply_and_named_row(page, server, monkeypatch):
     """Audit > Voice: the glance, Record pinned at the pane's foot, then match, then Apply as the one
@@ -161,6 +176,7 @@ def test_voice_match_apply_and_named_row(page, server, monkeypatch):
     page.wait_for_function(
         "b => document.querySelector('#pane-audit .item-row .stepper-value')?.textContent !== b", arg=before)
     page.fill("#search", "")
+    _check_zone_strip_presses_one_zone(page)
 
     # Back on Voice, the review waits as it was left.
     goto_mode(page, "audio")

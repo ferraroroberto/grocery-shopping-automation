@@ -41,7 +41,7 @@ _META_TAILS_JS = """() => [...document.querySelectorAll('.action-row-meta')]
     const bad = [];
     if (!meta.querySelector(':scope > .action-row-meta-text')) bad.push('not split');
     if (box.height > line * 1.6) bad.push('wraps');
-    for (const part of meta.querySelectorAll(':scope > .action-row-meta-tail, :scope > .chip')) {
+    for (const part of meta.querySelectorAll(':scope > .action-row-meta-tail, :scope > .status-chip')) {
       const r = part.getBoundingClientRect();
       if (r.right > box.right + 0.5 || part.scrollWidth > part.clientWidth + 0.5) bad.push('figure cut: ' + part.textContent);
     }
