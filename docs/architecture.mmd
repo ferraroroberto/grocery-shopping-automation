@@ -81,7 +81,8 @@ monthly-cost baseline: set/reset| ROUTERS
     TRANSCRIBE["src/transcribe_client.py\nhub transcribe-role client (audit → whisper) + ffmpeg transcode"]
     NET["src/net.py\nLAN-IP / port-probe helpers"]
     WEBCFG["src/webapp_config.py\ntoken/password remote-access config"]
-    GMAILCFG["src/gmail_config.py\nsender whitelist + store mapping + poller settings"]
+    GMAILCFG["src/gmail_config.py\ntoken choice, sender whitelist,\nstore mapping + poller settings"]
+    GOOGLEOAUTH["src/google_oauth/ (vendored)\nshared OAuth client, this app's own token,\nread-only Gmail client + connection status"]
     LOCKOUT["src/login_lockout.py (vendored) + src/login_alert.py\nper-client 429 lock-out, in memory"]
     NOTIFYCFG["src/notify_config.py + src/notify/\nvendored Telegram notifier (from whatsapp-radar)"]
     SSL["src/gen_ssl_cert.py\nlocal CA + server cert"]
@@ -215,7 +216,7 @@ orchestration recipe + Sonnet research-agent prompt"]
     VOICET["voice-transcriber webapp\n127.0.0.1:8443 — chunked recording/session API"]
     CHROME["Real installed Chrome\n(not bundled Chromium)"]
     CLOUDFLARE["cloudflared named tunnel\n(webapp/cloudflared.yml)"]
-    GMAILAPI["Gmail API — read-only scope\n(vendored src/gmail_readonly/, creds shared with whatsapp-radar)"]
+    GMAILAPI["Gmail API — read-only scope\n(one fleet OAuth client, outside every repo)"]
     TELEGRAM["Telegram Bot API\n(order-confirmation alerts)"]
     SCAFFOLD["project-scaffolding\nLucide master + brand_gen icon renderer"]
   end
@@ -225,7 +226,9 @@ orchestration recipe + Sonnet research-agent prompt"]
   AUDIOHUB -->|proxies recording lifecycle| VOICET
   BROWSER --> CHROME
   API -.->|optional public access| CLOUDFLARE
-  GMAILCFG -->|gmail_readonly client| GMAILAPI
+  GMAILCFG --> GOOGLEOAUTH
+  ROUTERS -.->|Settings connection status| GOOGLEOAUTH
+  GOOGLEOAUTH --> GMAILAPI
   NOTIFYCFG --> TELEGRAM
   SCAFFOLD -.->|development-time generated assets| STATIC
 

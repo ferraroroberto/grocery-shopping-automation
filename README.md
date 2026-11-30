@@ -18,6 +18,8 @@ Open `http://127.0.0.1:8502` (or `https://` once a cert exists in `certificates/
 
 **Restart recipe:** the tray owns the webapp and there is no hot-reload across `app/` or `src/` edits, so after changing either, run `tray.bat --restart`, then confirm the new build with `GET /api/version`'s `git_sha` == `git rev-parse --short HEAD` (the footer line in the app shows the same build). The legacy Streamlit app on `:8501` is not tray-managed.
 
+**Google sign-in (once):** the email check reads Gmail with this app's own token on the fleet's shared OAuth client. Run `.venv\Scripts\python.exe -m src.google_oauth --token auth\google\gmail_token.json --scope gmail.readonly` once from the app's folder; until then the old token keeps working and Settings → Google says so ([docs/configuration.md](docs/configuration.md#connecting-to-google)).
+
 **Email poller:** the confirmation-email poller (Settings → Email watch) runs only in the tray-launched webapp, which sets `GROCERY_EMAIL_POLLER=1`. Every other boot (`scripts\webapp.bat`, the tunnel launcher, a worktree, a fixture instance, pytest) leaves it off. To run it from `scripts\webapp.bat`: `$env:GROCERY_EMAIL_POLLER = "1"; .\scripts\webapp.bat`.
 
 ## Verification gate

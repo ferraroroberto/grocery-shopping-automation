@@ -30,6 +30,7 @@
   --danger-text: #a40e26;   /* danger text on a danger tint/outline — 6.08:1 (COLOR-02) */
   /* derived surface roles (mapped onto the neutral tokens above) */
   --input-bg: var(--card-off);
+  --card-2: var(--input-bg);   /* a pressed Settings row (vendored settings-group) */
   --toggle-knob: #ffffff;
   --close-bg: transparent; /* glyph-only controls draw nothing at rest */
   --scrim: rgba(0, 0, 0, 0.5);

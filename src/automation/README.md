@@ -299,26 +299,15 @@ confirmation email listing what actually shipped. `src.automation.email_check`
 reads that email read-only, parses its item list deterministically (no LLM),
 and matches it against the latest purchase log so a dropped item is visible.
 
-- **Gmail access** is the `src/gmail_readonly/` package — vendored from
-  `whatsapp-radar` at commit `404e2685b97f4009f1ba5f9e53c12582276698ff`, with
-  only its intra-package imports made relative so it imports as
-  `src.gmail_readonly`, per that repo's
-  `docs/gmail-reuse.md` adoption path (OAuth `gmail.readonly` scope only, no
-  send/modify capability). Diff against that commit's `gmail_readonly/`
-  before adopting a newer one (`git diff --no-index`, per `gmail-reuse.md`).
-  This repo reuses the *same* OAuth client and
-  refresh token as `whatsapp-radar` (same Google account, same scope) —
-  copy `auth/gmail/credentials.json` and `auth/gmail/token.json` from that
-  repo's `auth/gmail/` into this repo's gitignored `auth/gmail/`; no new
-  Google Cloud registration or consent flow is needed. Override the token
-  path with `GMAIL_TOKEN_PATH` in `.env` if reusing a different token (the
-  app never reads `credentials.json` itself — only the one-off OAuth helper
-  does, via its `--credentials` argument).
+- **Gmail access** is the vendored `src/google_oauth/` component (scope
+  `gmail.readonly` only: no send or modify capability), on the fleet's shared
+  OAuth client with this app's own token. Setup, the consent command and the
+  old-token fallback: [docs/configuration.md](../../docs/configuration.md#connecting-to-google).
 - **Sender whitelist**: copy `config/gmail_config.sample.json` to gitignored
   `config/gmail_config.json` and list the sender(s) to read from (today:
   Ametller Origen, `noreply@news.ametllerorigen.cat`, and Carrefour,
   `clientes_carrefour.es@carrefour.com`). `src/gmail_config.py`
-  wires this whitelist to the vendored component, mirroring
+  wires this whitelist and the token to the vendored component, mirroring
   `src/notify_config.py`'s shape.
 - **Subject filtering**: the sender whitelist alone would also catch
   promotional mail from the same address, so `src.automation.email_check`

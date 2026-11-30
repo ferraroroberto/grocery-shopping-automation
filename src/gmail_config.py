@@ -1,15 +1,14 @@
-"""Read-only Gmail credentials and sender whitelist for this app.
+"""Read-only Gmail token and sender whitelist for this app.
 
 Wires the app's own config layer to the vendored, domain-free
-``src.gmail_readonly`` package (see ``gmail_readonly/README.md`` in
-``docs/gmail-reuse.md`` upstream). The token path defaults to
-``auth/gmail/token.json`` (a gitignored directory whose OAuth client + refresh
-token are reused verbatim from the ``whatsapp-radar`` sister repo — same Google
-account, same read-only ``gmail.readonly`` scope) and may be overridden with
-``GMAIL_TOKEN_PATH``. The sender whitelist comes
-from the gitignored ``config/gmail_config.json``; a missing file just resolves
-to an empty whitelist. ``config/gmail_config.sample.json`` is the committed
-template.
+``src.google_oauth`` package (one shared OAuth client fleet-wide, one token per
+app; scope ``gmail.readonly``). This app's token is :data:`APP_TOKEN_PATH`,
+minted by the consent command in ``docs/configuration.md``. While that file does
+not exist the old token (:data:`LEGACY_TOKEN_PATH`, or ``GMAIL_TOKEN_PATH``) is
+read instead, so the email check keeps working until the owner has consented.
+The sender whitelist comes from the gitignored ``config/gmail_config.json``; a
+missing file just resolves to an empty whitelist.
+``config/gmail_config.sample.json`` is the committed template.
 """
 
 from __future__ import annotations
@@ -24,16 +23,13 @@ from typing import Optional
 from dotenv import load_dotenv
 
 from src.atomic_json import write_json_atomic
-from src.gmail_readonly import (
-    GmailMailbox,
-    GmailReadClient,
-    build_google_read_client,
-)
+from src.google_oauth import GmailMailbox, build_gmail_client
 
 logger = logging.getLogger("gmail_config")
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_TOKEN_PATH = _REPO_ROOT / "auth" / "gmail" / "token.json"
+APP_TOKEN_PATH = _REPO_ROOT / "auth" / "google" / "gmail_token.json"
+LEGACY_TOKEN_PATH = _REPO_ROOT / "auth" / "gmail" / "token.json"
 DEFAULT_WHITELIST_PATH = _REPO_ROOT / "config" / "gmail_config.json"
 
 
@@ -129,23 +125,46 @@ def save_gmail_monitor_config(
     return target
 
 
-def _resolved_path(env_var: str, default: Path) -> Path:
+def legacy_token_path() -> Path:
+    """Where the token from before the shared client is: ``GMAIL_TOKEN_PATH``, else the default."""
     load_dotenv(override=True)
-    override = os.getenv(env_var)
-    return Path(override) if override else default
+    override = os.getenv("GMAIL_TOKEN_PATH")
+    return Path(override) if override else LEGACY_TOKEN_PATH
+
+
+def _confirmed_absent(path: Path) -> bool:
+    """True only when there is no file; one that cannot be looked at is not an absent one."""
+    try:
+        path.stat()
+    except FileNotFoundError:
+        return True
+    except OSError as exc:
+        logger.warning("⚠️ A Gmail token could not be looked at (%s)", type(exc).__name__)
+    return False
+
+
+def fallback_token_path() -> Optional[Path]:
+    """The old token while it stands in for a missing app token, else ``None``.
+
+    Only a confirmed absence of the app's own token falls back: one that is there
+    but expired or unreadable is reported as it is, never covered by the old one.
+    """
+    if not _confirmed_absent(APP_TOKEN_PATH):
+        return None
+    legacy = legacy_token_path()
+    return None if _confirmed_absent(legacy) else legacy
 
 
 def token_path() -> Path:
-    return _resolved_path("GMAIL_TOKEN_PATH", DEFAULT_TOKEN_PATH)
-
-
-def build_gmail_read_client() -> GmailReadClient:
-    """Build the portable Google client from this app's resolved token path."""
-
-    return build_google_read_client(token_path())
+    """The token the email check reads right now."""
+    legacy = fallback_token_path()
+    if legacy is None:
+        return APP_TOKEN_PATH
+    logger.info("ℹ️ Gmail: reading the old token until this app's consent has been run")
+    return legacy
 
 
 def build_gmail_mailbox() -> GmailMailbox:
-    """Return a ready-to-use :class:`GmailMailbox` over the resolved client."""
+    """Return a ready-to-use read-only :class:`GmailMailbox` over the current token."""
 
-    return GmailMailbox(build_gmail_read_client())
+    return GmailMailbox(build_gmail_client(token_path()))

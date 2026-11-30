@@ -39,7 +39,7 @@ Walked 2026-11-17 against build `9fe6d60`, at widths 390, 1280, themes light, da
 | [Shop](#shop) | 8 |
 | [Audit](#audit) | 7 |
 | [Items](#items) | 19 |
-| [Settings](#settings) | 5 |
+| [Settings](#settings) | 7 |
 
 ## App chrome
 
@@ -853,6 +853,8 @@ flowchart LR
 | Display | **Text size** | Small / Default / Large, in place | no sheet |
 | Stores | **Store logins** | Not checked, All logged in or *N logged out* | the Store logins sheet |
 | | **Email watch** | Off or the poll cadence | the Email watch sheet |
+| Google | **Gmail** | Connected, or a Missing, Expired or Unknown chip | the Google connection sheet |
+| | **Gmail (old token)** | the same, shown only while the old token stands in | the Google connection sheet |
 | Data | **Open spreadsheet** | On the computer | acts on tap |
 | | **Copy link** | Tunnel link, Local network link or This page | acts on tap |
 | | **Export CSV** | the item count | acts on tap |
@@ -863,26 +865,31 @@ flowchart LR
   s47["Text size"]
   s48["Store logins sheet"]
   s49["Email watch sheet"]
-  s50["Data rows"]
+  s50["Google connection group"]
+  s51["Google connection sheet"]
+  s52["Data rows"]
   s1(["Page header · App chrome"])
   s1 -->|"Settings gear"| s46
   s46 --> s47
   s46 -->|"Store logins"| s48
   s46 -->|"Email watch"| s49
   s46 --> s50
+  s46 --> s52
+  s50 -->|"a row"| s51
 ```
 
 ### `settings.main` Settings
 
 - **Root:** `data-surface`
 - **Reach:** the gear in any page header
-- **Holds:** three inset groups, Display, Stores and Data, every row showing its current value
+- **Holds:** four inset groups, Display, Stores, Google and Data, every row showing its current value
 - **Does:** the gear again, or any tab, leaves Settings
 - **Why:** Settings is never a tab, so it is one tap from everywhere without taking a nav slot
 - **Leads to:**
   - [Text size](#settingstext-size-text-size)
   - [Store logins sheet](#settingsstore-logins-store-logins-sheet) (Store logins)
   - [Email watch sheet](#settingsemail-watch-email-watch-sheet) (Email watch)
+  - [Google connection group](#settingsgoogle-google-connection-group)
   - [Data rows](#settingsdata-data-rows)
 
 ### `settings.text-size` Text size
@@ -924,6 +931,32 @@ flowchart LR
   - loading shows Loading email watch, a failed read shows Email watch unavailable
   - no senders points at config/gmail_config.sample.json
   - polling off says Automatic polling is off
+
+### `settings.google` Google connection group
+
+- **Root:** `data-surface`
+- **Reach:** the Google group of Settings
+- **Holds:**
+  - the Gmail row, this app's own connection
+  - the Gmail (old token) row while the token from before the shared client stands in for a missing one
+- **Does:**
+  - asks Google once each time Settings opens, never on a poll
+  - a row opens the Google connection sheet
+- **States:**
+  - being read shows Checking and opens nothing
+  - connected is a plain value; Missing, Expired and Unknown are chips
+  - an answer that could not be read is Unknown, never Connected
+- **Leads to:** [Google connection sheet](#settingsgoogle-detail-google-connection-sheet) (a row)
+
+### `settings.google-detail` Google connection sheet
+
+- **Root:** `data-surface`
+- **Reach:** a row of the Google group
+- **Holds:**
+  - Status, the masked account, the permissions and the last use
+  - when not connected, the reason and the consent command
+- **Does:** Done closes
+- **Why:** the consent is a browser sign-in on the computer, so the app only shows the command
 
 ### `settings.data` Data rows
 
@@ -994,4 +1027,6 @@ flowchart LR
 | [Settings](#settingsmain-settings) |  | [Text size](#settingstext-size-text-size) |
 | [Settings](#settingsmain-settings) | Store logins | [Store logins sheet](#settingsstore-logins-store-logins-sheet) |
 | [Settings](#settingsmain-settings) | Email watch | [Email watch sheet](#settingsemail-watch-email-watch-sheet) |
+| [Settings](#settingsmain-settings) |  | [Google connection group](#settingsgoogle-google-connection-group) |
 | [Settings](#settingsmain-settings) |  | [Data rows](#settingsdata-data-rows) |
+| [Google connection group](#settingsgoogle-google-connection-group) | a row | [Google connection sheet](#settingsgoogle-detail-google-connection-sheet) |
