@@ -287,7 +287,15 @@ def _check_phone_geometry(browser, server):
             assert sheet.evaluate("d => d.scrollWidth <= d.clientWidth"), "a sheet scrolls sideways at 390px"
             pg.keyboard.press("Escape")
             sheet.wait_for(state="hidden")
+        # The tappable build readout grows its hit area upward: it stays off the
+        # control that ends Shop (a folded store group) and Home (the search).
+        readout = pg.locator("#buildReadout.page-foot-restart")
+        readout.wait_for()
+        goto_mode(pg, "shopping")
+        pg.locator("#pane-shopping details[data-store]").evaluate_all("els => els.forEach((d) => { d.open = false; })")
+        assert_no_overlap([pg.locator("#pane-shopping details[data-store] > summary").last, readout])
         goto_mode(pg, "dashboard")
+        assert_no_overlap([pg.locator("#search"), readout])
         for selector in ("[data-tab]:visible", ".home-head button:visible"):
             targets = pg.locator(selector)
             assert_min_target(targets)
