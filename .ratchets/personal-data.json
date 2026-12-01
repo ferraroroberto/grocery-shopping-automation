@@ -3,7 +3,6 @@
   "entries": [
     {"key": ".claude/skills/supermarket-benchmark/SKILL.md", "counts": {"user-path": 1, "term-app": 1}},
     {"key": ".fleet.toml", "counts": {"term-app": 2}},
-    {"key": ".github/workflows/ci.yml", "counts": {"term-app": 1}},
     {"key": "app/static_files.py", "counts": {"term-app": 1}},
     {"key": "app/tray/manager.py", "counts": {"term-app": 1}},
     {"key": "app/tray/tray.py", "counts": {"term-app": 3}},
