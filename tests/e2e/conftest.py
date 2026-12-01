@@ -160,7 +160,7 @@ def page(browser, server, request):
     pg.wait_for_selector("[data-tab='audit']")
     pg.wait_for_function(LOADED_JS)
     yield pg
-    # CI uploads test-results/ when the job fails (.github/workflows/ci.yml).
+    # A failing test leaves a screenshot in test-results/ to diagnose it from.
     failed = getattr(request.node, "rep_call", None)
     if failed is not None and failed.failed and not pg.is_closed():
         out = REPO_ROOT / "test-results"
