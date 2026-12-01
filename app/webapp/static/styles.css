@@ -67,6 +67,14 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   }
 }
 
+/* The tappable build readout grows its hit area upward by exactly the margin
+   the vendored page-foot reserves for it, and layout snaps that margin down to
+   its subpixel grid, so the area ends a hair inside the control above. This is
+   the vendored margin plus one pixel, which keeps the two apart. */
+.page-foot:has(.page-foot-restart) {
+  margin-top: max(var(--space-md), calc(var(--hit-min) + 2px - 1.1em));
+}
+
 /* ---------------------------------------------------- icons (Lucide) */
 /* Required .icon contract from _vendored/icons/README.md (verbatim). */
 .icon {
