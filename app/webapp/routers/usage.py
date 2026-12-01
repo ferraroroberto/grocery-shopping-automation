@@ -20,4 +20,5 @@ APP_SLUG = "grocery-shopping-automation"
 # No `create=True`: importing the app must not create a directory (a test run
 # or a stripped checkout would litter the data root); `UsageLog` creates its
 # parent on the first write.
-router = usage_router(runtime_db_path(APP_SLUG, "usage.sqlite3"))
+USAGE_DB = runtime_db_path(APP_SLUG, "usage.sqlite3")
+router = usage_router(USAGE_DB)

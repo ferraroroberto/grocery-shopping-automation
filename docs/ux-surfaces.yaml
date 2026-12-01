@@ -867,7 +867,7 @@ surfaces:
     reach:
       - the gear in any page header
     holds:
-      - four inset groups, Display, Stores, Google and Data, every row showing its current value
+      - five inset groups, Display, Stores, Google, Data and Data structure, every row showing its current value
     does:
       - the gear again, or any tab, leaves Settings
     why: Settings is never a tab, so it is one tap from everywhere without taking a nav slot
@@ -879,6 +879,7 @@ surfaces:
         via: Email watch
       - to: settings.google
       - to: settings.data
+      - to: settings.data-structure
   - id: settings.text-size
     area: settings
     title: Text size
@@ -956,6 +957,40 @@ surfaces:
     does:
       - Done closes
     why: the consent is a browser sign-in on the computer, so the app only shows the command
+  - id: settings.data-structure
+    area: settings
+    title: Data structure group
+    root: data-surface
+    reach:
+      - the Data structure group of Settings
+    holds:
+      - "one row per database the app keeps, the usage log: how many tables it has, or Unknown"
+    does:
+      - reads the file each time Settings opens, never on a poll
+      - a row opens the Data structure sheet
+    states:
+      - being read shows Checking and opens nothing
+      - a database that could not be read is Unknown, never an empty one
+    links:
+      - to: settings.data-structure-sheet
+        via: a database row
+  - id: settings.data-structure-sheet
+    area: settings
+    title: Data structure sheet
+    root: data-surface
+    reach:
+      - a row of the Data structure group
+    holds:
+      - the tables as a list or a diagram of their links
+      - one table with its neighbours, columns, links and indexes
+      - Copy Mermaid, and Try again when the database could not be read
+    does:
+      - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+      - Copy Mermaid copies the structure shown, over plain HTTP too
+      - structure only, never a row of data
+    states:
+      - a declared link is solid; one inferred from a column name is dashed and says so
+      - a database that could not be read says why
   - id: settings.data
     area: settings
     title: Data rows
