@@ -1,13 +1,14 @@
 // Settings: inset groups under overline headers
-// (design.md "settings group") — Display, Stores, Google, Data — every row
-// showing its value. Store logins opens its sheet here; Email watch is
-// email.js's sheet; Google is the vendored connection group; the Data rows act
-// on tap.
+// (design.md "settings group") — Display, Stores, Google, Data, Data structure
+// — every row showing its value. Store logins opens its sheet here; Email watch
+// is email.js's sheet; Google and Data structure are vendored groups; the Data
+// rows act on tap.
 //
 // The login check reports into its sheet, one row per store, never the
 // error toast: a logged-out store is an exception (an attention chip), not a
 // failure of the command (COLOR-02). The last result is kept on the device, so
 // the row's value survives a reload.
+import { initDataStructure } from "../_vendored/data-structure/data-structure.js";
 import { initGoogleConnection } from "../_vendored/google-connection/google-connection.js";
 import { showToast } from "../_vendored/toast/toast.js";
 import { fetchBlob, fetchJson } from "./api.js";
@@ -33,6 +34,21 @@ export function refreshGoogle() {
     glyphs: { gmail: "mail", "gmail-old": "mail" },
   });
   google.refresh();
+}
+
+// Read when Settings opens, never polled: structure only, never a row.
+let structure = null;
+
+export function refreshDataStructure() {
+  structure ??= initDataStructure(document.querySelector("#dataStructure"), { fetchJson, copyText: copyFromSheet });
+  structure.refresh();
+}
+
+// Copy Mermaid is tapped inside the open sheet, so the copy runs there; the
+// component reads a rejection as "could not copy".
+async function copyFromSheet(text) {
+  const copied = await copyText(text, document.querySelector(".data-structure-sheet"));
+  if (!copied) throw new Error("the browser blocked the clipboard");
 }
 
 // ------------------------------------------------------------ the pane

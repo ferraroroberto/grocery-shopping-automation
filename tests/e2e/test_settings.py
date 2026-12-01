@@ -19,7 +19,8 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     from every tab, no nav tab is selected while it is open, and a tap on a tab
     (or on the gear again) comes back. #261: Settings is four inset groups,
     every row showing its value; Store logins and Email watch open sheets, and
-    the login check reports per store in its sheet, never the error toast."""
+    the login check reports per store in its sheet, never the error toast.
+    Data structure, the fifth group, opens the usage log's tables."""
     for tab in ("inventory", "shopping", "audit", "items"):
         page.click(f"[data-tab='{tab}']")
         page.locator(f"#pane-{tab} .home-settings").click()
@@ -40,7 +41,7 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     # #261: no closed cards of buttons -- inset groups, every row valued.
     goto_mode(page, "settings")
     settings = page.locator("#pane-settings")
-    assert settings.locator(".settings-group > .overline").all_inner_texts() == ["DISPLAY", "STORES", "GOOGLE", "DATA"]
+    assert settings.locator(".settings-group > .overline").all_inner_texts() == ["DISPLAY", "STORES", "GOOGLE", "DATA", "DATA STRUCTURE"]
     assert settings.locator("details, .settings-actions").count() == 0
     page.wait_for_function("document.querySelector('#email-watch-value').textContent.trim() !== ''")
     for row in settings.locator(".sheet-link").all():
@@ -79,6 +80,7 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     assert page.locator("#store-logins-value").inner_text() == "1 logged out"
     assert page.locator("#store-logins-value").get_attribute("data-tone") == "attention"
     _check_copy_link_falls_back_without_a_secure_context(page)
+    _check_data_structure(page, server)
     assert page._js_errors == [], f"JS errors: {page._js_errors}"
     # Last: it turns the server's token on, which the open page does not carry.
     _check_export_csv_downloads_with_a_token_configured(browser, server, monkeypatch)
@@ -112,6 +114,57 @@ def _check_copy_link_falls_back_without_a_secure_context(page):
     page.click("#copy-link")
     page.wait_for_function("document.querySelector('#toast')?.textContent === 'Link copied'")
     assert "error" not in (page.locator("#toast").get_attribute("class") or "")
+
+
+# What the copy took, read off the copy event: the plain-HTTP fallback selects a
+# textarea, and a textarea that never got the selection copies nothing.
+_RECORD_COPY = """() => {
+  Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+  window.__copied = null;
+  document.addEventListener('copy', () => {
+    const area = document.activeElement;
+    window.__copied = area.value ? area.value.slice(area.selectionStart, area.selectionEnd) : '';
+  });
+}"""
+
+
+def _check_data_structure(page, server):
+    """Settings > Data structure: the usage log's row, its sheet's list and
+    diagram, and Copy Mermaid over plain HTTP while the modal sheet is open. The
+    viewer's own behaviour is proven in project-scaffolding; this proves the
+    app's wiring leaves it whole."""
+    batch = {"session_id": "6f9619ff-8b86-4011-b42d-00c04fc964ff", "device_class": "desktop",
+             "os_class": "windows", "events": [{"kind": "session_start"}]}
+    assert page.request.post(f"{server.url}/api/usage/events", data=batch).ok
+    page.click("[data-tab='shopping']")
+    goto_mode(page, "settings")
+    row = page.locator("#dataStructure .data-structure-row[data-state='ok']")
+    row.wait_for()
+    assert row.locator(".settings-row-label").inner_text() == "Usage log"
+    assert row.locator(".settings-row-value").inner_text() == "1 table"
+    surface(page, "settings.data-structure")
+
+    row.click()
+    sheet = page.locator(".data-structure-sheet")
+    sheet.locator(".schema-row", has_text="events").wait_for()
+    page.evaluate(_RECORD_COPY)
+    sheet.locator(".schema-copy").click()
+    page.wait_for_function("window.__copied !== null")
+    assert page.evaluate("window.__copied").startswith("erDiagram")
+    sheet.locator("[data-view='diagram']").click()
+    assert sheet.locator(".schema-box[data-table='events']").count() == 1
+    surface(page, "settings.data-structure-sheet")
+
+    desktop = page.viewport_size
+    page.set_viewport_size({"width": 390, "height": 844})
+    for part in (".data-structure-sheet", ".data-structure-sheet .detail-card", ".data-structure-sheet .schema-done"):
+        box = page.locator(part).bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 390, (part, box)
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 844, (part, box)
+    assert page.evaluate("(b => b.scrollWidth <= b.clientWidth)(document.querySelector('.schema-body'))")
+    page.set_viewport_size(desktop)
+    sheet.locator(".schema-done").click()
+    sheet.wait_for(state="hidden")
 
 
 def _check_export_csv_downloads_with_a_token_configured(browser, server, monkeypatch):

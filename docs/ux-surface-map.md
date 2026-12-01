@@ -39,7 +39,7 @@ Walked 2026-11-17 against build `9fe6d60`, at widths 390, 1280, themes light, da
 | [Shop](#shop) | 8 |
 | [Audit](#audit) | 7 |
 | [Items](#items) | 19 |
-| [Settings](#settings) | 7 |
+| [Settings](#settings) | 9 |
 
 ## App chrome
 
@@ -867,22 +867,26 @@ flowchart LR
   s49["Email watch sheet"]
   s50["Google connection group"]
   s51["Google connection sheet"]
-  s52["Data rows"]
+  s52["Data structure group"]
+  s53["Data structure sheet"]
+  s54["Data rows"]
   s1(["Page header · App chrome"])
   s1 -->|"Settings gear"| s46
   s46 --> s47
   s46 -->|"Store logins"| s48
   s46 -->|"Email watch"| s49
   s46 --> s50
+  s46 --> s54
   s46 --> s52
   s50 -->|"a row"| s51
+  s52 -->|"a database row"| s53
 ```
 
 ### `settings.main` Settings
 
 - **Root:** `data-surface`
 - **Reach:** the gear in any page header
-- **Holds:** four inset groups, Display, Stores, Google and Data, every row showing its current value
+- **Holds:** five inset groups, Display, Stores, Google, Data and Data structure, every row showing its current value
 - **Does:** the gear again, or any tab, leaves Settings
 - **Why:** Settings is never a tab, so it is one tap from everywhere without taking a nav slot
 - **Leads to:**
@@ -891,6 +895,7 @@ flowchart LR
   - [Email watch sheet](#settingsemail-watch-email-watch-sheet) (Email watch)
   - [Google connection group](#settingsgoogle-google-connection-group)
   - [Data rows](#settingsdata-data-rows)
+  - [Data structure group](#settingsdata-structure-data-structure-group)
 
 ### `settings.text-size` Text size
 
@@ -957,6 +962,35 @@ flowchart LR
   - when not connected, the reason and the consent command
 - **Does:** Done closes
 - **Why:** the consent is a browser sign-in on the computer, so the app only shows the command
+
+### `settings.data-structure` Data structure group
+
+- **Root:** `data-surface`
+- **Reach:** the Data structure group of Settings
+- **Holds:** one row per database the app keeps, the usage log: how many tables it has, or Unknown
+- **Does:**
+  - reads the file each time Settings opens, never on a poll
+  - a row opens the Data structure sheet
+- **States:**
+  - being read shows Checking and opens nothing
+  - a database that could not be read is Unknown, never an empty one
+- **Leads to:** [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) (a database row)
+
+### `settings.data-structure-sheet` Data structure sheet
+
+- **Root:** `data-surface`
+- **Reach:** a row of the Data structure group
+- **Holds:**
+  - the tables as a list or a diagram of their links
+  - one table with its neighbours, columns, links and indexes
+  - Copy Mermaid, and Try again when the database could not be read
+- **Does:**
+  - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+  - Copy Mermaid copies the structure shown, over plain HTTP too
+  - structure only, never a row of data
+- **States:**
+  - a declared link is solid; one inferred from a column name is dashed and says so
+  - a database that could not be read says why
 
 ### `settings.data` Data rows
 
@@ -1029,4 +1063,6 @@ flowchart LR
 | [Settings](#settingsmain-settings) | Email watch | [Email watch sheet](#settingsemail-watch-email-watch-sheet) |
 | [Settings](#settingsmain-settings) |  | [Google connection group](#settingsgoogle-google-connection-group) |
 | [Settings](#settingsmain-settings) |  | [Data rows](#settingsdata-data-rows) |
+| [Settings](#settingsmain-settings) |  | [Data structure group](#settingsdata-structure-data-structure-group) |
 | [Google connection group](#settingsgoogle-google-connection-group) | a row | [Google connection sheet](#settingsgoogle-detail-google-connection-sheet) |
+| [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |

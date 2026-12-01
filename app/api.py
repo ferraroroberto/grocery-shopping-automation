@@ -18,6 +18,7 @@ from app.static_files import BUILD_INFO, CachingStaticFiles
 from app.webapp.routers import (
     audio,
     automation,
+    data_structure,
     email,
     google,
     inventory,
@@ -85,6 +86,7 @@ for _router in (
     email.router,
     google.router,
     usage.router,
+    data_structure.router,
     restart.router,
 ):
     app.include_router(_router)
