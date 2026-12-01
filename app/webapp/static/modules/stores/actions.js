@@ -71,9 +71,10 @@ export function resetPicks() {
   scheduleSimulate(0);
 }
 
-export async function copySteps() {
+// Copy steps is tapped inside the open sheet, so the copy runs there.
+export async function copySteps(button) {
   const text = `How to refresh the supermarket prices:\n${REFRESH_STEPS.map((step, i) => `${i + 1}. ${step}`).join("\n")}`;
-  const copied = await copyText(text);
+  const copied = await copyText(text, button.closest("dialog"));
   const status = document.querySelector("#stores-copy-status");
   if (!status) return;
   status.className = `panel-status ${copied ? "ok" : "error"}`;

@@ -50,6 +50,18 @@ def open_add_sheet(page):
     return sheet
 
 
+# What the copy took, read off the copy event: the plain-HTTP fallback selects a
+# textarea, and a textarea that never got the selection copies nothing.
+RECORD_COPY = """() => {
+  Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+  window.__copied = null;
+  document.addEventListener('copy', () => {
+    const area = document.activeElement;
+    window.__copied = area.value ? area.value.slice(area.selectionStart, area.selectionEnd) : '';
+  });
+}"""
+
+
 def open_benchmark_sheet(page):
     """Items -> Prices -> the glance card's Benchmark row -> its sheet (#257)."""
     if not page.locator("#pane-items .stores-glance").is_visible():
