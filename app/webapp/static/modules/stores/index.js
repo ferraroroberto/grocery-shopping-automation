@@ -123,7 +123,7 @@ export async function runStoresAction(button) {
   const action = button.dataset.storesAction;
   if (action === "benchmark") openBenchmarkSheet();
   if (action === "import") await importLatest(button);
-  if (action === "copy-steps") await copySteps();
+  if (action === "copy-steps") await copySteps(button);
   if (action === "recommended") await loadRecommended();
   if (action === "reset") resetPicks();
   if (action === "review") await openApplyReview();

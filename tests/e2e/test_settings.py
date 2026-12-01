@@ -8,6 +8,7 @@ import app.webapp.routers.system as system_router
 from app.api import app
 from tests.e2e._helpers import (
     LOADED_JS,
+    RECORD_COPY,
     goto_mode,
 )
 from tests.e2e._surface import surface
@@ -116,18 +117,6 @@ def _check_copy_link_falls_back_without_a_secure_context(page):
     assert "error" not in (page.locator("#toast").get_attribute("class") or "")
 
 
-# What the copy took, read off the copy event: the plain-HTTP fallback selects a
-# textarea, and a textarea that never got the selection copies nothing.
-_RECORD_COPY = """() => {
-  Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
-  window.__copied = null;
-  document.addEventListener('copy', () => {
-    const area = document.activeElement;
-    window.__copied = area.value ? area.value.slice(area.selectionStart, area.selectionEnd) : '';
-  });
-}"""
-
-
 def _check_data_structure(page, server):
     """Settings > Data structure: the usage log's row, its sheet's list and
     diagram, and Copy Mermaid over plain HTTP while the modal sheet is open. The
@@ -147,7 +136,7 @@ def _check_data_structure(page, server):
     row.click()
     sheet = page.locator(".data-structure-sheet")
     sheet.locator(".schema-row", has_text="events").wait_for()
-    page.evaluate(_RECORD_COPY)
+    page.evaluate(RECORD_COPY)
     sheet.locator(".schema-copy").click()
     page.wait_for_function("window.__copied !== null")
     assert page.evaluate("window.__copied").startswith("erDiagram")

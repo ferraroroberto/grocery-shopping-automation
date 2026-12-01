@@ -6,6 +6,7 @@ import pytest
 
 from tests.e2e._geometry import assert_no_overlap
 from tests.e2e._helpers import (
+    RECORD_COPY,
     goto_mode,
     open_benchmark_sheet,
 )
@@ -27,6 +28,19 @@ def _import_latest_run(page):
     assert bench.locator("[data-stores-action='copy-steps']").count() == 1
     assert "Pricing" not in bench.locator(".benchmark-section", has_text="Cost breakdown").inner_text()
     return bench
+
+
+def _check_copy_steps_over_plain_http(page, bench):
+    """The LAN address has no secure context, and the sheet is modal: the copy
+    must still take the steps, not just report that it did."""
+    page.evaluate(RECORD_COPY)
+    bench.locator(".stores-howto-summary").click()
+    bench.locator("[data-stores-action='copy-steps']").click()
+    page.wait_for_function("window.__copied !== null")
+    copied = page.evaluate("window.__copied")
+    assert copied.startswith("How to refresh the supermarket prices:\n1. "), repr(copied)
+    assert "\n3. " in copied
+    assert bench.locator("#stores-copy-status").inner_text() == "Steps copied."
 
 
 def _close_benchmark_sheet_and_check_footer(bench, glance):
@@ -338,6 +352,7 @@ def test_stores_plan_simulate_and_apply(page, server):
     assert glance.evaluate("el => el.closest('.pane-body').firstElementChild === el"), "glance card is not first"
     bench = _import_latest_run(page)
     surface(page, "items.benchmark-sheet")
+    _check_copy_steps_over_plain_http(page, bench)
     _close_benchmark_sheet_and_check_footer(bench, glance)
     # LAYOUT-02: the Stores list gets its own filter input in the list's own
     # card (the re-homed global toolbar search), not a second search box.
