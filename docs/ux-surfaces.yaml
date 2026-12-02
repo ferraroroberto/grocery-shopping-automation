@@ -153,6 +153,22 @@ surfaces:
     holds:
       - Build, the git sha and the build time of the running server
     why: so you always know which deploy the app is serving
+  - id: app.startup-update
+    area: app
+    title: Startup update prompt
+    root: data-surface
+    reach:
+      - shows once after the app starts, when the checkout is behind main
+    holds:
+      - Update available with Pull and restart, or Update downloaded with Restart when Update automatically already pulled
+      - a line saying why nothing was pulled, when Update automatically is on and the checkout could not be
+      - a dismiss
+    does:
+      - Pull and restart pulls, restarts this app only and confirms the new build, then reloads
+      - the dismiss holds until the next start
+    states:
+      - up to date, still checking, or an answer that could not be read shows nothing
+    why: a checkout that fell behind says so without a tap, and the restart is always the owner's
   - id: app.toast
     area: app
     title: Toast
@@ -867,7 +883,7 @@ surfaces:
     reach:
       - the gear in any page header
     holds:
-      - five inset groups, Display, Stores, Google, Data and Data structure, every row showing its current value
+      - six inset groups, Display, Stores, Google, Data, Data structure and Updates, every row showing its current value
     does:
       - the gear again, or any tab, leaves Settings
     why: Settings is never a tab, so it is one tap from everywhere without taking a nav slot
@@ -880,6 +896,7 @@ surfaces:
       - to: settings.google
       - to: settings.data
       - to: settings.data-structure
+      - to: settings.auto-update
   - id: settings.text-size
     area: settings
     title: Text size
@@ -991,6 +1008,21 @@ surfaces:
     states:
       - a declared link is solid; one inferred from a column name is dashed and says so
       - a database that could not be read says why
+  - id: settings.auto-update
+    area: settings
+    title: Update automatically
+    root: data-surface
+    reach:
+      - the Updates group of Settings
+    holds:
+      - one switch, off by default, kept by the server for every device
+    does:
+      - on, the app pulls a newer version by itself when it starts and offers Restart; it never restarts on its own
+      - a checkout with changes of its own, ahead of main, on another branch or whose state could not be read is never pulled
+    states:
+      - hidden until the server answers
+      - a refused save leaves the switch where it was and the hint says why
+    why: the owner chooses between pulling on a tap and pulling at startup
   - id: settings.data
     area: settings
     title: Data rows

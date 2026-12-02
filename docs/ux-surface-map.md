@@ -34,12 +34,12 @@ Walked 2026-11-17 against build `9fe6d60`, at widths 390, 1280, themes light, da
 
 | Area | Surfaces |
 |---|---|
-| [App chrome](#app-chrome) | 9 |
+| [App chrome](#app-chrome) | 10 |
 | [Home](#home) | 3 |
 | [Shop](#shop) | 8 |
 | [Audit](#audit) | 7 |
 | [Items](#items) | 19 |
-| [Settings](#settings) | 9 |
+| [Settings](#settings) | 10 |
 
 ## App chrome
 
@@ -51,29 +51,30 @@ flowchart LR
   s1["Page header"]
   s2["Search"]
   s3["Build line"]
-  s4["Toast"]
-  s5["Update banner"]
-  s6["Confirm dialog"]
-  s7["Sign-in sheet"]
-  s8["Keyboard"]
-  s9(["Home tab · Home"])
-  s12(["Shop tab · Shop"])
-  s20(["Audit tab · Audit"])
-  s27(["Items tab · Items"])
-  s46(["Settings · Settings"])
-  s29(["Add item sheet · Items"])
-  s31(["Item sheet · Items"])
-  s25(["Transcript menu sheet · Audit"])
-  s0 -->|"Home"| s9
-  s0 -->|"Shop"| s12
-  s0 -->|"Audit"| s20
-  s0 -->|"Items"| s27
-  s1 -->|"Settings gear"| s46
-  s2 -->|"Add item"| s29
-  s6 -->|"No"| s31
-  s6 -->|"No"| s25
-  s25 -->|"Clear transcript"| s6
-  s31 -->|"Delete item"| s6
+  s4["Startup update prompt"]
+  s5["Toast"]
+  s6["Update banner"]
+  s7["Confirm dialog"]
+  s8["Sign-in sheet"]
+  s9["Keyboard"]
+  s10(["Home tab · Home"])
+  s13(["Shop tab · Shop"])
+  s21(["Audit tab · Audit"])
+  s28(["Items tab · Items"])
+  s47(["Settings · Settings"])
+  s30(["Add item sheet · Items"])
+  s32(["Item sheet · Items"])
+  s26(["Transcript menu sheet · Audit"])
+  s0 -->|"Home"| s10
+  s0 -->|"Shop"| s13
+  s0 -->|"Audit"| s21
+  s0 -->|"Items"| s28
+  s1 -->|"Settings gear"| s47
+  s2 -->|"Add item"| s30
+  s7 -->|"No"| s32
+  s7 -->|"No"| s26
+  s26 -->|"Clear transcript"| s7
+  s32 -->|"Delete item"| s7
 ```
 
 ### `app.nav` Nav
@@ -136,6 +137,20 @@ flowchart LR
 - **Holds:** Build, the git sha and the build time of the running server
 - **Why:** so you always know which deploy the app is serving
 
+### `app.startup-update` Startup update prompt
+
+- **Root:** `data-surface`
+- **Reach:** shows once after the app starts, when the checkout is behind main
+- **Holds:**
+  - Update available with Pull and restart, or Update downloaded with Restart when Update automatically already pulled
+  - a line saying why nothing was pulled, when Update automatically is on and the checkout could not be
+  - a dismiss
+- **Does:**
+  - Pull and restart pulls, restarts this app only and confirms the new build, then reloads
+  - the dismiss holds until the next start
+- **States:** up to date, still checking, or an answer that could not be read shows nothing
+- **Why:** a checkout that fell behind says so without a tap, and the restart is always the owner's
+
 ### `app.toast` Toast
 
 - **Root:** none — built inside the vendored toast component, which returns no element to stamp.
@@ -196,23 +211,23 @@ The landing tab: a This week card, then a search over every item.
 
 ```mermaid
 flowchart LR
-  s9["Home tab"]
-  s10["This week card"]
-  s11["Search results"]
+  s10["Home tab"]
+  s11["This week card"]
+  s12["Search results"]
   s0(["Nav · App chrome"])
-  s21(["Voice view · Audit"])
-  s15(["Shopping list · Shop"])
-  s13(["Carts glance · Shop"])
-  s41(["Prices view · Items"])
-  s31(["Item sheet · Items"])
-  s0 -->|"Home"| s9
-  s9 --> s10
-  s9 -->|"typing in the search"| s11
-  s10 -->|"Audit row"| s21
-  s10 -->|"Shopping list row"| s15
-  s10 -->|"Carts row"| s13
-  s10 -->|"Prices row"| s41
-  s11 -->|"a row"| s31
+  s22(["Voice view · Audit"])
+  s16(["Shopping list · Shop"])
+  s14(["Carts glance · Shop"])
+  s42(["Prices view · Items"])
+  s32(["Item sheet · Items"])
+  s0 -->|"Home"| s10
+  s10 --> s11
+  s10 -->|"typing in the search"| s12
+  s11 -->|"Audit row"| s22
+  s11 -->|"Shopping list row"| s16
+  s11 -->|"Carts row"| s14
+  s11 -->|"Prices row"| s42
+  s12 -->|"a row"| s32
 ```
 
 ### `home.tab` Home tab
@@ -261,28 +276,28 @@ The carts glance leads, the folded store groups follow.
 
 ```mermaid
 flowchart LR
-  s12["Shop tab"]
-  s13["Carts glance"]
-  s14["Run log"]
-  s15["Shopping list"]
-  s16["Store group"]
-  s17["Store sheet"]
-  s18["Fill carts options"]
-  s19["Fill history"]
+  s13["Shop tab"]
+  s14["Carts glance"]
+  s15["Run log"]
+  s16["Shopping list"]
+  s17["Store group"]
+  s18["Store sheet"]
+  s19["Fill carts options"]
+  s20["Fill history"]
   s0(["Nav · App chrome"])
-  s10(["This week card · Home"])
-  s31(["Item sheet · Items"])
-  s0 -->|"Shop"| s12
-  s10 -->|"Shopping list row"| s15
-  s10 -->|"Carts row"| s13
-  s12 --> s13
-  s12 --> s15
-  s13 -->|"Options"| s18
-  s13 -->|"History"| s19
-  s13 -->|"Run log"| s14
-  s15 -->|"a store"| s16
-  s16 -->|"an item row"| s31
-  s16 -->|"Store options"| s17
+  s11(["This week card · Home"])
+  s32(["Item sheet · Items"])
+  s0 -->|"Shop"| s13
+  s11 -->|"Shopping list row"| s16
+  s11 -->|"Carts row"| s14
+  s13 --> s14
+  s13 --> s16
+  s14 -->|"Options"| s19
+  s14 -->|"History"| s20
+  s14 -->|"Run log"| s15
+  s16 -->|"a store"| s17
+  s17 -->|"an item row"| s32
+  s17 -->|"Store options"| s18
 ```
 
 ### `shop.tab` Shop tab
@@ -405,29 +420,29 @@ Voice leads and opens first; Manual is one tap away.
 
 ```mermaid
 flowchart LR
-  s20["Audit tab"]
-  s21["Voice view"]
-  s22["Voice audit glance"]
-  s23["Record bar"]
-  s24["Match results"]
-  s25["Transcript menu sheet"]
-  s26["Manual view"]
+  s21["Audit tab"]
+  s22["Voice view"]
+  s23["Voice audit glance"]
+  s24["Record bar"]
+  s25["Match results"]
+  s26["Transcript menu sheet"]
+  s27["Manual view"]
   s0(["Nav · App chrome"])
-  s6(["Confirm dialog · App chrome"])
-  s10(["This week card · Home"])
-  s31(["Item sheet · Items"])
-  s0 -->|"Audit"| s20
-  s6 -->|"No"| s25
-  s10 -->|"Audit row"| s21
-  s20 -->|"Voice"| s21
-  s20 -->|"Manual"| s26
-  s21 --> s22
-  s21 -->|"Match"| s24
-  s21 --> s23
-  s21 -->|"the Transcript menu"| s25
-  s24 -->|"Find in Manual"| s26
-  s25 -->|"Clear transcript"| s6
-  s26 -->|"a row"| s31
+  s7(["Confirm dialog · App chrome"])
+  s11(["This week card · Home"])
+  s32(["Item sheet · Items"])
+  s0 -->|"Audit"| s21
+  s7 -->|"No"| s26
+  s11 -->|"Audit row"| s22
+  s21 -->|"Voice"| s22
+  s21 -->|"Manual"| s27
+  s22 --> s23
+  s22 -->|"Match"| s25
+  s22 --> s24
+  s22 -->|"the Transcript menu"| s26
+  s25 -->|"Find in Manual"| s27
+  s26 -->|"Clear transcript"| s7
+  s27 -->|"a row"| s32
 ```
 
 ### `audit.tab` Audit tab
@@ -541,59 +556,59 @@ The item list, the Add item sheet, the item sheet with its pages, and the Prices
 
 ```mermaid
 flowchart LR
-  s27["Items tab"]
-  s28["Items list"]
-  s29["Add item sheet"]
-  s30["Find a store product"]
-  s31["Item sheet"]
-  s32["Zone page"]
-  s33["Store page"]
-  s34["Buy link page"]
-  s35["Units per pack page"]
-  s36["Fallback page"]
-  s37["Stores and prices page"]
-  s38["Store price editor"]
-  s39["Quantity check page"]
-  s40["Name page"]
-  s41["Prices view"]
-  s42["Monthly cost glance"]
-  s43["Benchmark sheet"]
-  s44["Review and apply dialog"]
-  s45["Set baseline dialog"]
+  s28["Items tab"]
+  s29["Items list"]
+  s30["Add item sheet"]
+  s31["Find a store product"]
+  s32["Item sheet"]
+  s33["Zone page"]
+  s34["Store page"]
+  s35["Buy link page"]
+  s36["Units per pack page"]
+  s37["Fallback page"]
+  s38["Stores and prices page"]
+  s39["Store price editor"]
+  s40["Quantity check page"]
+  s41["Name page"]
+  s42["Prices view"]
+  s43["Monthly cost glance"]
+  s44["Benchmark sheet"]
+  s45["Review and apply dialog"]
+  s46["Set baseline dialog"]
   s0(["Nav · App chrome"])
   s2(["Search · App chrome"])
-  s6(["Confirm dialog · App chrome"])
-  s10(["This week card · Home"])
-  s11(["Search results · Home"])
-  s16(["Store group · Shop"])
-  s26(["Manual view · Audit"])
-  s0 -->|"Items"| s27
-  s2 -->|"Add item"| s29
-  s6 -->|"No"| s31
-  s10 -->|"Prices row"| s41
-  s11 -->|"a row"| s31
-  s16 -->|"an item row"| s31
-  s26 -->|"a row"| s31
-  s27 -->|"Items"| s28
-  s27 -->|"Prices"| s41
-  s28 -->|"Add item"| s29
-  s28 -->|"a row"| s31
-  s29 --> s30
-  s31 -->|"Zone"| s32
-  s31 -->|"Store"| s33
-  s31 -->|"Buy link"| s34
-  s31 -->|"Units per pack"| s35
-  s31 -->|"Fallback if short"| s36
-  s31 -->|"Stores and prices"| s37
-  s31 -->|"Quantity check"| s39
-  s31 -->|"Name"| s40
-  s31 -->|"Delete item"| s6
-  s37 -->|"a store's pencil"| s38
-  s41 --> s42
-  s41 -->|"a row"| s37
-  s42 -->|"Benchmark"| s43
-  s42 -->|"Review and apply"| s44
-  s43 -->|"Set as baseline"| s45
+  s7(["Confirm dialog · App chrome"])
+  s11(["This week card · Home"])
+  s12(["Search results · Home"])
+  s17(["Store group · Shop"])
+  s27(["Manual view · Audit"])
+  s0 -->|"Items"| s28
+  s2 -->|"Add item"| s30
+  s7 -->|"No"| s32
+  s11 -->|"Prices row"| s42
+  s12 -->|"a row"| s32
+  s17 -->|"an item row"| s32
+  s27 -->|"a row"| s32
+  s28 -->|"Items"| s29
+  s28 -->|"Prices"| s42
+  s29 -->|"Add item"| s30
+  s29 -->|"a row"| s32
+  s30 --> s31
+  s32 -->|"Zone"| s33
+  s32 -->|"Store"| s34
+  s32 -->|"Buy link"| s35
+  s32 -->|"Units per pack"| s36
+  s32 -->|"Fallback if short"| s37
+  s32 -->|"Stores and prices"| s38
+  s32 -->|"Quantity check"| s40
+  s32 -->|"Name"| s41
+  s32 -->|"Delete item"| s7
+  s38 -->|"a store's pencil"| s39
+  s42 --> s43
+  s42 -->|"a row"| s38
+  s43 -->|"Benchmark"| s44
+  s43 -->|"Review and apply"| s45
+  s44 -->|"Set as baseline"| s46
 ```
 
 ### `items.tab` Items tab
@@ -861,32 +876,34 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s46["Settings"]
-  s47["Text size"]
-  s48["Store logins sheet"]
-  s49["Email watch sheet"]
-  s50["Google connection group"]
-  s51["Google connection sheet"]
-  s52["Data structure group"]
-  s53["Data structure sheet"]
-  s54["Data rows"]
+  s47["Settings"]
+  s48["Text size"]
+  s49["Store logins sheet"]
+  s50["Email watch sheet"]
+  s51["Google connection group"]
+  s52["Google connection sheet"]
+  s53["Data structure group"]
+  s54["Data structure sheet"]
+  s55["Update automatically"]
+  s56["Data rows"]
   s1(["Page header · App chrome"])
-  s1 -->|"Settings gear"| s46
-  s46 --> s47
-  s46 -->|"Store logins"| s48
-  s46 -->|"Email watch"| s49
-  s46 --> s50
-  s46 --> s54
-  s46 --> s52
-  s50 -->|"a row"| s51
-  s52 -->|"a database row"| s53
+  s1 -->|"Settings gear"| s47
+  s47 --> s48
+  s47 -->|"Store logins"| s49
+  s47 -->|"Email watch"| s50
+  s47 --> s51
+  s47 --> s56
+  s47 --> s53
+  s47 --> s55
+  s51 -->|"a row"| s52
+  s53 -->|"a database row"| s54
 ```
 
 ### `settings.main` Settings
 
 - **Root:** `data-surface`
 - **Reach:** the gear in any page header
-- **Holds:** five inset groups, Display, Stores, Google, Data and Data structure, every row showing its current value
+- **Holds:** six inset groups, Display, Stores, Google, Data, Data structure and Updates, every row showing its current value
 - **Does:** the gear again, or any tab, leaves Settings
 - **Why:** Settings is never a tab, so it is one tap from everywhere without taking a nav slot
 - **Leads to:**
@@ -896,6 +913,7 @@ flowchart LR
   - [Google connection group](#settingsgoogle-google-connection-group)
   - [Data rows](#settingsdata-data-rows)
   - [Data structure group](#settingsdata-structure-data-structure-group)
+  - [Update automatically](#settingsauto-update-update-automatically)
 
 ### `settings.text-size` Text size
 
@@ -992,6 +1010,19 @@ flowchart LR
   - a declared link is solid; one inferred from a column name is dashed and says so
   - a database that could not be read says why
 
+### `settings.auto-update` Update automatically
+
+- **Root:** `data-surface`
+- **Reach:** the Updates group of Settings
+- **Holds:** one switch, off by default, kept by the server for every device
+- **Does:**
+  - on, the app pulls a newer version by itself when it starts and offers Restart; it never restarts on its own
+  - a checkout with changes of its own, ahead of main, on another branch or whose state could not be read is never pulled
+- **States:**
+  - hidden until the server answers
+  - a refused save leaves the switch where it was and the hint says why
+- **Why:** the owner chooses between pulling on a tap and pulling at startup
+
 ### `settings.data` Data rows
 
 - **Root:** none — three rows inside settings.main that act on tap and open nothing.
@@ -1064,5 +1095,6 @@ flowchart LR
 | [Settings](#settingsmain-settings) |  | [Google connection group](#settingsgoogle-google-connection-group) |
 | [Settings](#settingsmain-settings) |  | [Data rows](#settingsdata-data-rows) |
 | [Settings](#settingsmain-settings) |  | [Data structure group](#settingsdata-structure-data-structure-group) |
+| [Settings](#settingsmain-settings) |  | [Update automatically](#settingsauto-update-update-automatically) |
 | [Google connection group](#settingsgoogle-google-connection-group) | a row | [Google connection sheet](#settingsgoogle-detail-google-connection-sheet) |
 | [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |

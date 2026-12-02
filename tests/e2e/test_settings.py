@@ -18,7 +18,7 @@ from tests.e2e._surface import surface
 def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server, monkeypatch):
     """#200: Settings is never a tab -- the gear beside the theme toggle opens it
     from every tab, no nav tab is selected while it is open, and a tap on a tab
-    (or on the gear again) comes back. #261: Settings is four inset groups,
+    (or on the gear again) comes back. #261: Settings is six inset groups,
     every row showing its value; Store logins and Email watch open sheets, and
     the login check reports per store in its sheet, never the error toast.
     Data structure, the fifth group, opens the usage log's tables."""
@@ -42,7 +42,7 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     # #261: no closed cards of buttons -- inset groups, every row valued.
     goto_mode(page, "settings")
     settings = page.locator("#pane-settings")
-    assert settings.locator(".settings-group > .overline").all_inner_texts() == ["DISPLAY", "STORES", "GOOGLE", "DATA", "DATA STRUCTURE"]
+    assert settings.locator(".settings-group > .overline").all_inner_texts() == ["DISPLAY", "STORES", "GOOGLE", "DATA", "DATA STRUCTURE", "UPDATES"]
     assert settings.locator("details, .settings-actions").count() == 0
     page.wait_for_function("document.querySelector('#email-watch-value').textContent.trim() !== ''")
     for row in settings.locator(".sheet-link").all():
@@ -50,6 +50,7 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     assert page.locator("#store-logins-value").inner_text() == "Not checked"
     surface(page, "settings.main")
     _check_google_connection_row(page)
+    _check_auto_update_row(page)
 
     # Email watch: its sheet holds what the folded card did.
     page.click("#open-email-watch")
@@ -85,6 +86,20 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     assert page._js_errors == [], f"JS errors: {page._js_errors}"
     # Last: it turns the server's token on, which the open page does not carry.
     _check_export_csv_downloads_with_a_token_configured(browser, server, monkeypatch)
+
+
+def _check_auto_update_row(page):
+    """The Updates group: Update automatically is off until tapped, and the switch
+    shows what the server kept (the run's data dir is a temp folder)."""
+    row = page.locator("#autoUpdateRow")
+    row.wait_for()
+    switch = row.locator("[data-auto-update-toggle]")
+    assert switch.get_attribute("aria-checked") == "false"
+    surface(page, "settings.auto-update")
+    switch.click()
+    page.wait_for_function("document.querySelector('[data-auto-update-toggle]').getAttribute('aria-checked') === 'true'")
+    switch.click()
+    page.wait_for_function("document.querySelector('[data-auto-update-toggle]').getAttribute('aria-checked') === 'false'")
 
 
 def _check_google_connection_row(page):

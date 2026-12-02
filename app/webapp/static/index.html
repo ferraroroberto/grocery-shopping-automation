@@ -55,6 +55,7 @@
     <link rel="stylesheet" href="/static/_vendored/rec-wave/rec-wave.css" />
     <link rel="stylesheet" href="/static/_vendored/page-foot/page-foot.css" />
     <link rel="stylesheet" href="/static/_vendored/page-foot/restart-sheet.css" />
+    <link rel="stylesheet" href="/static/_vendored/auto-update/auto-update.css" />
     <link rel="stylesheet" href="/static/tokens.css" />
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
@@ -457,6 +458,23 @@
         <section class="settings-group" aria-labelledby="settings-data-structure">
           <h2 class="overline item-group-head" id="settings-data-structure">Data structure</h2>
           <div class="card action-list" id="dataStructure" data-surface="settings.data-structure"></div>
+        </section>
+        <!-- Vendored auto-update row (auto-update/auto-update.html): the binder
+             shows it once the server answers, and owns the switch's state. -->
+        <section class="settings-group" aria-labelledby="settings-updates">
+          <h2 class="overline item-group-head" id="settings-updates">Updates</h2>
+          <div class="card action-list" data-surface="settings.auto-update">
+            <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
+              <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
+              <span class="settings-row-text">
+                <span class="settings-row-label">Update automatically</span>
+                <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls when the app starts</span>
+              </span>
+              <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update">
+                <span class="knob"></span><span class="toggle-label">OFF</span>
+              </button>
+            </label>
+          </div>
         </section>
       </section>
 

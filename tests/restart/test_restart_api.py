@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from app.api import app
 from app.middleware import require_authenticated
+from app.webapp.routers import restart as restart_routes
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 
 TOKEN = "bearer-token-value"
@@ -69,3 +70,24 @@ def test_the_route_refuses_when_the_middleware_is_missing(tmp_path: Path) -> Non
 def test_the_recipe_runs_the_repos_own_tray_bat() -> None:
     assert TRAY_RESTART[-2:] == (".\\tray.bat", "--restart")
     assert (ROOT / "tray.bat").is_file()
+
+
+def test_the_startup_check_and_the_auto_update_setting_are_mounted_and_off(gated) -> None:
+    pc = TestClient(app, client=PC_CLIENT)
+    # The suite never starts the check (the lifespan skips it under pytest), so it reads not-started.
+    assert pc.get("/api/restart/startup-check").json() == {"state": "not-started", "target": "app"}
+    assert pc.get("/api/restart/auto-update").json() == {"enabled": False}
+    lan = TestClient(app, client=LAN_CLIENT)
+    assert lan.get("/api/restart/startup-check").status_code == 401
+    assert lan.get("/api/restart/auto-update").status_code == 401
+    assert lan.post("/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN).status_code == 401
+
+
+def test_the_apps_startup_runs_the_routers_update_check(monkeypatch) -> None:
+    # The app has its own lifespan; the update check still has to start with the app, or the
+    # toast would read not-started for the life of the process.
+    started: list[str] = []
+    monkeypatch.setattr(restart_routes.router, "on_startup", [lambda: started.append("started")])
+
+    with TestClient(app):
+        assert started == ["started"]
