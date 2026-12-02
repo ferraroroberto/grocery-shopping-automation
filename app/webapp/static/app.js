@@ -6,7 +6,9 @@ import { setSwitch } from "./_vendored/switch/switch.js";
 import { bindTextSize } from "./_vendored/text-size/text-size.js";
 import { initUsageLog } from "./_vendored/usage-log/usage-log.js";
 import { fetchJson, fetchVersion, itemUrl, loadInventory, mutate, postRestart } from "./modules/api.js";
+import { bindAutoUpdate } from "./_vendored/auto-update/auto-update.js";
 import { initRestartSheet } from "./_vendored/page-foot/restart-sheet.js";
+import { initStartupUpdate } from "./_vendored/page-foot/startup-update.js";
 import {
   applyAudio,
   audioUnmatchedCount,
@@ -398,6 +400,9 @@ if (nav.getTab() !== "shopping") loadFills();
 initBuildWatch({ fetchJson });
 fetchVersion();
 initRestartSheet({ fetchJson, postJson: postRestart });
+// Once per page load: a checkout behind main is offered "Pull and restart", never restarted unasked.
+initStartupUpdate({ fetchJson, postJson: postRestart });
+bindAutoUpdate(document.querySelector("#autoUpdateRow"), { fetchJson, postJson: postRestart });
 // The Stores registry (display names, cart-handler flags) is read fleet-wide
 // for store labels (automation.js, fallback.js, item-sheet.js, search.js) —
 // loaded here so Home/Shop show real names before Items → Prices is ever

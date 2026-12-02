@@ -10,7 +10,7 @@ things before the first request:
 2. replaces every seam that would act on the outside world with an invented
    answer: the cart automation and product search subprocesses, the store
    login check and its Chrome window, "open the spreadsheet", the email
-   poller (Gmail), the voice-transcriber proxy, whisper, and the LLM hub.
+   poller (Gmail), the startup update check (git), the voice-transcriber proxy, whisper, and the LLM hub.
 
 A stub never succeeds at anything real; the guard exists for the one a stub
 forgot. Import order matters: the guard goes in before ``app.api`` loads.
@@ -28,8 +28,13 @@ synthetic_demo_guard.install_from_env()
 
 import httpx  # noqa: E402
 
-from src import static_versioning  # noqa: E402
+from src import self_restart, static_versioning  # noqa: E402
 from src.automation.search_state import REASON_ERROR, StoreState  # noqa: E402
+
+# The startup update check runs `git fetch` (and may pull) on every app start, which is a process
+# launch and a write to the checkout; a demo does neither. The router binds the method when app.api
+# loads, so the stub goes in first.
+self_restart.StartupCheck.start = lambda self: None  # type: ignore[method-assign]
 
 # The build identity runs `git rev-parse` at import; the copy has no history and the guard refuses a process.
 static_versioning._git_short_sha = lambda _repo_root: "demo"

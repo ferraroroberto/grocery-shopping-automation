@@ -31,6 +31,14 @@ if not Path(os.environ.get(_USAGE_DIR_ENV, "")).name.startswith("grocery-usage-"
 # file; servers the suite spawns inherit it.
 os.environ["APP_PASSWORD_FILE"] = str(Path(tempfile.mkdtemp(prefix="grocery-password-")) / "app_password.json")
 
+import src.self_restart as self_restart  # noqa: E402
+
+# The router's startup handler runs on every app start, a TestClient's included, and
+# would fetch (and with the setting on, pull) the checkout the suite runs from. The
+# handler is bound when app.api is imported, so the patch comes first. The test that
+# proves the handler runs swaps in its own recorder.
+self_restart.StartupCheck.start = lambda self: None  # type: ignore[method-assign]
+
 import src.data as data  # noqa: E402
 import src.gmail_config as gmail_config  # noqa: E402
 from app.api import app  # noqa: E402
