@@ -12,6 +12,7 @@ import os
 import platform
 import shutil
 import subprocess
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
@@ -155,18 +156,56 @@ def _coerce_quantity_column(df: pd.DataFrame, col: str) -> pd.Series:
     return numeric.fillna(0).astype(int)
 
 
+# Parsed workbook, keyed on the file's path, mtime and size: parsing is the
+# cost of a read (tens of ms), and the sheet changes only when this app saves
+# it or the household edits it in Excel — both move the mtime. Callers mutate
+# the frame they get, so every read hands out a copy.
+_INVENTORY_CACHE_LOCK = threading.Lock()
+_inventory_cache: Optional[Tuple[Tuple[Path, int, int], pd.DataFrame]] = None
+
+
+def invalidate_inventory_cache() -> None:
+    """Forget the parsed workbook so the next read parses the file again."""
+    global _inventory_cache
+    with _INVENTORY_CACHE_LOCK:
+        _inventory_cache = None
+
+
 def load_inventory_data() -> Optional[pd.DataFrame]:
     """Load inventory data from XLSX file.
 
-    Returns the DataFrame, or None if the file is missing or has wrong
-    columns. Raises SpreadsheetLockedError if the file is locked,
-    InventoryFileError for other I/O errors.
+    Returns a DataFrame the caller may mutate freely, or None if the file is
+    missing or has wrong columns. Raises SpreadsheetLockedError if the file
+    is locked, InventoryFileError for other I/O errors.
     """
+    global _inventory_cache
     xlsx_path = resolve_xlsx_path()
     if not xlsx_path.exists():
         logger.error(f"Inventory file not found: {xlsx_path}")
         return None
 
+    try:
+        stat = xlsx_path.stat()
+    except OSError as e:
+        if _is_spreadsheet_lock_error(e):
+            raise SpreadsheetLockedError(SPREADSHEET_LOCKED_HINT) from e
+        raise InventoryFileError(str(e)) from e
+    key = (xlsx_path, stat.st_mtime_ns, stat.st_size)
+    with _INVENTORY_CACHE_LOCK:
+        cached = _inventory_cache
+    if cached is not None and cached[0] == key:
+        return cached[1].copy()
+
+    df = _parse_inventory(xlsx_path)
+    if df is None:
+        return None
+    with _INVENTORY_CACHE_LOCK:
+        _inventory_cache = (key, df)
+    return df.copy()
+
+
+def _parse_inventory(xlsx_path: Path) -> Optional[pd.DataFrame]:
+    """Parse and normalise the workbook; None when its columns are wrong."""
     try:
         df = pd.read_excel(xlsx_path, engine="openpyxl")
     except Exception as e:
@@ -200,6 +239,7 @@ def save_inventory_data(df: pd.DataFrame, xlsx_path: Optional[str] = None) -> No
     target = resolve_xlsx_path(xlsx_path)
     try:
         df.to_excel(target, index=False, engine="openpyxl")
+        invalidate_inventory_cache()
         logger.info(f"✅ Inventory data saved to {target}")
     except Exception as e:
         logger.error(f"Error saving data: {e}")
