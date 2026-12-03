@@ -36,8 +36,8 @@ notify = { src = "src/notify", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d",
 text-size = { src = "app/webapp/static/_vendored/text-size", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/text-size" }
 toast = { src = "app/webapp/static/_vendored/toast", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/toast" }
 build-watch = { src = "app/webapp/static/_vendored/build-watch", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/build-watch" }
-page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "54f08b8e1f6de5ab5b2aab31d09ce74309f1cddd", dest = "app/webapp/static/_vendored/page-foot" }
-auto-update = { src = "app/webapp/static/_vendored/auto-update", sha = "54f08b8e1f6de5ab5b2aab31d09ce74309f1cddd", dest = "app/webapp/static/_vendored/auto-update" }
+page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/page-foot" }
+auto-update = { src = "app/webapp/static/_vendored/auto-update", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/auto-update" }
 icons = { src = "app/webapp/static/_vendored/icons", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/icons" }
 rec-wave = { src = "app/webapp/static/_vendored/rec-wave", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/rec-wave" }
 usage-log = { src = "app/webapp/static/_vendored/usage-log", sha = "6c8ae06472edc4c7448a767656060cd2b79cefe9", dest = "app/webapp/static/_vendored/usage-log" }
@@ -92,7 +92,7 @@ settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "e2
 # so are the per-stage gate wrappers and their tests, one scaffold-templated file per
 # ratchet that differ only in the stage name and messages.
 # Procedure + limits: project-scaffolding docs/static-ratchet.md.
-self_restart = { src = "src/self_restart.py", sha = "54f08b8e1f6de5ab5b2aab31d09ce74309f1cddd", dest = "src/self_restart.py" }
+self_restart = { src = "src/self_restart.py", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "src/self_restart.py" }
 request_budget_ratchet = { src = "scripts/request_budget_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/request_budget_ratchet.py" }
 request_budget_scan = { src = "scripts/request_budget_scan.py", sha = "2e2a4cca9d3180980db6f8cd7f03a6f12737b7db", dest = "scripts/request_budget_scan.py" }
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
