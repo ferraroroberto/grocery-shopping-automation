@@ -5,15 +5,15 @@
 `tray.bat` is the recommended launcher — it puts a tray icon in the notification area that owns the webapp's lifecycle (idempotent start, orphan-proof `--restart`, single-instance guard). Drop a shortcut to it in your Startup folder for an always-on service across reboots, or just double-click it:
 
 ```powershell
-& .\.venv\Scripts\pip.exe install -r requirements.txt
-tray.bat              REM start (no-op if already running)
-tray.bat --restart    REM stop + start, to pick up new code
+.\tray.bat              # start (no-op if already running)
+.\tray.bat --restart    # stop + start, to pick up new code
 ```
+
+First install: [start-here.md](start-here.md).
 
 Tray menu: **Open grocery** · **Copy local URL** · **Restart webapp** · **Status** · **Quit**. **Open grocery** and **Copy local URL** use `https://<host>.ts.net:8502` when the served cert (`certificates/cert.pem`) names a Tailscale host — read straight off that cert's SAN, never hardcoded — falling back to the loopback URL (`http://127.0.0.1:8502`, or `https://` once any cert exists) when it doesn't. Same mechanism as the sibling `facilitation-suite` tray. `scripts\webapp.bat` remains available as the manual/no-tray alternative — same app, no tray icon, no lifecycle management:
 
 ```powershell
-& .\.venv\Scripts\pip.exe install -r requirements.txt
 .\scripts\webapp.bat
 ```
 
