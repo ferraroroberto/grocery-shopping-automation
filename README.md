@@ -4,23 +4,11 @@ Mobile-responsive web app for managing household grocery inventory with intellig
 
 Audit current stock room-by-room (by hand or by dictating), edit target quantities, track shopping in real time, fill the supermarkets' online carts with browser automation, and compare store prices with a quality-locked benchmark.
 
-## Quick start
+## Install and run
 
-Prerequisites: Python 3.10+ with the project `.venv`.
+Follow [docs/start-here.md](docs/start-here.md) to go from a fresh clone to a running app.
 
-```powershell
-& .\.venv\Scripts\pip.exe install -r requirements.txt
-tray.bat              REM start the webapp under the tray (no-op if already running)
-tray.bat --restart    REM stop + start, to pick up new code
-```
-
-Open `http://127.0.0.1:8502` (or `https://` once a cert exists in `certificates/`). `scripts\webapp.bat` is the manual/no-tray alternative; `scripts\launch_app.bat` starts the legacy Streamlit app on `:8501`. The served host/port follows `config/webapp_config.json` (default `0.0.0.0:8502`), so the app is reachable over LAN or Tailscale; the `:8502` quoted throughout the docs is that default. Phone access, HTTPS (required for the microphone), remote access and launch details: [docs/running-and-access.md](docs/running-and-access.md).
-
-**Restart recipe:** the tray owns the webapp and there is no hot-reload across `app/` or `src/` edits, so after changing either, run `tray.bat --restart`, then confirm the new build with `GET /api/version`'s `git_sha` == `git rev-parse --short HEAD` (the footer line in the app shows the same build). The legacy Streamlit app on `:8501` is not tray-managed.
-
-**Google sign-in (once):** the email check reads Gmail with this app's own token on the fleet's shared OAuth client. Run `.venv\Scripts\python.exe -m src.google_oauth --token auth\google\gmail_token.json --scope gmail.readonly` once from the app's folder; until then the old token keeps working and Settings → Google says so ([docs/configuration.md](docs/configuration.md#connecting-to-google)).
-
-**Email poller:** the confirmation-email poller (Settings → Email watch) runs only in the tray-launched webapp, which sets `GROCERY_EMAIL_POLLER=1`. Every other boot (`scripts\webapp.bat`, the tunnel launcher, a worktree, a fixture instance, pytest) leaves it off. To run it from `scripts\webapp.bat`: `$env:GROCERY_EMAIL_POLLER = "1"; .\scripts\webapp.bat`.
+How it works once it runs (processes, ports, where state lives, what to restart after a change): [docs/quick-reference.md](docs/quick-reference.md). There is no hot reload, so restart the tray after changing `app/` or `src/`.
 
 ## Verification gate
 
@@ -48,6 +36,8 @@ Unit + FastAPI `TestClient` + a Playwright e2e that drives the real buttons. The
 
 | Topic | Doc |
 |---|---|
+| Start here: install and first run, step by step | [docs/start-here.md](docs/start-here.md) |
+| Quick reference: processes, ports, state, restart matrix | [docs/quick-reference.md](docs/quick-reference.md) |
 | Launch, icons, legacy Streamlit, Tailscale + Cloudflare access, phone access, HTTPS certificates, the design-review demo instance | [docs/running-and-access.md](docs/running-and-access.md) |
 | The PWA: tabs, header, Settings, item sheet | [docs/pwa-overview.md](docs/pwa-overview.md) |
 | UX surface map: every tab, view, sheet, dialog, Settings row and state, with a diagram per area; generated from `docs/ux-surfaces.yaml` | [docs/ux-surface-map.md](docs/ux-surface-map.md) |
