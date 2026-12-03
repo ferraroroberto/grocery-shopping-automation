@@ -15,8 +15,10 @@ git --version; py -3 --version
 
 ## 2. Clone the repository
 
+Replace `<repository-url>` with the address the repository page's **Code** button shows.
+
 ```powershell
-git clone https://github.com/ferraroroberto/grocery-shopping-automation.git; cd grocery-shopping-automation
+git clone <repository-url> grocery; cd grocery
 ```
 
 - **Check:** `git status` reports a clean working tree.
@@ -61,7 +63,7 @@ if (-not (Test-Path data\list.xlsx)) { Copy-Item data\list.example.xlsx data\lis
 
 A tray icon appears and starts the web app on port 8502. `src\config.json` is created from its sample on the first start.
 
-- **Check:** `curl.exe -s http://127.0.0.1:8502/healthz` answers `{"ok":true,"service":"grocery-shopping-automation"}`. Once a certificate exists (step 9), use `curl.exe -sk https://127.0.0.1:8502/healthz`.
+- **Check:** `curl.exe -s http://127.0.0.1:8502/healthz` answers JSON containing `"ok":true`. Once a certificate exists (step 9), use `curl.exe -sk https://127.0.0.1:8502/healthz`.
 - **If it fails:** the tray keeps no server log, so quit the tray from its icon and run `.\scripts\webapp.bat` to see the error in the terminal. A common cause is another program on port 8502.
 
 ## 7. Check the inventory loads
