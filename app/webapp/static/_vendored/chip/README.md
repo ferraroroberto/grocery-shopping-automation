@@ -21,6 +21,7 @@ It is the "Bucket 3" toggle chip of the [`button` README's](https://github.com/f
    <link rel="stylesheet" href="/static/_vendored/chip/chip.css">
    ```
 3. Paste the skeleton, adapt the labels, the `data-*` values and the group's `aria-label`, and wire the toggle (below).
+4. Free the `.chip` class: rename any badge or pill of your own that uses it, and turn on the check (below).
 
 ## Markup contract
 
@@ -45,6 +46,18 @@ It is the "Bucket 3" toggle chip of the [`button` README's](https://github.com/f
 - **`.chip-count`** is the optional trailing number, inside the button after the label. It is muted at rest and takes the chip's own colour when pressed.
 - **Labels** are short and never wrap. A chip is never narrower than 44px, so a one-letter chip is still a target.
 - **Unavailable chips** carry `disabled` and a `title` saying why. They keep their label colour; the cursor and the title say it is unavailable. Never use opacity.
+
+## A status badge beside the toggle chip
+
+`.chip` belongs to this toggle. A status badge (design.md "status chip") shares the chip's *shape*, not its class: it is not pressable, so give it its own class, **`.status-chip`**, with the tone on `data-tone`.
+
+```html
+<span class="status-chip" data-tone="attention">Due</span>
+```
+
+A badge left on `.chip` takes the toggle's height, minimum width, hit-area band and press scale the moment `chip.css` is linked, and its own `.chip` rules override the toggle's padding, fill and type size. The same holds for any other pill of your own, such as a link pill: name it for what it is.
+
+Rename in the same change that adds this folder, in your CSS, markup and scripts. Then add `"chip-class"` to `rules` in your `[conventions_ratchet]` table ([the rule](https://github.com/ferraroroberto/project-scaffolding/blob/main/docs/conventions-ratchet.md#chip-class)): once the repo carries `chip.css`, the gate fails on every selector of yours that starts at `.chip`. It reads stylesheets only, so search markup and scripts for a leftover `chip` class yourself. A selector that adjusts the toggle where it sits (`.usual-chips > .chip`) is not a hit.
 
 ## State, targets and contrast
 
