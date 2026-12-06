@@ -85,7 +85,7 @@ Needed only for filling carts. A plain Chrome window opens with one tab per stor
 & .\.venv\Scripts\python.exe -m src.automation.bootstrap_session
 ```
 
-- **Check:** `& .\.venv\Scripts\python.exe -m src.automation.check_logins` reads `logged_in` for Ametller and Carrefour. Mercadona has no read-only check and reads `unknown`, so the command exits 1 even when every login is good.
+- **Check:** `& .\.venv\Scripts\python.exe -m src.automation.check_logins` reads `logged_in` for Ametller and Carrefour. Mercadona has no read-only check and reads `not_applicable`, which the command skips, so it exits 0 when both of those logins are good.
 - **If it fails:** `logged_out` means log in again with the command above. Other errors and what they mean: [src/automation/README.md](../src/automation/README.md).
 
 ## 9. Optional: HTTPS and phone access (human)

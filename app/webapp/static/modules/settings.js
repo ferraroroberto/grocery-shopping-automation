@@ -142,12 +142,18 @@ export function openStoreLogins() {
 }
 
 // A store's state: logged in is the normal case (plain text); logged out needs
-// you (attention); unknown is a plain fact (neutral). The check's own detail
-// stays in its log.
+// you (attention); unknown and no-check are plain facts (neutral). The check's
+// own detail stays in its log.
+const LOGIN_CHIPS = {
+  logged_out: ["Logged out", "attention"],
+  not_applicable: ["No check", "neutral"],
+};
+
 function loginRow([store, result]) {
+  const [label, tone] = LOGIN_CHIPS[result.state] || ["Unknown", "neutral"];
   const trail = result.state === "logged_in"
     ? `<span class="action-row-trail action-row-value login-ok">Logged in</span>`
-    : `<span class="action-row-trail">${result.state === "logged_out" ? chip("Logged out", "attention") : chip("Unknown", "neutral")}</span>`;
+    : `<span class="action-row-trail">${chip(label, tone)}</span>`;
   return `<li class="action-row">
       <div class="action-row-main"><span class="action-row-title">${esc(storeLabel(store))}</span></div>
       ${trail}

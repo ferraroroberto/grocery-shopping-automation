@@ -44,7 +44,42 @@ def test_unknown_when_the_signal_cannot_be_read(err):
     assert str(err) in result["detail"]
 
 
-def test_store_without_a_check_is_unknown():
+def test_store_without_a_check_is_not_applicable():
     result = check_logins.check_store(SimpleNamespace(), object())
-    assert result["state"] == "unknown"
+    assert result["state"] == "not_applicable"
     assert result["detail"]
+
+
+def _state(state):
+    return {"state": state, "detail": ""}
+
+
+def test_exit_code_passes_when_every_store_with_a_check_is_logged_in():
+    results = {"a": _state("logged_in"), "b": _state("logged_in"), "m": _state("not_applicable")}
+    assert check_logins.exit_code(results) == 0
+
+
+@pytest.mark.parametrize("bad", ["logged_out", "unknown"])
+def test_exit_code_fails_when_a_store_with_a_check_is_not_logged_in(bad):
+    results = {"a": _state("logged_in"), "b": _state(bad), "m": _state("not_applicable")}
+    assert check_logins.exit_code(results) == 1
+
+
+def test_exit_code_never_passes_when_nothing_was_confirmed():
+    assert check_logins.exit_code({"m": _state("not_applicable")}) == 1
+    assert check_logins.exit_code({}) == 1
+
+
+def test_all_stores_can_exit_0_over_the_real_registry(monkeypatch):
+    """Every registered store with a check logged in → exit 0, whatever has no check."""
+    from src.automation.run_automation import HANDLERS
+
+    def fake_check_all(stores, headless=False):
+        return {
+            store: check_logins.check_store(
+                _handler() if hasattr(HANDLERS[store], "check_login") else HANDLERS[store], object())
+            for store in stores
+        }
+
+    monkeypatch.setattr(check_logins, "check_all", fake_check_all)
+    assert check_logins.main(["--json"]) == 0

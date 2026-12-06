@@ -54,7 +54,7 @@ How each store differs is in [`src/automation/README.md`](../src/automation/READ
    - `read_cart_total(page)` — the cart's unit count, used for the before/after totals.
    - `read_cart_lines(page)` and `cart_key(url)` — the final-cart reader the cart guard verifies against, keyed by the id `cart_key` extracts from a product URL.
    - `clear_cart(page)` — used by the `clean` cart mode.
-   - `check_login(page)` — the read-only session signal behind `check_logins`; raise `NotLoggedInError` when the store reports no account.
+   - `check_login(page)` — the read-only session signal behind `check_logins`; raise `NotLoggedInError` when the store reports no account. A store that omits it reads `not_applicable` and is skipped by the check's exit code.
 3. **Counting model.** Decide first whether the store counts units or distinct products, since it dictates how to verify. Find the most reliable place to read the true quantity back, and do not trust a header badge until it is proven.
 4. **Clicks and modals.** Assume every click can silently fail: verify by polling a counter and retry on a no-op. Catalogue the modals before writing the happy path; each is a `_handle_*` helper that is a safe no-op when the modal is absent.
 5. **Idempotence.** Read the current quantity and add only the difference.
