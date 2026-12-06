@@ -52,11 +52,14 @@ non-standard.)
 & .\.venv\Scripts\python.exe -m src.automation.check_logins --store carrefour
 ```
 
-Each store prints `logged_in`, `logged_out` or `unknown` (the signal could not
-be read, or the store has no read-only check — Mercadona today). It opens the
-shared profile once, loads each storefront and asks only the store's own
-session signal (Carrefour's header API, Ametller's `localStorage` auth). Exit
-code 0 means every store is logged in. The PWA's **Check store logins** button
+Each store prints `logged_in`, `logged_out`, `unknown` (the signal could not
+be read) or `not_applicable` (the store declares no read-only check — Mercadona
+today). It opens the shared profile once, loads each storefront and asks only the
+store's own session signal (Carrefour's header API, Ametller's `localStorage`
+auth). Exit code 0 means every store that has a check is logged in and at least
+one login was confirmed; `not_applicable` stores are skipped, and `1` is any
+`logged_out` or `unknown` store, or a run that confirmed nothing (for example
+`--store mercadona` alone). The PWA's **Check store logins** button
 in Settings runs the same check.
 
 A store failure names its cause — every one is a `StoreAccessError`

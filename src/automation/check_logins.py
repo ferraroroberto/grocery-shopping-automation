@@ -8,11 +8,13 @@ profile backoff if a sibling job holds it) and, for every store handler that
 exposes ``check_login(page)``, loads the storefront and asks the store's own
 session signal. It never reads or writes a cart, and never logs in or out.
 
-Each store reports ``logged_in``, ``logged_out`` or ``unknown`` with a detail
-line. ``unknown`` means the signal could not be read (a bot challenge, an
-unexpected API answer, a timeout) or the store has no read-only check wired.
+Each store reports ``logged_in``, ``logged_out``, ``unknown`` or
+``not_applicable`` with a detail line. ``unknown`` means the signal could not be
+read (a bot challenge, an unexpected API answer, a timeout); ``not_applicable``
+means the store declares no read-only check, so there is nothing to read.
 ``--json`` prints ``{store: {"state", "detail"}}`` to stdout for the app; the
-log lines go to stderr. Exits 0 when every checked store is logged in, else 1.
+log lines go to stderr. Exits 0 when every store that has a check is logged in
+(and at least one was confirmed), else 1.
 """
 
 from __future__ import annotations
@@ -34,13 +36,14 @@ logger = logging.getLogger("automation.check_logins")
 LOGGED_IN = "logged_in"
 LOGGED_OUT = "logged_out"
 UNKNOWN = "unknown"
+NOT_APPLICABLE = "not_applicable"
 
 
 def check_store(handler: ModuleType, page: Page) -> dict[str, str]:
     """Classify one store's login → ``{"state", "detail"}``. Never raises."""
     check = getattr(handler, "check_login", None)
     if check is None:
-        return {"state": UNKNOWN, "detail": "no read-only login check for this store"}
+        return {"state": NOT_APPLICABLE, "detail": "no read-only login check for this store"}
     try:
         check(page)
     except (NotLoggedInError, SessionExpiredError) as err:
@@ -64,6 +67,16 @@ def check_all(stores: list[str], *, headless: bool = False) -> dict[str, dict[st
         playwright.stop()
 
 
+def exit_code(results: dict[str, dict[str, str]]) -> int:
+    """0 only when every store with a check is logged in; ``unknown`` never passes.
+
+    A store with no check is skipped, but a run that confirmed no login at all
+    (nothing but such stores, or no stores) is not a pass.
+    """
+    states = [r["state"] for r in results.values() if r["state"] != NOT_APPLICABLE]
+    return 0 if states and all(state == LOGGED_IN for state in states) else 1
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
@@ -83,7 +96,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     else:
         for store, result in results.items():
             print(f"{store:<10} {result['state']:<10} {result['detail']}")
-    return 0 if all(r["state"] == LOGGED_IN for r in results.values()) else 1
+    return exit_code(results)
 
 
 if __name__ == "__main__":

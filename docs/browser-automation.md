@@ -26,7 +26,7 @@ each store, then close the window.
 
 **Check the logins (read-only):** **Check logins** in Settings → Store logins (each store's result stays on the row and in its sheet), or
 `& .\.venv\Scripts\python.exe -m src.automation.check_logins`, reports each store
-as logged in, logged out or unknown without touching a cart (log of the last
+as logged in, logged out, unknown or not applicable (no check for that store) without touching a cart (log of the last
 app-run check: `logs/check_logins.log`). A failed cart run names its cause —
 login redirect, not logged in, bot challenge, or an unexpected API answer —
 see [`src/automation/README.md`](../src/automation/README.md).
