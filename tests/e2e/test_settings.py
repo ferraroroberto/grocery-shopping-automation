@@ -65,15 +65,17 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     monkeypatch.setattr(system_router.login_check_runner, "run", lambda: {
         "mercadona": {"state": "logged_in", "detail": ""},
         "carrefour": {"state": "logged_out", "detail": "invented"},
+        "ametller": {"state": "not_applicable", "detail": "invented"},
     })
     page.click("#open-store-logins")
     logins = page.locator("#store-logins-sheet")
     logins.wait_for()
     surface(page, "settings.store-logins")
     logins.locator("#check-logins").click()
-    logins.locator(".login-rows .action-row").nth(1).wait_for()
+    logins.locator(".login-rows .action-row").nth(2).wait_for()
     assert logins.locator(".login-rows .status-chip[data-tone='attention']").inner_text() == "Logged out"
     assert logins.locator(".login-ok").count() == 1
+    assert logins.locator(".login-rows .status-chip[data-tone='neutral']").inner_text() == "No check"
     surface(page, "settings.store-logins-checked")
     page.wait_for_function("document.querySelector('#toast')?.textContent === '1 store logged out'")
     assert "error" not in (page.locator("#toast").get_attribute("class") or "")
