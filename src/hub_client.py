@@ -7,8 +7,8 @@ the response's text blocks into one string — near-verbatim in both. This
 module factors that shared request/extraction shape into one function; the
 system prompt, user text, and error translation stay with each caller.
 
-Every request to the hub also names its caller (`hub_headers`), so the hub's
-request and error rows say which feature sent it.
+Every request to the hub also names its caller (`hub_headers`), which is what a
+hub attributes a request by.
 """
 
 from __future__ import annotations
