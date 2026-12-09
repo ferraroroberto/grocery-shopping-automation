@@ -19,10 +19,13 @@ from anthropic import Anthropic, APIStatusError
 
 log = logging.getLogger(__name__)
 
+# term-app-exempt: this public repo's own name, the caller id the hub expects
+CALLER_REPO = "grocery-shopping-automation"
+
 
 def hub_headers(feature: str) -> dict[str, str]:
     """Headers naming `feature` of this repo as the caller of a hub request."""
-    return {"X-Client-Id": f"grocery-shopping-automation/{feature}"}
+    return {"X-Client-Id": f"{CALLER_REPO}/{feature}"}
 
 
 def call_hub_llm(

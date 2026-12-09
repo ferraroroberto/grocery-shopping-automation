@@ -5,6 +5,7 @@ import subprocess
 
 import pytest
 
+from src.hub_client import hub_headers
 from src.no_window import NO_WINDOW
 from src.transcribe_client import transcode_to_wav, transcribe
 
@@ -35,7 +36,7 @@ class TestTranscribeModelField:
         monkeypatch.setattr("src.transcribe_client.pooled_request", fake_post)
         out = transcribe(b"x", whisper_url="http://hub:8000", feature="audio-transcribe")
         assert out == "hola"
-        assert captured["headers"] == {"X-Client-Id": "grocery-shopping-automation/audio-transcribe"}
+        assert captured["headers"] == hub_headers("audio-transcribe")
         assert "model" not in captured["data"]
         assert captured["url"] == "http://hub:8000/v1/audio/transcriptions"
 

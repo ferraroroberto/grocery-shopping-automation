@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 import httpx
 import pytest
 
+from src.hub_client import hub_headers
 from src.net import is_port_open, whisper_host_hint, whisper_route_ok
 
 
@@ -18,7 +19,7 @@ def _response(status_code: int, **kwargs) -> httpx.Response:
 def test_returns_host_on_match(monkeypatch):
     def fake_get(url, headers, timeout):
         assert url == "http://hub:8000/admin/api/models"
-        assert headers == {"X-Client-Id": "grocery-shopping-automation/audio-health"}
+        assert headers == hub_headers("audio-health")
         return _response(200, json={"models": [
             {"id": "whisper", "display_name": "whisper-large-v3-turbo", "host": "gaming"},
         ]})

@@ -14,7 +14,7 @@ A household inventory and shopping-list web app backed by one Excel workbook: au
 
 The voice audit calls two sibling apps it does not start: `local-llm-hub` (transcription and extraction) and `voice-transcriber` (recording sessions). Cart behaviour: [browser-automation.md](browser-automation.md).
 
-Each request to the hub names its caller as `X-Client-Id: grocery-shopping-automation/<feature>` (`hub_headers` in `src/hub_client.py`), so the hub's request and error rows say which feature sent it; the audio-health liveness probe sends none.
+Each request to the hub names its caller as `X-Client-Id: <repo>/<feature>` (`hub_headers` in `src/hub_client.py`), so the hub's request and error rows say which feature sent it; the audio-health liveness probe sends none.
 
 ## Ports
 

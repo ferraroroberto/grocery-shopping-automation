@@ -35,7 +35,7 @@ def test_request_carries_the_client_id(monkeypatch):
         })
 
     assert _call(monkeypatch, handler) == "ok"
-    assert seen["client_id"] == "grocery-shopping-automation/voice-command"
+    assert seen["client_id"] == f"{hub_client.CALLER_REPO}/voice-command"
 
 
 def test_refused_model_is_logged_with_the_feature(monkeypatch, caplog):
