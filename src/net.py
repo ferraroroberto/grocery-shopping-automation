@@ -14,6 +14,8 @@ from urllib.parse import urlparse
 
 import httpx
 
+from src.hub_client import hub_headers
+
 log = logging.getLogger(__name__)
 
 
@@ -59,6 +61,7 @@ def whisper_route_ok(whisper_url: str, timeout: float = 10.0) -> bool:
     seconds), so the default timeout is generous. Nothing is uploaded.
     """
     try:
+        # hub-client-id-exempt: liveness probe of the hub, not a feature's request
         resp = httpx.get(f"{whisper_url.rstrip('/')}/v1/audio/health", timeout=timeout)
     except httpx.HTTPError as exc:
         log.debug("ℹ️ audio health probe: hub unreachable (%s)", exc)
@@ -93,7 +96,8 @@ def whisper_host_hint(hub_base_url: str, whisper_model: str, timeout: float = 2.
     than raising.
     """
     try:
-        resp = httpx.get(f"{hub_base_url.rstrip('/')}/admin/api/models", timeout=timeout)
+        resp = httpx.get(f"{hub_base_url.rstrip('/')}/admin/api/models",
+                         headers=hub_headers("audio-health"), timeout=timeout)
         resp.raise_for_status()
         rows = resp.json().get("models", [])
         for row in rows:

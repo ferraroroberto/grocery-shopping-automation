@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 import httpx
 import pytest
 
+from src.hub_client import hub_headers
 from src.net import is_port_open, whisper_host_hint, whisper_route_ok
 
 
@@ -16,8 +17,9 @@ def _response(status_code: int, **kwargs) -> httpx.Response:
 
 
 def test_returns_host_on_match(monkeypatch):
-    def fake_get(url, timeout):
+    def fake_get(url, headers, timeout):
         assert url == "http://hub:8000/admin/api/models"
+        assert headers == hub_headers("audio-health")
         return _response(200, json={"models": [
             {"id": "whisper", "display_name": "whisper-large-v3-turbo", "host": "gaming"},
         ]})
@@ -27,7 +29,7 @@ def test_returns_host_on_match(monkeypatch):
 
 
 def test_returns_none_when_no_match(monkeypatch):
-    def fake_get(url, timeout):
+    def fake_get(url, headers, timeout):
         return _response(200, json={"models": [
             {"id": "parakeet", "display_name": "parakeet-tdt-0.6b-v3", "host": "mac-mini-m4"},
         ]})
@@ -37,7 +39,7 @@ def test_returns_none_when_no_match(monkeypatch):
 
 
 def test_returns_none_on_connection_error(monkeypatch):
-    def fake_get(url, timeout):
+    def fake_get(url, headers, timeout):
         raise httpx.ConnectError("refused")
 
     monkeypatch.setattr("src.net.httpx.get", fake_get)
@@ -45,7 +47,7 @@ def test_returns_none_on_connection_error(monkeypatch):
 
 
 def test_returns_none_on_http_error(monkeypatch):
-    def fake_get(url, timeout):
+    def fake_get(url, headers, timeout):
         return _response(500)
 
     monkeypatch.setattr("src.net.httpx.get", fake_get)
@@ -53,7 +55,7 @@ def test_returns_none_on_http_error(monkeypatch):
 
 
 def test_returns_none_on_bad_json(monkeypatch):
-    def fake_get(url, timeout):
+    def fake_get(url, headers, timeout):
         return _response(200, content=b"not json")
 
     monkeypatch.setattr("src.net.httpx.get", fake_get)

@@ -53,7 +53,9 @@ class ApplyPayload(BaseModel):
 
 @router.post("/api/audio/transcribe")
 async def audio_transcribe(file: UploadFile = File(...)) -> dict[str, str]:
-    transcript = await audio_hub.transcode_and_transcribe(file, prompt=WHISPER_PROMPT_ES)
+    transcript = await audio_hub.transcode_and_transcribe(
+        file, feature="audio-transcribe", prompt=WHISPER_PROMPT_ES
+    )
     return {"transcript": transcript}
 
 
@@ -192,6 +194,7 @@ def audio_match(payload: MatchPayload) -> dict[str, Any]:
         result = extract(
             transcript,
             df,
+            feature="audit-match",
             base_url=cfg["llm_base_url"],
             model=model,
             max_tokens=cfg["llm_max_tokens"],

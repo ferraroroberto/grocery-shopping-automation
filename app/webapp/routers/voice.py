@@ -64,6 +64,7 @@ def voice_command(payload: VoiceCommandPayload) -> dict[str, Any]:
         parsed = parse_voice_items(
             text,
             df,
+            feature="voice-command",
             base_url=cfg["llm_base_url"],
             model=model,
             max_tokens=cfg["llm_max_tokens"],

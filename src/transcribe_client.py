@@ -17,6 +17,7 @@ from typing import Optional
 
 import requests
 
+from src.hub_client import hub_headers
 from src.no_window import NO_WINDOW
 from src.pooled_http import pooled_request
 from src.runtime_files import save_bytes
@@ -77,6 +78,7 @@ def transcribe(
     audio_bytes: bytes,
     *,
     whisper_url: str,
+    feature: str,
     model: Optional[str] = None,
     language: Optional[str] = "es",
     filename: str = "audio.wav",
@@ -111,13 +113,16 @@ def transcribe(
         f"lang={language}, temp={temperature}, prompt={'yes' if prompt else 'no'})"
     )
     try:
-        resp = pooled_request("POST", endpoint, files=files, data=data, timeout=timeout)
+        resp = pooled_request(
+            "POST", endpoint, files=files, data=data, headers=hub_headers(feature), timeout=timeout
+        )
     except requests.RequestException as exc:
         raise TranscriptionError(
             f"Could not reach whisper-server at {endpoint}: {exc}"
         ) from exc
 
     if resp.status_code != 200:
+        logger.warning("⚠️ hub refused %s: model=%s, HTTP %s", feature, model or "role", resp.status_code)
         raise TranscriptionError(
             f"whisper-server returned {resp.status_code}: {resp.text[:500]}"
         )

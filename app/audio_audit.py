@@ -187,6 +187,7 @@ def _run_transcribe(cfg: Dict) -> None:
         return transcribe(
             audio_bytes,
             whisper_url=cfg["whisper_url"],
+            feature="streamlit-audit-transcribe",
             model=cfg["whisper_model"],
             language=cfg.get("language", "es"),
             filename=filename,
@@ -247,6 +248,7 @@ def _run_extract(df: pd.DataFrame, cfg: Dict) -> None:
         return extract(
             cleaned,
             df,
+            feature="streamlit-audit-match",
             base_url=cfg["llm_base_url"],
             model=model,
             max_tokens=cfg.get("llm_max_tokens", 4096),

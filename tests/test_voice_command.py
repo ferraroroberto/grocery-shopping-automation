@@ -176,7 +176,7 @@ def test_build_query_speech_counts_and_caps():
 # endpoint — LLM stubbed, real fixture spreadsheet
 # --------------------------------------------------------------------------- #
 def _stub_parse(items, ambiguous=None):
-    def fake(text, df, *, base_url, model, max_tokens, timeout):
+    def fake(text, df, **_):
         return VoiceParseResult(items=items, ambiguous=ambiguous or [], raw_text="{}")
 
     return fake

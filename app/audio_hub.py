@@ -72,7 +72,7 @@ async def vt_request(method: str, path: str, **kwargs: Any) -> httpx.Response:
     return resp
 
 
-async def transcode_and_transcribe(file: UploadFile, *, prompt: str | None = None) -> str:
+async def transcode_and_transcribe(file: UploadFile, *, feature: str, prompt: str | None = None) -> str:
     """Read `file`, transcode to WAV, and transcribe it via the hub transcribe role.
 
     Shared by ``/api/product-search/transcribe`` and ``/api/audio/transcribe``:
@@ -106,6 +106,7 @@ async def transcode_and_transcribe(file: UploadFile, *, prompt: str | None = Non
             transcribe,
             audio_bytes,
             whisper_url=cfg["whisper_url"],
+            feature=feature,
             # No model → the hub applies roles.audio.transcribe (parakeet primary
             # + whisper failover) rather than pinning a single backend.
             # Force Spanish: with no language, whisper-large-v3-turbo sometimes

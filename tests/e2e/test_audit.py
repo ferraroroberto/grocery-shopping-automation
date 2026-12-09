@@ -18,7 +18,7 @@ TRANSCRIPT = "en la nevera, tengo dos yogures y un litro de leche. en el congela
 _STALE_DETAIL = "This list changed on another device; reload and try again."
 
 
-def _stub_extract_named_but_uncounted(transcript, df, *, base_url, model, max_tokens, timeout):
+def _stub_extract_named_but_uncounted(transcript, df, **_):
     """One counted row plus one row the speaker *named* without a readable count,
     both in the same walked zone — the shape where the named row was also offered
     for zeroing."""
