@@ -121,7 +121,7 @@ def open_transcript_menu(page):
 UNMATCHED_PHRASE = "pulpo a la gallega"
 
 
-def stub_extract(transcript, df, *, base_url, model, max_tokens, timeout):
+def stub_extract(transcript, df, **_):
     first = int(df.index[0])
     return ExtractionResult(
         items=[{"idx": first, "count": 2, "zone": str(df.loc[first, "lugar"]), "evidence": "dos"}],
