@@ -180,7 +180,7 @@ def _vt_client(read_timeout: float | None = 600.0) -> httpx.AsyncClient:
     return httpx.AsyncClient(base_url="http://voice.demo.invalid", transport=httpx.MockTransport(_voice_transport))
 
 
-async def _transcribe(file: Any, *, prompt: str | None = None) -> str:
+async def _transcribe(file: Any, **_: Any) -> str:
     await file.read()
     return DEMO_TRANSCRIPT
 

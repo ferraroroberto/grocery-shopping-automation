@@ -54,7 +54,7 @@ def test_extract_validates_idx_and_clamps_negative(monkeypatch):
             return _FakeMessage(payload)
 
     monkeypatch.setattr(hub_client, "Anthropic", _FakeClient)
-    result = extract("tres yogures", df, base_url="http://x", model="gemini_pro")
+    result = extract("tres yogures", df, feature="audit-match", base_url="http://x", model="gemini_pro")
 
     idxs = {it["idx"]: it for it in result.items}
     assert 99 not in idxs  # invalid idx dropped
@@ -71,7 +71,7 @@ def _extract_with_payload(monkeypatch, payload: str, df):
             return _FakeMessage(payload)
 
     monkeypatch.setattr(hub_client, "Anthropic", _FakeClient)
-    return extract("transcripción", df, base_url="http://x", model="gemini_pro")
+    return extract("transcripción", df, feature="audit-match", base_url="http://x", model="gemini_pro")
 
 
 @pytest.fixture()

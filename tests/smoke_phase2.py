@@ -52,6 +52,7 @@ print(f"[INFO] simulated transcript: {transcript[:80]}…")
 result = extract(
     transcript,
     candidates,
+    feature="audit-smoke",
     base_url=cfg["llm_base_url"],
     model=cfg["llm_model"],
     max_tokens=cfg["llm_max_tokens"],

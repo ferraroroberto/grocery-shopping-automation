@@ -190,7 +190,8 @@ def test_audio_session_events_proxies_sse(client, monkeypatch):
 def test_audio_match_uses_stub_and_returns_context(client, monkeypatch):
     captured = {}
 
-    def fake_extract(transcript, df, *, base_url, model, max_tokens, timeout):
+    def fake_extract(transcript, df, *, feature, base_url, model, max_tokens, timeout):
+        captured["feature"] = feature
         captured["model"] = model
         captured["timeout"] = timeout
         return stub_extract_result()
@@ -198,6 +199,7 @@ def test_audio_match_uses_stub_and_returns_context(client, monkeypatch):
     monkeypatch.setattr(audio_router, "extract", fake_extract)
     resp = client.post("/api/audio/match", json={"transcript": "dos yogures", "model": "claude_sonnet"})
     assert resp.status_code == 200
+    assert captured["feature"] == "audit-match"
     body = resp.json()
     assert body["model"] == "claude_sonnet"
     assert body["candidates"] > 0
@@ -741,7 +743,9 @@ def test_transcription_does_not_block_the_event_loop(monkeypatch):
                 ticks += 1
 
         task = asyncio.create_task(ticker())
-        text = await audio_hub.transcode_and_transcribe(UploadFile(io.BytesIO(b"audio"), filename="a.webm"))
+        text = await audio_hub.transcode_and_transcribe(
+            UploadFile(io.BytesIO(b"audio"), filename="a.webm"), feature="audio-transcribe"
+        )
         task.cancel()
         return text, ticks
 

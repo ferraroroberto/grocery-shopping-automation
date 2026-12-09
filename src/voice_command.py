@@ -134,6 +134,7 @@ def parse_voice_items(
     text: str,
     candidates_df: pd.DataFrame,
     *,
+    feature: str,
     base_url: str,
     model: str,
     max_tokens: int = 4096,
@@ -157,6 +158,7 @@ def parse_voice_items(
     logger.info(f"📡 voice parse hub={base_url} model={model} candidates={len(candidates)}")
     try:
         raw_text = call_hub_llm(
+            feature=feature,
             base_url=base_url,
             model=model,
             system_prompt=SYSTEM_PROMPT,

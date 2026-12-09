@@ -203,6 +203,7 @@ def extract(
     transcript: str,
     candidates_df: pd.DataFrame,
     *,
+    feature: str,
     base_url: str,
     model: str,
     max_tokens: int = 4096,
@@ -226,6 +227,7 @@ def extract(
     )
     try:
         raw_text = call_hub_llm(
+            feature=feature,
             base_url=base_url,
             model=model,
             system_prompt=SYSTEM_PROMPT,

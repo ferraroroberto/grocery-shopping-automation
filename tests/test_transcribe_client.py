@@ -26,14 +26,16 @@ class TestTranscribeModelField:
         # No model → the hub applies roles.audio.transcribe (parakeet + failover).
         captured = {}
 
-        def fake_post(method, url, files, data, timeout):
+        def fake_post(method, url, files, data, headers, timeout):
+            captured["headers"] = headers
             captured["url"] = url
             captured["data"] = data
             return _Resp()
 
         monkeypatch.setattr("src.transcribe_client.pooled_request", fake_post)
-        out = transcribe(b"x", whisper_url="http://hub:8000")
+        out = transcribe(b"x", whisper_url="http://hub:8000", feature="audio-transcribe")
         assert out == "hola"
+        assert captured["headers"] == {"X-Client-Id": "grocery-shopping-automation/audio-transcribe"}
         assert "model" not in captured["data"]
         assert captured["url"] == "http://hub:8000/v1/audio/transcriptions"
 
@@ -41,12 +43,14 @@ class TestTranscribeModelField:
         # An explicit id targets one backend directly (the audio-audit path).
         captured = {}
 
-        def fake_post(method, url, files, data, timeout):
+        def fake_post(method, url, files, data, headers, timeout):
             captured["data"] = data
             return _Resp()
 
         monkeypatch.setattr("src.transcribe_client.pooled_request", fake_post)
-        transcribe(b"x", whisper_url="http://w:8090", model="whisper-large-v3-turbo")
+        transcribe(
+            b"x", whisper_url="http://w:8090", feature="audio-transcribe", model="whisper-large-v3-turbo"
+        )
         assert captured["data"]["model"] == "whisper-large-v3-turbo"
 
 

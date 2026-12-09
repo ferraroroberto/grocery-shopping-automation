@@ -188,7 +188,7 @@ async def product_search_transcribe(file: UploadFile = File(...)) -> dict[str, s
     Unlike the audio-audit transcribe, this passes no Spanish audit prompt:
     the user speaks a bare product name and we want the raw term.
     """
-    transcript = await audio_hub.transcode_and_transcribe(file)
+    transcript = await audio_hub.transcode_and_transcribe(file, feature="product-search-transcribe")
     return {"transcript": transcript}
 
 
@@ -214,7 +214,7 @@ def product_search_start(payload: ProductSearchStartPayload) -> dict[str, Any]:
     t0 = time.monotonic()
     try:
         parsed = parse_voice_items(
-            text, df, base_url=cfg["llm_base_url"], model=model,
+            text, df, feature="product-search-parse", base_url=cfg["llm_base_url"], model=model,
             max_tokens=cfg["llm_max_tokens"], timeout=budget, max_retries=0,
         )
         raw_items = [(_search_term(it, text, len(parsed.items) == 1), it.idx) for it in parsed.items]
