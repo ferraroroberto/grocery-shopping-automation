@@ -26,7 +26,8 @@ from src.data import CONFIG
 #    to handle it. During a single audit session we typically see a dozen of
 #    these, each as a 4-line traceback.
 #
-# 2. `httpx` — the Anthropic SDK uses httpx, which logs an INFO line for every
+# 2. `httpx` / `httpx2` — the Anthropic SDK sends through one or the other,
+#    depending on its release, and either logs an INFO line for every
 #    HTTP request (`HTTP Request: POST ...`). Our own loggers in
 #    `inventory_extract` and `transcribe_client` already record the same calls
 #    with more context, so the httpx echo is duplicate noise.
@@ -36,7 +37,7 @@ from src.data import CONFIG
 #    traceback contains the literal `WinError 10054`. Any other asyncio error
 #    (and any non-error record) passes through untouched. On non-Windows
 #    platforms this filter is effectively a no-op since the marker won't appear.
-#  - `httpx`: level raised from INFO to WARNING. Real HTTP problems
+#  - `httpx`, `httpx2`: level raised from INFO to WARNING. Real HTTP problems
 #    (connection refused, 4xx/5xx) still surface.
 #
 # How to re-enable for debugging:
@@ -73,7 +74,8 @@ def _suppress_known_log_noise() -> None:
     asyncio_logger = logging.getLogger("asyncio")
     if not any(isinstance(f, _AsyncioConnectionResetFilter) for f in asyncio_logger.filters):
         asyncio_logger.addFilter(_AsyncioConnectionResetFilter())
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    for name in ("httpx", "httpx2"):
+        logging.getLogger(name).setLevel(logging.WARNING)
 
 
 def configure_logging() -> None:
