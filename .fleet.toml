@@ -12,6 +12,8 @@ shape        = "webapp-tray"
 depends_on   = ["local-llm-hub", "voice-transcriber"]
 
 [vendored]
+design_lint_ratchet = { src = "scripts/ratchets/design_lint_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/design_lint_ratchet.py" }
+design_lint_ratchet_doc = { src = "docs/design-lint-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/design-lint-ratchet.md" }
 probe_fake_ratchet = { src = "scripts/ratchets/probe_fake_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/probe_fake_ratchet.py" }
 windows_only_ratchet = { src = "scripts/ratchets/windows_only_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/windows_only_ratchet.py" }
 single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
@@ -714,3 +716,6 @@ baseline = ".ratchets/glossary.json"
 enabled  = true
 baseline = ".ratchets/personal-data.json"
 exclude  = ["LICENSE"]
+
+[design_lint_ratchet]
+enabled = true
