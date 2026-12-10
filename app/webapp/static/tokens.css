@@ -60,6 +60,7 @@
      and the wide-layout left rail. .app keeps a literal 772px because
      design_lint's desktop-measure contract matches the literal only. */
   --layout-measure: 772px;
+  --measure: var(--layout-measure); /* the name the vendored components read */
   --layout-rail: 80px;
   /* components.control.height — the visual height of an inline button / pill /
      chip. Its effective tap area is grown to --hit-min by the hit-area rule
