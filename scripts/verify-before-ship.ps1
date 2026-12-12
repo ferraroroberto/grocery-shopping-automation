@@ -161,6 +161,7 @@ Invoke-Stage "windows-only ratchet" { & $py "scripts/windows_only_ratchet.py" }
 Invoke-Stage "probe fake ratchet" { & $py "scripts/probe_fake_ratchet.py" }
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
 Invoke-Stage "personal data ratchet" { & $py "scripts/personal_data_ratchet.py" }
+Invoke-Stage "security ratchet" { & $py "scripts/security_ratchet.py" }
 
 Write-Host ""
 Write-Host "[PASS] verify-before-ship" -ForegroundColor Green
