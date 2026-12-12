@@ -4,8 +4,8 @@
     Pre-ship verification gate for grocery-shopping-automation. One pass/fail pipeline.
 
 .DESCRIPTION
-    Runs, fail-fast: the runtime write probe snapshot, pytest, the runtime write probe,
-    then the static, docs, comment, structure, instruction, doc-refs, dead-code,
+    Runs, fail-fast: the runtime write probe snapshot, the unit tests, the browser
+    suite as far as the diff reaches, the runtime write probe, then the static, docs, comment, structure, instruction, doc-refs, dead-code,
     conventions, runtime write, usage track, UX surface, request budget, windows-only, probe fake and personal data ratchets. Every stage, its baseline and
     what makes it fail is described in docs/testing.md, the one full description;
     a detector or scan that cannot run (exit 3) fails as NOT CONFIRMED, never a pass.
@@ -72,26 +72,76 @@ if (-not (Test-Path $py)) {
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
 Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
-# The JUnit XML is the browser suite's timing record (.fleet.toml [e2e] junit_xml),
-# read by fleet-config's /e2e-audit; .pytest_cache/ is never committed.
-Invoke-Stage "pytest"          { & $py -m pytest --junitxml=.pytest_cache/e2e-junit.xml }
-# The Mac nightly runs the request-budget tests on WebKit. 0 passes; 4 (WebKit not
-# installed) and 5 (no budget test) are "not run", printed as such and never as a
-# pass; anything else, 3 (not confirmed) included, fails the gate.
-Write-Host ""
-Write-Host ">> request budget on webkit" -ForegroundColor Cyan
-& $py "scripts/tools/webkit_budget_check.py"
-$webkitBudget = $LASTEXITCODE
-if ($webkitBudget -eq 0) {
-    Write-Host "[PASS] request budget on webkit" -ForegroundColor Green
-} elseif ($webkitBudget -eq 4) {
-    Write-Host "[NOT RUN] request budget on webkit - WebKit is not installed here, so the nightly's engine was not checked" -ForegroundColor Yellow
-} elseif ($webkitBudget -eq 5) {
-    Write-Host "[NOT RUN] request budget on webkit - no request-budget test in this repo" -ForegroundColor Yellow
+Invoke-Stage "pytest (unit, non-e2e)" { & $py -m pytest --ignore=tests/e2e }
+
+# e2e-routing:begin
+# The browser suite runs as far as the diff reaches: scripts/classify_e2e.py maps the
+# files changed against main to a tier from .fleet.toml [e2e]. CI, or a classifier
+# with no verdict, runs the whole suite.
+$tier = "full"; $e2eTarget = "tests/e2e"; $e2eBrowsers = ""; $routeReason = ""
+if ($env:CI -eq "true") {
+    $routeReason = "CI always runs the full e2e suite"
 } else {
-    Write-Host "[FAIL] request budget on webkit (exit $webkitBudget)" -ForegroundColor Red
-    Complete-Gate 1
+    $classifyOut = & $py "scripts/classify_e2e.py"
+    $kv = @{}
+    foreach ($line in $classifyOut) {
+        if ($line -match '^(E2E_[A-Z_]+)=(.*)$') { $kv[$matches[1]] = $matches[2] }
+    }
+    if ($kv.ContainsKey("E2E_TIER") -and $kv["E2E_TIER"]) {
+        $tier = $kv["E2E_TIER"]
+        $e2eTarget = $kv["E2E_PYTEST_TARGET"]
+        $e2eBrowsers = $kv["E2E_BROWSERS"]
+        $routeReason = $kv["E2E_REASON"]
+    } else {
+        $routeReason = "classifier gave no verdict -- defaulting to full (fail-safe)"
+    }
 }
+
+if ($tier -eq "skip") {
+    Write-Host ""
+    Write-Host ">> e2e routing: SKIP browser suite (no e2e surface touched)" -ForegroundColor Cyan
+    Write-Host "   reason: $routeReason" -ForegroundColor DarkGray
+    Write-Host "[PASS] pytest (e2e) - skipped, diff touches no e2e surface" -ForegroundColor Green
+} else {
+    Write-Host ""
+    Write-Host ">> e2e routing: $tier" -ForegroundColor Cyan
+    Write-Host "   reason: $routeReason" -ForegroundColor DarkGray
+    # A `surface` tier names several targets, space-separated -- split them into
+    # separate pytest args (one arg "a.py b.py" is a missing path).
+    $e2eArgs = @($e2eTarget -split '\s+' | Where-Object { $_ })
+    foreach ($b in ($e2eBrowsers -split ',' | Where-Object { $_ })) {
+        $e2eArgs += @("--browser", $b)
+    }
+    $label = if ($e2eBrowsers) { $e2eBrowsers } else { "suite-default" }
+    # The JUnit XML is the browser suite's timing record (.fleet.toml [e2e] junit_xml),
+    # read by fleet-config's /e2e-audit. Full tier only: a slice would overwrite the
+    # whole suite's timing with a few modules'.
+    if ($tier -eq "full") { $e2eArgs += "--junitxml=.pytest_cache/e2e-junit.xml" }
+    Invoke-Stage "pytest e2e (${tier}: $e2eTarget, $label)" { & $py -m pytest @e2eArgs }
+
+    if ($tier -eq "static") {
+        Write-Host "[SKIP] request budget on webkit - an inert-asset diff runs only the smoke target" -ForegroundColor DarkGray
+    } else {
+        # The Mac nightly runs the request-budget tests on WebKit. 0 passes; 4 (WebKit
+        # not installed) and 5 (no budget test) are "not run", printed as such and never
+        # as a pass; anything else, 3 (not confirmed) included, fails the gate.
+        Write-Host ""
+        Write-Host ">> request budget on webkit" -ForegroundColor Cyan
+        & $py "scripts/tools/webkit_budget_check.py"
+        $webkitBudget = $LASTEXITCODE
+        if ($webkitBudget -eq 0) {
+            Write-Host "[PASS] request budget on webkit" -ForegroundColor Green
+        } elseif ($webkitBudget -eq 4) {
+            Write-Host "[NOT RUN] request budget on webkit - WebKit is not installed here, so the nightly's engine was not checked" -ForegroundColor Yellow
+        } elseif ($webkitBudget -eq 5) {
+            Write-Host "[NOT RUN] request budget on webkit - no request-budget test in this repo" -ForegroundColor Yellow
+        } else {
+            Write-Host "[FAIL] request budget on webkit (exit $webkitBudget)" -ForegroundColor Red
+            Complete-Gate 1
+        }
+    }
+}
+# e2e-routing:end
 Invoke-Stage "runtime write probe" { & $py "scripts/runtime_write_ratchet.py" --probe $runtimeSnapshot }
 Invoke-Stage "static ratchet"  { & $py -m scripts.static_ratchet_gate }
 Invoke-Stage "docs ratchet"    { & $py -m scripts.docs_ratchet_gate }
