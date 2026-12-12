@@ -647,10 +647,10 @@ derive = "deriveLoadState"
 # [e2e] -- the browser suite's budget, timing record and diff routing.
 # test_budget is the suite's size in collected pytest nodes: fleet-config's /e2e hands a
 # suite above it to /e2e-audit, so lower it as the suite trims. junit_xml is the per-test
-# seconds the gate's pytest stage writes in the checkout that ran it, read by /e2e-audit.
+# seconds a full-tier gate run writes in the checkout that ran it, read by /e2e-audit.
 # The rules feed scripts/classify_e2e.py (project-scaffolding docs/e2e-routing.md), first
-# match wins, and a path no rule matches runs the full suite. fleet-config's /e2e reads
-# them; the gate does not, and always runs the whole suite.
+# match wins, and a path no rule matches runs the full suite. The gate and fleet-config's
+# /e2e both read them.
 [e2e]
 test_budget        = 18
 junit_xml          = ".pytest_cache/e2e-junit.xml"
