@@ -8,7 +8,7 @@ The server can observe only a few facts: whether there is a process, whether it 
 
 Two facts that the exit code cannot carry are recorded separately:
 
-- **`stop_requested`** is written on the run record by `POST /api/automation/stop`, only when the process is still running at that moment, and cleared by every start. The legacy Streamlit mode keeps the same fact in `st.session_state`.
+- **`stop_requested`** is written on the run record by `POST /api/automation/stop`, only when the process is still running at that moment, and cleared by every start.
 - **The summary line** (`── Cart automation summary ──`, `SUMMARY_HEADER`) is printed by the run only once it has judged the carts. Exit `1` with the summary is "something is missing"; exit `1` without it is a crash.
 
 ## States
@@ -31,8 +31,7 @@ The state is held in memory with the rest of the run, so a tray restart forgets 
 
 - `GET /api/automation/status` and the `GET /api/automation/events` stream carry `state` and `reason`. `running` and `returncode` stay for older clients and are computed from the same single reading of the process.
 - The PWA (`app/webapp/static/modules/automation.js`) words each ending and sets the Fill carts, Stop and Dismiss buttons from `state`; it never maps an exit code to text.
-- The legacy Streamlit mode (`app/shopping.py`) renders its finished message from the same derived state.
-- Both go through `automation_runner.run_state`, which polls the process once and calls `derive_run_state`.
+- The router reads it through `automation_runner.run_state`, which polls the process once and calls `derive_run_state`.
 
 A new reader calls the derive function (through `automation_runner.run_state`). It does not re-derive a mode from the process handle or the exit code; a fact the state lacks joins the observation and the derive function.
 

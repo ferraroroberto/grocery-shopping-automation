@@ -4,7 +4,7 @@
 
 Every surface a person can reach in this app, each under a stable id that its root element carries as `data-surface`. Each area has a diagram of how its surfaces connect; a rounded node is a surface in another area.
 
-The checklist of everything a person can see and do in the grocery PWA served on `:8502`: every tab, view, sheet, dialog, Settings row and state, with how it is reached, what is on it and the decision behind it where one exists. [The PWA at a glance](pwa-overview.md) tells the story in prose; this page is the exhaustive index, so a layout change can check every surface and not only the ones a reviewer happens to open. The legacy Streamlit app on `:8501` drives the same data but is not part of this map.
+The checklist of everything a person can see and do in the grocery PWA served on `:8502`: every tab, view, sheet, dialog, Settings row and state, with how it is reached, what is on it and the decision behind it where one exists. [The PWA at a glance](pwa-overview.md) tells the story in prose; this page is the exhaustive index, so a layout change can check every surface and not only the ones a reviewer happens to open.
 
 **Keeping it true.** A change that adds, removes, renames or reshapes a user-visible surface (a tab, view, sheet, dialog, Settings row or state) updates its entry in `docs/ux-surfaces.yaml` in the same change, with the entry's *why* when the choice was deliberate, and regenerates this page with `python scripts/ux_surface_map.py`; this page is never edited by hand. The rule is in `CLAUDE.md`.
 

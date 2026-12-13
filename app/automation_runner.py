@@ -3,8 +3,7 @@
 UI-agnostic on purpose: this module knows how to spawn
 ``python -m src.automation.run_automation``, drain its merged stdout/stderr into a
 bounded buffer on a background thread, and stop it cleanly. It imports no UI
-framework and is driven by both front ends — the FastAPI app (``app/api.py``)
-and the legacy Streamlit mode (``app/shopping.py``).
+framework; the FastAPI app (``app/api.py``) drives it.
 
 The reader thread only ever *appends to* the ``deque`` object handed back to the
 caller; it never reaches into any UI state. The caller holds that same deque,
@@ -36,8 +35,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 # Keep only the most recent lines — a long run can print thousands.
 MAX_OUTPUT_LINES = 500
 
-# Re-exported for the cart-automation router (app/webapp/routers/automation.py)
-# and the legacy Streamlit app (app/app.py, app/shopping.py).
+# Re-exported for the cart-automation router (app/webapp/routers/automation.py).
 is_running = subprocess_plumbing.is_running
 
 

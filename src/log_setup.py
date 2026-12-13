@@ -2,7 +2,7 @@
 
 Importing a library module must not configure the root logger, or any script that
 imports `src.data` loses control of its own logging. Only an entry point
-(`app/api.py`, `app/app.py`) calls `configure_logging()`.
+(`app/api.py`) calls `configure_logging()`.
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from src.data import CONFIG
 # ─────────────────────────────────────────────────────────────────────────────
 # Third-party log noise suppression
 # ─────────────────────────────────────────────────────────────────────────────
-# Background: running this web app on Windows (uvicorn/FastAPI, or the legacy
-# Streamlit server) produces two kinds of repetitive third-party log records
+# Background: running this web app on Windows (uvicorn/FastAPI)
+# produces two kinds of repetitive third-party log records
 # that are not actionable for this project:
 #
 # 1. `asyncio` — Windows' Proactor event loop emits an ERROR with a traceback
@@ -43,7 +43,7 @@ from src.data import CONFIG
 # How to re-enable for debugging:
 #  - Comment out the `_suppress_known_log_noise()` call in `configure_logging`, OR
 #  - Lower a specific logger at runtime, e.g. in a Python REPL or
-#    early in your entrypoint (`app/api.py` or `app/app.py`):
+#    early in your entrypoint (`app/api.py`):
 #        logging.getLogger("httpx").setLevel(logging.INFO)
 #        logging.getLogger("asyncio").filters.clear()
 #

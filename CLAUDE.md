@@ -1,20 +1,9 @@
 # Project Instructions
 
-## Streamlit conventions
-
-- `st.set_page_config(layout="wide", page_title="...")` MUST be the first Streamlit call.
-- Use `width="stretch"` (and `width="content"` where appropriate) in new and modified code. **Never** introduce new `use_container_width=True` — deprecated; migrate existing uses when you touch that code.
-- All mutable state in `st.session_state`. No module-level globals.
-- `@st.cache_data` for DataFrames/files; `@st.cache_resource` for DB clients/models.
-- Every widget needs a stable, explicit `key=`.
-- UI code only in the UI directory (e.g. `app/`); data logic stays in the non-UI package (e.g. `src/`). Never import `streamlit` from non-UI code.
-- User feedback via `st.error()` / `st.warning()` / `st.success()`, not `st.write()`.
-- **App layout:** main file (e.g. `app.py`) handles only page config, shared state, sidebar, and tab/radio routing. Each tab/mode lives in its own file exposing a `main(...)` (or `render_*`) function. Default to `st.tabs()`; use a sidebar radio only when asked.
-
 ## UX surface
 *The design-conformance gate the `/issue-{start,finish,yolo}` skills read (convention: `project-scaffolding#83`). Live, parseable block — the product is the FastAPI + static PWA under `app/webapp/static/`.*
 
-- design spec applies: yes        # this repo serves a real PWA on :8502; the legacy Streamlit app on :8501 is exempt
+- design spec applies: yes        # this repo serves a real PWA on :8502
 - paths:
   - app/webapp/static/**/*.css
   - app/webapp/static/**/*.{js,html}
@@ -23,13 +12,13 @@
 - **Surface map.** A change to a surface updates `docs/ux-surfaces.yaml` in the same PR. A sheet built through `dialogShell` stamps its own constant id in its init callback; the shell is shared, so the ratchet cannot see a caller that forgets.
 
 ## This repository
-Household grocery inventory + shopping list web app, backed by an Excel file. Primary surface: FastAPI + vanilla-JS PWA on `:8502` (`app/api.py`); legacy Streamlit app on `:8501` (`app/app.py`) drives the same modes. Voice-narrated audit mode transcribes and matches through the `local-llm-hub` sibling's LLM hub. Windows + PowerShell. See `README.md`.
+Household grocery inventory + shopping list web app, backed by an Excel file. Primary surface: FastAPI + vanilla-JS PWA on `:8502` (`app/api.py`). Voice-narrated audit mode transcribes and matches through the `local-llm-hub` sibling's LLM hub. Windows + PowerShell. See `README.md`.
 
-**Restart recipe:** the FastAPI/PWA webapp is owned by the **tray** (`tray.bat` → `scripts/launcher.py tray`, `:8502`, HTTPS when `certificates/cert.pem` exists). No hot-reload across `app/`/`src/` edits: after changing either, run **`.\.venv\Scripts\python.exe -m src.restart_check restart --port 8502` (`./.venv/Scripts/python.exe` in Git Bash; same in every shell; run it in the foreground)** (pass the configured port when it differs from the default). It runs this checkout's `tray.bat --restart` by absolute path (kills the old tray subtree, reclaims `:8502` scoped to this repo's `.venv` by CommandLine, starts a fresh tray), then polls `GET /api/version` and exits non-zero unless a different process serves `HEAD` — `/healthz` 200 alone is not enough (a stale process passes). Never type the bare `tray.bat --restart`: it is not found from any shell here (by hand only `.\tray.bat` in PowerShell, `./tray.bat` in Git Bash), and Git Bash `cmd.exe /c "tray.bat --restart"` exits 0 having restarted nothing. The port (default `:8502`) follows `config/webapp_config.json` — `tray.bat` reads it for the reclaim list too; `.fleet.toml`'s `port` documents the default. `scripts/webapp.bat` is the manual/no-tray alternative (shares cert-resolution and uvicorn-invocation logic with `app/tray/manager.py`). The legacy Streamlit app on `:8501` is unaffected: separate manual launch via `scripts/launch_app.bat`, not tray-managed.
+**Restart recipe:** the FastAPI/PWA webapp is owned by the **tray** (`tray.bat` → `scripts/launcher.py tray`, `:8502`, HTTPS when `certificates/cert.pem` exists). No hot-reload across `app/`/`src/` edits: after changing either, run **`.\.venv\Scripts\python.exe -m src.restart_check restart --port 8502` (`./.venv/Scripts/python.exe` in Git Bash; same in every shell; run it in the foreground)** (pass the configured port when it differs from the default). It runs this checkout's `tray.bat --restart` by absolute path (kills the old tray subtree, reclaims `:8502` scoped to this repo's `.venv` by CommandLine, starts a fresh tray), then polls `GET /api/version` and exits non-zero unless a different process serves `HEAD` — `/healthz` 200 alone is not enough (a stale process passes). Never type the bare `tray.bat --restart`: it is not found from any shell here (by hand only `.\tray.bat` in PowerShell, `./tray.bat` in Git Bash), and Git Bash `cmd.exe /c "tray.bat --restart"` exits 0 having restarted nothing. The port (default `:8502`) follows `config/webapp_config.json` — `tray.bat` reads it for the reclaim list too; `.fleet.toml`'s `port` documents the default. `scripts/webapp.bat` is the manual/no-tray alternative (shares cert-resolution and uvicorn-invocation logic with `app/tray/manager.py`).
 
 ## Internal architecture
 
-[`docs/architecture.mmd`](docs/architecture.mmd) is a hand-authored Mermaid diagram of this repo's internal structure (FastAPI/PWA and legacy Streamlit front ends, UI-free `src/` data layer, `src/automation/` Playwright cart automation, external `local-llm-hub`/`voice-transcriber` dependencies). Update it in the same PR as any material structural change (new mode/route, moved module, new external dependency) — same anti-staleness contract as `.fleet.toml`'s `description`. Not auto-generated, not covered by pytest.
+[`docs/architecture.mmd`](docs/architecture.mmd) is a hand-authored Mermaid diagram of this repo's internal structure (FastAPI/PWA front end, UI-free `src/` data layer, `src/automation/` Playwright cart automation, external `local-llm-hub`/`voice-transcriber` dependencies). Update it in the same PR as any material structural change (new mode/route, moved module, new external dependency) — same anti-staleness contract as `.fleet.toml`'s `description`. Not auto-generated, not covered by pytest.
 
 ## CI expectations
 - No hosted workflow. The Mac nightly is the one CI: project-scaffolding's `nightly-mac` run reads `[ci.nightly]` in `.fleet.toml`, builds a fresh `.venv` from `requirements.txt` with only the committed `config/*.sample.*` seeded, then runs the unit tests (without `windows_only`), the e2e suite on WebKit and an iOS Simulator Safari smoke. It runs when `main` has moved since the last green night, and every Sunday.

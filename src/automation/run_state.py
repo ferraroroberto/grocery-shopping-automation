@@ -4,8 +4,8 @@ A run is a child process (``python -m src.automation.run_automation``), and the
 facts anyone can observe about it are few: is there a process, is it still
 running, what exit code did it leave, did the user ask to stop it, was it a dry
 run, and did it print its end-of-run summary. :func:`derive_run_state` is the only
-code that turns those facts into a :class:`RunState`; the API, the PWA and the
-legacy Streamlit mode all read the result instead of re-deriving a mode from an
+code that turns those facts into a :class:`RunState`; the API and the PWA
+read the result instead of re-deriving a mode from an
 exit code. The exit code alone cannot say which ending it was: a run stopped by
 the user (``Popen.terminate()`` on Windows), an uncaught crash and "some item is
 not in the cart" all leave ``1``.

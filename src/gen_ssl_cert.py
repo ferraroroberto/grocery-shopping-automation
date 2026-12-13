@@ -5,8 +5,8 @@ Run once (or again whenever your PC's LAN IP changes):
 
 Writes to certificates/:
   ca.pem   -- local CA certificate (installed into Windows trust store)
-  cert.pem -- server certificate signed by the CA  (used by Streamlit)
-  key.pem  -- server private key                   (used by Streamlit)
+  cert.pem -- server certificate signed by the CA  (served by uvicorn)
+  key.pem  -- server private key                   (served by uvicorn)
 
 Chrome/Edge on this PC will show no security warning.
 Mobile: tap 'Advanced -> Proceed' once per device.
@@ -167,5 +167,5 @@ if __name__ == "__main__":
     if platform.system() == "Windows":
         trust_on_windows(ca)
         print()
-    print("Restart the app (scripts\\launch_app.bat) -- it will now serve HTTPS.")
+    print("Restart the app (.\\tray.bat --restart) -- it will now serve HTTPS.")
     print("Mobile: on first visit tap 'Advanced -> Proceed' once per device.")

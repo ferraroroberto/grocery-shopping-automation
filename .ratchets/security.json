@@ -7,11 +7,6 @@
     {"key": "ruff:S501:app/audio_hub.py:534154d6f718", "file": "app/audio_hub.py"},
     {"key": "semgrep:python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size:src/gen_ssl_cert.py:228f7d1dcd1b", "file": "src/gen_ssl_cert.py"},
     {"key": "semgrep:python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size:src/gen_ssl_cert.py:a79804eb4431", "file": "src/gen_ssl_cert.py"},
-    {"key": "semgrep:python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure:src/gmail_config.py:8334b8d415ef", "file": "src/gmail_config.py"},
-    {"key": "semgrep:streamlit-unsafe-html:app/app.py:73c6dab6e08e", "file": "app/app.py"},
-    {"key": "semgrep:streamlit-unsafe-html:app/audit.py:61286cff0c81", "file": "app/audit.py"},
-    {"key": "semgrep:streamlit-unsafe-html:app/audit.py:c81caa7046cd", "file": "app/audit.py"},
-    {"key": "semgrep:streamlit-unsafe-html:app/edit_targets.py:61286cff0c81", "file": "app/edit_targets.py"},
-    {"key": "semgrep:streamlit-unsafe-html:app/edit_targets.py:c81caa7046cd", "file": "app/edit_targets.py"}
+    {"key": "semgrep:python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure:src/gmail_config.py:8334b8d415ef", "file": "src/gmail_config.py"}
   ]
 }

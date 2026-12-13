@@ -1,13 +1,11 @@
 """Shared, UI-agnostic helpers for the audio-audit workflow.
 
-Both the FastAPI PWA (`app/api.py`) and the legacy Streamlit mode
-(`app/audio_audit.py`) import from here so the transcript cleaning and the
-audit-log shape never diverge between the two front ends.
+The transcript cleaning and the audit-log shape live here, outside the web
+layer, so the routers and `scripts/replay_audit_log.py` read one definition.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import re
@@ -45,11 +43,6 @@ def clean_transcript(text: str) -> str:
     # "Y con esto es todo. Y con esto es todo." → single occurrence
     text = re.sub(r"(\b[^.!?\n]{4,}[.!?])(?:\s+\1)+", r"\1", text)
     return text
-
-
-def audio_sha256(audio_bytes: bytes) -> str:
-    """Stable content hash for the recorded/uploaded audio (empty string if none)."""
-    return hashlib.sha256(audio_bytes).hexdigest() if audio_bytes else ""
 
 
 def write_audit_log(

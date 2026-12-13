@@ -208,8 +208,8 @@ enabled  = true
 trees    = true
 baseline = ".ratchets/doc-refs.json"
 include  = ["README.md", "CLAUDE.md", "docs/", "src/automation/README.md"]
-# The hub, whisper, the voice-transcriber and this repo's legacy Streamlit app, which the docs name on purpose.
-allow_refs = [":8000", ":8443", ":8501"]
+# The hub and the voice-transcriber, which the docs name on purpose.
+allow_refs = [":8000", ":8443"]
 
 # [dead_code_ratchet] -- the scaffold's baseline-and-ratchet dead-code stage. The gate
 # (scripts/verify-before-ship.ps1) runs scripts/dead_code_ratchet.py through
@@ -633,12 +633,6 @@ name   = "product-search-run"
 module = "src/automation/search_state.py"
 type   = "SearchState"
 derive = "derive_search_state"
-
-# The legacy Streamlit voice audit's stages, declared once (docs/audit.md).
-[[state_machines]]
-name   = "audio-audit-stage"
-module = "src/audit_stage.py"
-type   = "AuditStage"
 
 # The PWA's load status for a read from the server, declared once (docs/pwa-overview.md).
 [[state_machines]]

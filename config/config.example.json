@@ -16,23 +16,6 @@
       "comprar": "comprar"
     }
   },
-  "ui": {
-    "page_config": {
-      "page_title": "Inventory Helper",
-      "page_icon": "🛒",
-      "layout": "wide",
-      "initial_sidebar_state": "collapsed"
-    },
-    "modes": {
-      "audit": "🔍 Audit Inventory",
-      "audio_audit": "🎙️ Audio Audit",
-      "edit": "✏️ Edit Targets",
-      "edit_item": "🔧 Edit Item",
-      "add_item": "➕ Add Item",
-      "shopping": "🛒 Shopping List",
-      "export": "💾 Save/Export"
-    }
-  },
   "audio_audit": {
     "whisper_url": "http://127.0.0.1:8000",
     "whisper_model": "whisper-large-v3-turbo",

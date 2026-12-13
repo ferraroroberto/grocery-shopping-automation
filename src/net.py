@@ -1,9 +1,8 @@
-"""UI-free network helpers shared by the FastAPI PWA and the Streamlit app.
+"""UI-free network helpers for the FastAPI app.
 
-Both front ends need to discover the LAN IP of this machine and probe whether a
+The routers need to discover the LAN IP of this machine and probe whether a
 local service (LLM hub / voice-transcriber) is reachable. The
-logic is UI-agnostic, so it lives here and is imported from both `app/` halves
-rather than being copy-pasted between them.
+logic is UI-agnostic, so it lives here rather than in a router.
 """
 
 from __future__ import annotations

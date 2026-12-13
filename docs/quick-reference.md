@@ -10,7 +10,6 @@ A household inventory and shopping-list web app backed by one Excel workbook: au
 | Web app (FastAPI + PWA) | The tray, or `.\scripts\webapp.bat` with no tray | Serves the UI and the API; in the tray-started one only, polls Gmail for order confirmations |
 | Browser-automation helper | The web app, for the length of one job, or you from a terminal | Cart fill, product search and store-login check: Playwright driving the installed Chrome on one shared profile, one job at a time |
 | Store-login window | **Settings → Store logins**, or `src.automation.bootstrap_session` | A plain Chrome window on the same profile, for logging in by hand |
-| Legacy Streamlit app | `scripts\launch_app.bat` | The older UI over the same data layer; the tray does not manage it |
 
 The voice audit calls two sibling apps it does not start: `local-llm-hub` (transcription and extraction) and `voice-transcriber` (recording sessions). Cart behaviour: [browser-automation.md](browser-automation.md).
 
@@ -21,7 +20,6 @@ Each request to the hub names its caller as `X-Client-Id: <repo>/<feature>` (`hu
 | Port | Serves | Notes |
 |---|---|---|
 | 8502 | Web app | Binds all interfaces. Host and port follow `config/webapp_config.json`; HTTPS when a certificate pair exists |
-| 8501 | Legacy Streamlit app | Only while you run it |
 | 8000 | `local-llm-hub` | Another app; address set in `src/config.json` |
 | 8443 | `voice-transcriber` | Another app; address set in `src/config.json` |
 
@@ -58,7 +56,6 @@ There is no hot reload. Restart with `.\tray.bat --restart`, which needs the sha
 | `requirements.txt` | The tray, after [installing the dependencies](start-here.md#4-install-the-dependencies) |
 | `config/benchmark_stores.json` | The tray |
 | `data/list.xlsx` | Nothing; the next read picks it up |
-| The legacy Streamlit app | Its own window (`scripts\launch_app.bat`) |
 
 `& .\.venv\Scripts\python.exe -m src.restart_check restart --port 8502` restarts the tray and exits non-zero unless a new process serves the checked-out commit (use the configured port). To look without restarting, compare `git_sha` from `GET /api/version` with `git rev-parse --short HEAD`; the app's footer shows the same build. A healthy `/healthz` alone does not show which code is running.
 

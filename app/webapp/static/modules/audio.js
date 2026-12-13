@@ -69,8 +69,7 @@ function isRecording() {
   return audio.mediaRecorder?.state === "recording";
 }
 
-// Staged progress text, mirroring app/audio_audit.py _extract_progress — budget
-// up to ~10 minutes; never imply a call is fast.
+// Staged progress text — budget up to ~10 minutes; never imply a call is fast.
 function audioMatchStage(elapsed) {
   const t = formatElapsed(elapsed * 1000);
   if (elapsed < 5) return `Sending the transcript… (${t})`;
