@@ -1,6 +1,6 @@
 """Inventory data layer: config loading, XLSX read/write, and shared mutators.
 
-This module is UI-free — it never imports streamlit. Failures are signalled
+This module is UI-free — it never imports from `app/`. Failures are signalled
 via typed exceptions; the UI layer (under `app/`) catches them and renders
 appropriate messages.
 """
@@ -39,7 +39,6 @@ logger = logging.getLogger(__name__)
 OPENER_TIMEOUT_S = 30
 
 COLUMNS = CONFIG["data"]["columns"]
-MODES = CONFIG["ui"]["modes"]
 
 # Optional per-store product-URL columns: `url_<store>`, one per
 # store key in `config/benchmark_stores.json`. Never required — a sheet without any
@@ -99,7 +98,7 @@ def open_spreadsheet(xlsx_path: Optional[str] = None) -> Path:
 
     Returns the resolved Path on success. Raises FileNotFoundError if the
     file does not exist — callers translate that into their own UI/HTTP
-    error shape (Streamlit `st.sidebar.error`, FastAPI 404).
+    error shape (FastAPI 404).
     """
     path = resolve_xlsx_path(xlsx_path)
     if not path.exists():
@@ -308,15 +307,6 @@ def fallback_pair(
     return store, url
 
 
-def get_unique_zones(df: pd.DataFrame) -> List[str]:
-    """Return sorted unique zones from inventory data.
-
-    NaN is dropped, not sorted: a row created without a zone/supermarket
-    (e.g. voice-added) must not crash the str sort.
-    """
-    return sorted(df[COLUMNS["lugar"]].dropna().unique().tolist())
-
-
 def get_unique_supermarkets(df: pd.DataFrame) -> List[str]:
     """Return sorted unique supermarkets from inventory data (NaN dropped)."""
     return sorted(df[COLUMNS["super"]].dropna().unique().tolist())
@@ -388,19 +378,8 @@ def update_item_quantity(df: pd.DataFrame, item_index: int, delta: int) -> pd.Da
     return df
 
 
-def update_target_quantity(df: pd.DataFrame, item_index: int, delta: int) -> pd.DataFrame:
-    """Update cantidad (target) for an item, recompute comprar, and persist."""
-    new_target = max(0, int(df.at[item_index, COLUMNS["cantidad"]]) + delta)
-    with rollback_on_save_failure(df, [item_index], (COLUMNS["cantidad"], COLUMNS["comprar"])):
-        df.at[item_index, COLUMNS["cantidad"]] = new_target
-        recompute_comprar(df, item_index)
-        save_inventory_data(df)
-    logger.debug(f"Updated target for item {item_index}: cantidad={new_target}")
-    return df
-
-
 def _clean_str(value: Optional[str]) -> str:
-    """Trim a text field, tolerating None (e.g. an empty-options selectbox)."""
+    """Trim a text field, tolerating None (e.g. an unset field)."""
     return str(value).strip() if value is not None else ""
 
 
@@ -458,7 +437,7 @@ def apply_item_edit(
 
     Single source of truth for "what does saving an item mean": trims string
     fields and clamps `cantidad`/`tenemos` to int before recomputing
-    `comprar`, matching `update_item_quantity`/`update_target_quantity`
+    `comprar`, matching `update_item_quantity`
     above. `units_per_pack` is written when given (``None`` clears it) and
     left alone when omitted. Does not persist — callers save (and roll back on
     failure) with `save_inventory_data`.

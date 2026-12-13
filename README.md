@@ -1,6 +1,6 @@
 # Household Inventory & Shopping Helper
 
-Mobile-responsive web app for managing household grocery inventory with intelligent shopping list generation and real-time purchase tracking. The primary surface is a **FastAPI + vanilla-JS PWA** served on `:8502`; a legacy **Streamlit** app on `:8501` remains available and drives the same modes against the same Excel-backed `src/data.py` layer.
+Mobile-responsive web app for managing household grocery inventory with intelligent shopping list generation and real-time purchase tracking. The primary surface is a **FastAPI + vanilla-JS PWA** served on `:8502` over an Excel-backed `src/data.py` layer.
 
 Audit current stock room-by-room (by hand or by dictating), edit target quantities, track shopping in real time, fill the supermarkets' online carts with browser automation, and compare store prices with a quality-locked benchmark.
 
@@ -38,7 +38,7 @@ Unit + FastAPI `TestClient` + a Playwright e2e that drives the real buttons. The
 |---|---|
 | Start here: install and first run, step by step | [docs/start-here.md](docs/start-here.md) |
 | Quick reference: processes, ports, state, restart matrix | [docs/quick-reference.md](docs/quick-reference.md) |
-| Launch, icons, legacy Streamlit, Tailscale + Cloudflare access, phone access, HTTPS certificates, the design-review demo instance | [docs/running-and-access.md](docs/running-and-access.md) |
+| Launch, icons, Tailscale + Cloudflare access, phone access, HTTPS certificates, the design-review demo instance | [docs/running-and-access.md](docs/running-and-access.md) |
 | The PWA: tabs, header, Settings, item sheet | [docs/pwa-overview.md](docs/pwa-overview.md) |
 | UX surface map: every tab, view, sheet, dialog, Settings row and state, with a diagram per area; generated from `docs/ux-surfaces.yaml` | [docs/ux-surface-map.md](docs/ux-surface-map.md) |
 | Audit: manual counts and the voice audit | [docs/audit.md](docs/audit.md) |

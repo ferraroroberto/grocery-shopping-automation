@@ -232,9 +232,7 @@ sheet picks a
 store (or "All stores"), a cart mode, and *Dry run*. The automation endpoints in `app/webapp/routers/automation.py` spawn
 this same CLI as a subprocess and stream its output live to the page
 (`app/webapp/static/modules/automation.js`); a **🛑 Stop** control terminates an
-in-progress run. The legacy Streamlit app offers the same controls in its
-Shopping List mode (`app/shopping.py`). Both surfaces share the subprocess
-plumbing in `app/automation_runner.py`.
+in-progress run. The subprocess plumbing lives in `app/automation_runner.py`.
 
 ### Store-specific notes
 
@@ -401,8 +399,7 @@ send if a match is found):
 | `email_check.py` | `check_latest_confirmation()` — the Gmail-fetch → parse → match → notify orchestration entrypoint. |
 
 The app-side glue lives under `app/`, not here — see "From the web app" above
-for the FastAPI/PWA **Fill carts** section (🛒 Shop tab) and the legacy Streamlit **🤖 Run
-Automation** section.
+for the FastAPI/PWA **Fill carts** section (🛒 Shop tab).
 
 Smoke tests live in `tests/automation_smoke_*.py` — run them manually (they are
 live, not CI tests; see each file's docstring).

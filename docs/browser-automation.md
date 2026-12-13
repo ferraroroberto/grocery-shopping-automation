@@ -37,8 +37,7 @@ it). Its **Options** sheet picks a store (or "All stores"), the **cart mode**
 and *Dry run*, and its **What will run** line says in words what the run will
 do. Progress streams into the folded run log and a **Stop** button cancels an
 in-progress run; the card keeps its picks and live log while you tick items
-off the list below it. The legacy Streamlit app offers the same
-controls under its **🛒 Shopping List** mode's **🤖 Run Automation** section.
+off the list below it.
 From a terminal you can also run
 `& .\.venv\Scripts\python.exe -m src.automation.run_automation --keep-open`, which
 fills the cart and then waits so you can review and pay before it closes.

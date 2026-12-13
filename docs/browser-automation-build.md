@@ -21,10 +21,9 @@ src/automation/         UI-agnostic browser automation
                         plus the cart guard (retry, verify, fallback, notify)
 app/
   automation_runner.py  subprocess plumbing (spawn, drain stdout, stop)
-  shopping.py           legacy Streamlit "Run Automation" section
 ```
 
-`src/automation/` never imports `streamlit`, and `app/` never drives Playwright. The CLI runner is the seam: the PWA (`app/webapp/routers/automation.py`) and the legacy Streamlit integration both wrap the exact command typed in a terminal, so the terminal stays a first-class debugging path.
+`src/automation/` never imports from `app/`, and `app/` never drives Playwright. The CLI runner is the seam: the PWA (`app/webapp/routers/automation.py`) wraps the exact command typed in a terminal, so the terminal stays a first-class debugging path.
 
 ## 2. Login and cart operations are split
 

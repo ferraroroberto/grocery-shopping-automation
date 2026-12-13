@@ -60,15 +60,6 @@ monthly-cost baseline: set/reset| ROUTERS
   TRAYMGR --> UVICORNLAUNCH
   UVICORNLAUNCH --> CERTS
 
-  subgraph legacy["Legacy surface — Streamlit (:8501)"]
-    APPPY["app/app.py\npage config, session state, sidebar routing"]
-    MODES["audit.py · audio_audit.py · edit_targets.py ·\nedit_item.py · add_item.py · shopping.py · export.py"]
-    UIHELP["app/ui_helpers.py\nshared CSS + widgets"]
-    APPPY --> MODES
-    MODES --> UIHELP
-    MODES --> RUNNER
-  end
-
   subgraph datalayer["src/ — UI-free data & business layer"]
     DATA["src/data.py\nconfig load, XLSX read/write,\nsupermarket stats, quantity mutators,\noptional per-store url_* columns"]
     STORELINKS["src/store_links/ (package)\nper-store URL import, store pick,\ncost simulator + apply with pack/stock conversion,\nper-item review + your overrides in\nbenchmark_runs/_state/overrides.json,\nmonthly-cost what-if baseline in\nbenchmark_runs/_state/baseline.json"]
@@ -108,11 +99,6 @@ monthly-cost baseline: set/reset| ROUTERS
   ROUTERS --> NET
   ROUTERS --> WEBCFG
   ROUTERS --> CERTS
-  MODES --> DATA
-  MODES --> AUDIOCORE
-  MODES --> EXTRACT
-  MODES --> TRANSCRIBE
-  MODES --> NET
   AUDIOCORE --> DATA
 
   XLSX[("data/list.xlsx\n(Excel-backed inventory)")]

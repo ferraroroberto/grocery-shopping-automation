@@ -1,4 +1,4 @@
-"""Unit tests for src.net's port probe and its whisper host-hint and audio-health helpers."""
+"""Unit tests for src.net's LAN-IP and port probes and its whisper host-hint and audio-health helpers."""
 
 from unittest.mock import MagicMock
 
@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from src.hub_client import hub_headers
-from src.net import is_port_open, whisper_host_hint, whisper_route_ok
+from src.net import is_port_open, local_ip, whisper_host_hint, whisper_route_ok
 
 
 def _response(status_code: int, **kwargs) -> httpx.Response:
@@ -118,3 +118,26 @@ def test_is_port_open_reads_each_platforms_connect_outcome(monkeypatch, platform
 
     assert is_port_open("http://127.0.0.1:8000") is is_open
     fake_socket.create_connection.assert_called_once_with(("127.0.0.1", 8000), timeout=1.5)
+
+
+# What the UDP route lookup does per platform: names the LAN address, or raises
+# that platform's "network is unreachable".
+@pytest.mark.parametrize(
+    ("platform", "error", "expected"),
+    [
+        ("win32", None, "192.0.2.10"),
+        ("win32", OSError(10051, "A socket operation was attempted to an unreachable network"), "127.0.0.1"),
+        ("darwin", None, "192.0.2.10"),
+        ("darwin", OSError(51, "Network is unreachable"), "127.0.0.1"),
+        ("linux", None, "192.0.2.10"),
+        ("linux", OSError(101, "Network is unreachable"), "127.0.0.1"),
+    ],
+)
+def test_local_ip_reads_each_platforms_route_outcome(monkeypatch, platform, error, expected):
+    fake_socket = MagicMock()
+    sock = fake_socket.socket.return_value
+    sock.connect.side_effect = error
+    sock.getsockname.return_value = ("192.0.2.10", 50000)
+    monkeypatch.setattr("src.net.socket", fake_socket)
+
+    assert local_ip() == expected

@@ -34,7 +34,7 @@ ENV_LOG = "SYNTHETIC_GUARD_LOG"
 
 LOOPBACK = {"127.0.0.1", "::1", "localhost", ""}
 # Real services on this machine the demo must never reach, even over loopback:
-# local-llm-hub, whisper, voice-transcriber, session-host, the live webapp and the legacy app.
+# local-llm-hub, whisper, voice-transcriber, session-host, the live webapp and Streamlit's default port, which other apps here serve.
 REAL_SERVICE_PORTS = frozenset({8000, 8090, 8091, 8443, 8446, 8501, 8502})
 LAUNCH_EVENTS = frozenset({
     "subprocess.Popen", "os.system", "os.startfile", "os.spawn", "os.posix_spawn", "os.exec", "webbrowser.open",

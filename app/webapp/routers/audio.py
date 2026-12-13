@@ -43,8 +43,8 @@ class ApplyPayload(BaseModel):
     # refuses the whole batch. Ids without a name go through unchecked.
     names: dict[int, str] = {}
     # Optional traceability context, sent by the PWA so the apply step can write
-    # the same audit log the Streamlit app produced. All optional — a bare
-    # {updates} still applies, it just logs less context.
+    # a full audit log. All optional — a bare {updates} still applies, it just
+    # logs less context.
     transcript: str = ""
     model: str = ""
     matches: dict[str, Any] | None = None
@@ -62,7 +62,7 @@ async def audio_transcribe(file: UploadFile = File(...)) -> dict[str, str]:
 @router.get("/api/audio/health")
 def audio_health() -> dict[str, Any]:
     """Reachability of the local LLM hub and its speech-to-text route, for the audio
-    view's service-status banner. Mirrors the Streamlit `_service_status_banner` probe."""
+    view's service-status banner."""
     cfg = CONFIG["audio_audit"]
     url = audio_hub.voice_url()
     hub_ok = is_port_open(cfg["llm_base_url"])
@@ -236,8 +236,7 @@ def audio_apply(payload: ApplyPayload) -> dict[str, Any]:
                 result=payload.matches,
                 # The PWA proxies audio to voice-transcriber and never holds the
                 # bytes itself, so it has no content hash to offer (see
-                # app/audio_hub.py). Only the legacy Streamlit flow, which reads
-                # the file directly, can compute a real audio_sha256.
+                # app/audio_hub.py).
                 audio_sha="",
                 audio_bytes_len=payload.audio_bytes,
                 logs_dir=REPO_ROOT / cfg["logs_dir"],
