@@ -4,7 +4,7 @@ install manifest, auth handshake, health, access URLs, and desktop actions
 store logins)."""
 
 import hashlib
-from typing import Any
+from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
@@ -110,7 +110,10 @@ def manifest() -> JSONResponse:
 async def login(request: Request) -> dict[str, str]:
     """Swap the configured password for the bearer token."""
     cfg: WebappConfig = request.app.state.webapp_config
-    lockout: LoginLockout = request.app.state.login_lockout
+    lockout: Optional[LoginLockout] = getattr(request.app.state, "login_lockout", None)
+    if lockout is None:
+        # Refuse rather than sign in with no limit on guessing.
+        raise HTTPException(status_code=503, detail="sign-in lock-out not configured")
     client = client_address(request)
     exempt = is_pc_itself(request)
     wait = 0.0 if exempt else lockout.retry_after(client)

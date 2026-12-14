@@ -148,3 +148,10 @@ def test_no_alert_channel_is_reported_unconfigured(clock, caplog):
     finally:
         cfg.auth_password, cfg.auth_token, app.state.login_lockout = saved
     assert "unconfigured" in caplog.text and "3 wrong passwords" in caplog.text
+
+
+def test_a_missing_lock_out_refuses_sign_in_with_a_clear_message(lan):
+    del app.state.login_lockout  # the `lan` fixture puts the app's own back
+    reply = _login(lan, PASSWORD)
+    assert reply.status_code == 503
+    assert reply.json() == {"detail": "sign-in lock-out not configured"}
