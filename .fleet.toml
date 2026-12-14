@@ -64,8 +64,8 @@ instruction_ratchet = { src = "scripts/ratchets/instruction_ratchet.py", sha = "
 doc_refs_ratchet = { src = "scripts/ratchets/doc_refs_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/doc_refs_ratchet.py" }
 doc_refs_trees = { src = "scripts/doc_refs/doc_refs_trees.py", sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "scripts/doc_refs/doc_refs_trees.py" }
 dead_code_ratchet = { src = "scripts/ratchets/dead_code_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/dead_code_ratchet.py" }
-ux_surface_ratchet = { src = "scripts/ratchets/ux_surface_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/ux_surface_ratchet.py" }
-ux_surface_map = { src = "scripts/ratchets/ux_surface_map.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/ux_surface_map.py" }
+ux_surface_ratchet = { src = "scripts/ratchets/ux_surface_ratchet.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_ratchet.py" }
+ux_surface_map = { src = "scripts/ratchets/ux_surface_map.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_map.py" }
 conventions_ratchet = { src = "scripts/ratchets/conventions_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/conventions_ratchet.py" }
 conventions_readers = { src = "scripts/conventions_readers.py", sha = "6484c6aeb78e44610636af1662d9ce78969ca8bd", dest = "scripts/conventions_readers.py" }
 conventions_state = { src = "scripts/conventions_state.py", sha = "4d0b0ff30e23eb95c73c4b0b1517ec6a43d3a836", dest = "scripts/conventions_state.py" }
@@ -127,7 +127,7 @@ runtime_write_ratchet_doc = { src = "docs/runtime-write-ratchet.md", sha = "9a69
 static_ratchet_doc = { src = "docs/static-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/static-ratchet.md" }
 structure_ratchet_doc = { src = "docs/structure-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/structure-ratchet.md" }
 usage_track_ratchet_doc = { src = "docs/usage-track-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/usage-track-ratchet.md" }
-ux_surface_ratchet_doc = { src = "docs/ux-surface-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/ux-surface-ratchet.md" }
+ux_surface_ratchet_doc = { src = "docs/ux-surface-ratchet.md", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "docs/ux-surface-ratchet.md" }
 windows_only_ratchet_doc = { src = "docs/windows-only-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/windows-only-ratchet.md" }
 
 [static_ratchet]
@@ -282,9 +282,9 @@ rules    = ["untracked-control", "untracked-sheet", "dynamic-id", "usage-log-wir
 # and scripts/ux_surface_map.py) fails when the web app's HTML or JS gains a surface root (a
 # <dialog>, a dialog/menu/tabpanel role, a popover) with no constant `data-surface` id, an id
 # with no entry in docs/ux-surfaces.yaml, a map entry no element carries, one id on two
-# surfaces, a link to an id with no entry, or a docs/ux-surface-map.md page not regenerated
-# from the map, beyond .ratchets/ux-surface.json. Exit 3 is "not confirmed", never
-# clean. Mechanism: project-scaffolding docs/ux-surface-ratchet.md.
+# surfaces, or a link to an id with no entry, beyond .ratchets/ux-surface.json; also a map
+# that does not render, or a change that commits the generated page. Exit 3 is "not
+# confirmed", never clean. Mechanism: project-scaffolding docs/ux-surface-ratchet.md.
 [ux_surface_ratchet]
 enabled  = true
 baseline = ".ratchets/ux-surface.json"
