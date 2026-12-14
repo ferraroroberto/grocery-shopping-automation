@@ -87,8 +87,8 @@ google_oauth = { src = "src/google_oauth", sha = "c89a673b2ef53cb417f321239b2276
 google_connection_routes = { src = "src/google_connection_routes.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_connection_routes.py" }
 google-connection = { src = "app/webapp/static/_vendored/google-connection", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "app/webapp/static/_vendored/google-connection" }
 settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "3af2ddd093e691c69e931df6c9414ca5471161cc", dest = "app/webapp/static/_vendored/settings-group" }
-security_routes = { src = "src/security_routes.py", sha = "4c5aef1afd270741332213a1aea34f63a48e87eb", dest = "src/security_routes.py" }
-security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "4c5aef1afd270741332213a1aea34f63a48e87eb", dest = "app/webapp/static/_vendored/security-settings" }
+security_routes = { src = "src/security_routes.py", sha = "d89ab0c92f9b1eee40f89863f8f19f9c2e84cf67", dest = "src/security_routes.py" }
+security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "d89ab0c92f9b1eee40f89863f8f19f9c2e84cf67", dest = "app/webapp/static/_vendored/security-settings" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
 # (scripts/verify-before-ship.ps1) runs scripts/static_ratchet.py through
