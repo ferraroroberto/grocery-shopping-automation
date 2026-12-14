@@ -129,9 +129,12 @@ def _check_security_group(page, server):
     sheet.locator(".security-password-confirm").fill(E2E_PASSWORD)
     sheet.locator(".security-password-save").click()
     sheet.locator(".security-password-done").wait_for()
-    # A new password applies at once here, so no restart is ever offered.
+    # A new password applies at once here, so no restart is ever offered; the app
+    # booted with no access token, so this first save also creates it.
     assert sheet.locator(".security-password-restart").is_hidden()
-    assert sheet.locator(".security-password-hint").inner_text() == "Sign-ins use the new password from now on."
+    assert sheet.locator(".security-password-hint").inner_text() == (
+        "Sign-ins use the new password from now on. Sign-in from other devices is set up too."
+    )
     sheet.locator(".security-password-done").click()
     sheet.wait_for(state="hidden")
     assert value.inner_text() == "Set"

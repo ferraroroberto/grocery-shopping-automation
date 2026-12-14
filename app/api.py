@@ -91,4 +91,4 @@ for _router in (
     restart.router,
 ):
     app.include_router(_router)
-app.include_router(security.build_router(lambda: app.state.webapp_config.auth_password))
+app.include_router(security.build_router(app))
