@@ -139,6 +139,7 @@ def _confirmed_absent(path: Path) -> bool:
     except FileNotFoundError:
         return True
     except OSError as exc:
+        # security-exempt: logs the exception class name only, never the token or its path
         logger.warning("⚠️ A Gmail token could not be looked at (%s)", type(exc).__name__)
     return False
 

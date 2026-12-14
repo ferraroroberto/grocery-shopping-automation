@@ -165,3 +165,19 @@ def test_is_port_in_use_reads_each_platforms_connect_result(
     assert manager.is_port_in_use() is in_use
     # The wildcard bind address is not connectable everywhere, so loopback is probed.
     connect_ex.assert_called_once_with(("127.0.0.1", 8502))
+
+
+# A refused connect answers a different errno on each platform; only 0 means a listener.
+@pytest.mark.parametrize(("result", "in_use"), [(0, True), (10061, False), (61, False), (111, False)],
+                         ids=["listening", "windows-refused", "macos-refused", "linux-refused"])
+@pytest.mark.parametrize(("bind", "dialled"), [("0.0.0.0", "127.0.0.1"), ("192.0.2.10", "192.0.2.10")])
+def test_port_probe_dials_the_bind_host_and_loopback_for_a_wildcard(
+    monkeypatch: pytest.MonkeyPatch, bind: str, dialled: str, result: int, in_use: bool
+) -> None:
+    sock = MagicMock()
+    sock.__enter__.return_value = sock
+    sock.connect_ex.return_value = result
+    monkeypatch.setattr("app.tray.manager.socket.socket", lambda *args: sock)
+    assert WebappManager(WebappManagerConfig(host=bind, port=8502)).is_port_in_use() is in_use
+    sock.connect_ex.assert_called_once_with((dialled, 8502))
+

@@ -61,7 +61,7 @@ def generate(out_dir: Path) -> tuple[Path, Path, Path]:
     print(f"Detected IPs: {', '.join(local_ips)}")
 
     # --- Local CA ---
-    ca_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    ca_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Grocery App Local CA")])
     ca_cert = (
         x509.CertificateBuilder()
@@ -90,7 +90,7 @@ def generate(out_dir: Path) -> tuple[Path, Path, Path]:
     )
 
     # --- Server cert signed by the CA ---
-    server_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    server_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     server_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "grocery-app-local")])
 
     san_entries: list[x509.GeneralName] = [

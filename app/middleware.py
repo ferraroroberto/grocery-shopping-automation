@@ -7,7 +7,7 @@ from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 _AUTH_EXEMPT_PREFIXES = ("/static/",)
 _AUTH_EXEMPT_EXACT = frozenset(
     {"/", "/manifest.json", "/healthz", "/api/health", "/api/login"}
@@ -36,7 +36,7 @@ def is_pc_itself(request: Request) -> bool:
     stamp rules it out.
     """
     client_host = request.client.host if request.client else ""
-    return client_host in _LOOPBACK_HOSTS and not _via_cloudflare(request.headers)
+    return client_host in LOOPBACK_HOSTS and not _via_cloudflare(request.headers)
 
 
 def client_address(request: Request) -> str:
@@ -49,7 +49,7 @@ def client_address(request: Request) -> str:
     """
     host = request.client.host if request.client else "?"
     forwarded = request.headers.get("cf-connecting-ip", "").strip()
-    if forwarded and host in _LOOPBACK_HOSTS:
+    if forwarded and host in LOOPBACK_HOSTS:
         return forwarded[:_MAX_ADDRESS_LEN]
     return host
 

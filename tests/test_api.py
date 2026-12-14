@@ -30,6 +30,20 @@ def test_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
 
 
+def test_recorder_certificate_is_checked_off_loopback(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(audio_hub.httpx, "AsyncClient", lambda **kwargs: seen.update(kwargs))
+    for url, checked in (
+        ("https://127.0.0.1:8443", False),
+        ("https://localhost:8443", False),
+        ("https://recorder.example:8443", True),
+        ("https://192.0.2.10:8443", True),
+    ):
+        monkeypatch.setattr(audio_hub, "voice_url", lambda url=url: url)
+        audio_hub.vt_client()
+        assert seen["verify"] is checked, url
+
+
 def test_inventory_audio_block(client):
     payload = client.get("/api/inventory").json()
     audio = payload["audio"]

@@ -12,6 +12,9 @@ from src.atomic_json import write_json_atomic
 logger = logging.getLogger(__name__)
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "webapp_config.json"
+# security-exempt: every interface on purpose, so the phone reaches the app over LAN or Tailscale. With
+# auth_token set, BearerTokenMiddleware requires it from every caller but this PC; with none set the
+# home network is trusted and tunnel requests are still refused.
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8502
 # The tray sets this in the webapp's environment; only then does the process

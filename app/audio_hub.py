@@ -8,8 +8,8 @@ Two things live here, both shared by more than one router:
   partials over SSE, /finish returns the canonical transcript, and
   /retranscribe recovers a saved take. Rather than duplicate any of that,
   grocery proxies the recording lifecycle to it on loopback. The VT middleware
-  bypasses loopback callers, so no token is needed; verify=False because it
-  serves a self-signed cert. The phone only ever talks to grocery's own origin
+  bypasses loopback callers, so no token is needed; its certificate is not
+  checked on loopback. The phone only ever talks to grocery's own origin
   — no CORS, no second tunnel.
 * **one-shot transcription** via the local-llm-hub's transcribe role (parakeet
   + whisper failover), used by the audio-transcribe and product-search routers.
@@ -19,11 +19,13 @@ import asyncio
 import functools
 import logging
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 from fastapi import UploadFile
 
 from app.api_common import inventory_error
+from app.middleware import LOOPBACK_HOSTS
 from src.data import CONFIG
 from src.request_timing import TimedExecutor
 from src.transcribe_client import (
@@ -47,9 +49,12 @@ def vt_client(read_timeout: float | None = 600.0) -> httpx.AsyncClient:
     """AsyncClient for the voice-transcriber proxy. Factored out so tests can
     inject an httpx.MockTransport. read_timeout is None for the long-lived SSE
     stream (a walk can run >10 min) and bounded for unary calls."""
+    url = voice_url()
     return httpx.AsyncClient(
-        base_url=voice_url(),
-        verify=False,
+        base_url=url,
+        # The recorder's certificate never names a loopback address, so it is
+        # checked only when the audio leaves this machine.
+        verify=urlsplit(url).hostname not in LOOPBACK_HOSTS,
         timeout=httpx.Timeout(connect=5.0, read=read_timeout, write=600.0, pool=5.0),
     )
 
