@@ -28,6 +28,7 @@ from playwright.sync_api import sync_playwright
 import app.webapp.routers.audio as audio_router
 import src.automation.product_options as product_options
 import src.data as data
+import src.webapp_config as webapp_config
 from app.api import app
 from tests.e2e._helpers import LIVE, LOADED_JS, stub_extract
 from tests.e2e._port_pool import pytest_runtest_makereport  # noqa: F401 — relabel hook
@@ -93,6 +94,10 @@ def server(tmp_path_factory):
     orig_auth = (cfg.auth_token, cfg.auth_password)
     cfg.auth_token = ""
     cfg.auth_password = ""
+    # With no token, the first password saved from Settings creates one and saves the
+    # config: point that at a temp file so a run never writes the live config.
+    orig_config_path = webapp_config.DEFAULT_CONFIG_PATH
+    webapp_config.DEFAULT_CONFIG_PATH = tmp / "webapp_config.json"
 
     port = _free_port()
     config = uvicorn.Config(
@@ -110,6 +115,7 @@ def server(tmp_path_factory):
         thread.join(timeout=5)
         data.CONFIG["data"]["xlsx_file"], data.CONFIG["audio_audit"]["logs_dir"], audio_router.extract = orig
         product_options.DEFAULT_OPTIONS_PATH = orig_options
+        webapp_config.DEFAULT_CONFIG_PATH = orig_config_path
         if orig_purchase is None:
             data.CONFIG["automation"].pop("purchase_logs_dir", None)
         else:
