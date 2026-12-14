@@ -18,7 +18,6 @@
     {"key": "docs/project-structure.md", "counts": {"term-app": 1}},
     {"key": "docs/running-and-access.md", "counts": {"term-app": 2}},
     {"key": "docs/testing.md", "counts": {"term-app": 1}},
-    {"key": "docs/ux-surface-map.md", "counts": {"term-app": 1}},
     {"key": "docs/ux-surfaces.yaml", "counts": {"term-app": 1}},
     {"key": "scripts/gen_icons.py", "counts": {"term-app": 1}},
     {"key": "scripts/verify-before-ship.ps1", "counts": {"term-app": 1}},

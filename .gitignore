@@ -81,3 +81,6 @@ logs/
 
 # The app password hash (src/password.py)
 config/app_password.json
+
+# UX surface map page: generated from docs/ux-surfaces.yaml, never committed
+docs/ux-surface-map.md
