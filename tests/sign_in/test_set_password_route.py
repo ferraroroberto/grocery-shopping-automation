@@ -21,12 +21,21 @@ ROUTE = "/api/security/password"
 
 
 @pytest.fixture()
-def lan(monkeypatch, tmp_path):
+def fresh_lockout():
+    """An empty lock-out for one test, with the app's own put back afterwards."""
+    # Plain assignment: State keeps attributes outside __dict__, so monkeypatch's undo deletes them.
+    saved = app.state.login_lockout
+    app.state.login_lockout = LoginLockout()
+    yield
+    app.state.login_lockout = saved
+
+
+@pytest.fixture()
+def lan(monkeypatch, tmp_path, fresh_lockout):
     """A caller on the LAN, on an app whose only password is the old plaintext one."""
     monkeypatch.setenv(password.ENV_VAR, str(tmp_path / "app_password.json"))
     monkeypatch.setattr(app.state.webapp_config, "auth_password", OLD)
     monkeypatch.setattr(app.state.webapp_config, "auth_token", TOKEN)
-    monkeypatch.setattr(app.state, "login_lockout", LoginLockout())
     with TestClient(app, client=LAN_CLIENT) as client:
         yield client
 
@@ -64,13 +73,12 @@ def test_a_caller_with_no_token_can_neither_read_nor_set(lan):
     assert not password.password_file().exists()
 
 
-def test_the_first_password_creates_the_access_token(monkeypatch, tmp_path, caplog):
+def test_the_first_password_creates_the_access_token(monkeypatch, tmp_path, caplog, fresh_lockout):
     caplog.set_level("DEBUG")
     monkeypatch.setenv(password.ENV_VAR, str(tmp_path / "app_password.json"))
     monkeypatch.setattr(webapp_config, "DEFAULT_CONFIG_PATH", tmp_path / "webapp_config.json")
     monkeypatch.setattr(app.state.webapp_config, "auth_password", "")
     monkeypatch.setattr(app.state.webapp_config, "auth_token", "")
-    monkeypatch.setattr(app.state, "login_lockout", LoginLockout())
     # With no token only this PC reaches the app, so the save comes from loopback.
     with TestClient(app, client=("127.0.0.1", 50000)) as this_pc, TestClient(app, client=LAN_CLIENT) as phone:
         reply = this_pc.post(ROUTE, json={"password": NEW})
