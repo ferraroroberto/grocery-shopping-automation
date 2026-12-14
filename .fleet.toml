@@ -41,7 +41,7 @@ notify = { src = "src/notify", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d",
 text-size = { src = "app/webapp/static/_vendored/text-size", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/text-size" }
 toast = { src = "app/webapp/static/_vendored/toast", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/toast" }
 build-watch = { src = "app/webapp/static/_vendored/build-watch", sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "app/webapp/static/_vendored/build-watch" }
-page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "4c5aef1afd270741332213a1aea34f63a48e87eb", dest = "app/webapp/static/_vendored/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "dcfcefa36c39a0359e33561f8cd55c18f2dfa734", dest = "app/webapp/static/_vendored/page-foot" }
 auto-update = { src = "app/webapp/static/_vendored/auto-update", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/auto-update" }
 icons = { src = "app/webapp/static/_vendored/icons", sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "app/webapp/static/_vendored/icons" }
 rec-wave = { src = "app/webapp/static/_vendored/rec-wave", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/rec-wave" }
@@ -100,7 +100,7 @@ security-settings = { src = "app/webapp/static/_vendored/security-settings", sha
 # so are the per-stage gate wrappers and their tests, one scaffold-templated file per
 # ratchet that differ only in the stage name and messages.
 # Procedure + limits: project-scaffolding docs/static-ratchet.md.
-self_restart = { src = "src/self_restart.py", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "src/self_restart.py" }
+self_restart = { src = "src/self_restart.py", sha = "dcfcefa36c39a0359e33561f8cd55c18f2dfa734", dest = "src/self_restart.py" }
 request_budget_ratchet = { src = "scripts/ratchets/request_budget_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/request_budget_ratchet.py" }
 request_budget_scan = { src = "scripts/request_budget_scan.py", sha = "2e2a4cca9d3180980db6f8cd7f03a6f12737b7db", dest = "scripts/request_budget_scan.py" }
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
