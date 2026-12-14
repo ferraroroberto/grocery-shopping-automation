@@ -129,8 +129,14 @@ def _renew_tailscale_cert() -> None:
         logger.info(f"ℹ️  Tailscale cert --check: {output}")
 
 
+def _connect_host(host: str) -> str:
+    """The address a probe dials for a bind host: a wildcard bind is reached on loopback."""
+    # security-exempt: compares with the wildcard address to dial loopback instead; nothing binds here
+    return "127.0.0.1" if host == "0.0.0.0" else host
+
+
 def _probe_url(scheme: str, host: str, port: int) -> str:
-    return f"{scheme}://{host if host != '0.0.0.0' else '127.0.0.1'}:{port}"
+    return f"{scheme}://{_connect_host(host)}:{port}"
 
 
 class WebappManager:
@@ -179,8 +185,7 @@ class WebappManager:
     def is_port_in_use(self) -> bool:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.settimeout(0.2)
-            host = self.config.host if self.config.host != "0.0.0.0" else "127.0.0.1"
-            return s.connect_ex((host, self.config.port)) == 0
+            return s.connect_ex((_connect_host(self.config.host), self.config.port)) == 0
 
     def status(self) -> WebappStatus:
         running_here = self._proc is not None and self._proc.poll() is None

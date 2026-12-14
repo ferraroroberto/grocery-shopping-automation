@@ -1,12 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {"key": "ruff:S104:app/tray/manager.py:07f974d97ff3", "file": "app/tray/manager.py"},
-    {"key": "ruff:S104:app/tray/manager.py:4060270259a6", "file": "app/tray/manager.py"},
-    {"key": "ruff:S104:src/webapp_config.py:8c5c3aca9696", "file": "src/webapp_config.py"},
-    {"key": "ruff:S501:app/audio_hub.py:534154d6f718", "file": "app/audio_hub.py"},
-    {"key": "semgrep:python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size:src/gen_ssl_cert.py:228f7d1dcd1b", "file": "src/gen_ssl_cert.py"},
-    {"key": "semgrep:python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size:src/gen_ssl_cert.py:a79804eb4431", "file": "src/gen_ssl_cert.py"},
-    {"key": "semgrep:python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure:src/gmail_config.py:8334b8d415ef", "file": "src/gmail_config.py"}
-  ]
+  "entries": []
 }
