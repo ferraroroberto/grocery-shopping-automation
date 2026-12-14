@@ -904,7 +904,7 @@ a.button-tint[data-open-link-page] {
 /* ------------------------------------------------------- Settings */
 /* Inset groups (above): the rows are link rows (glyph, label, muted value,
    chevron to a sheet), their text on the row's own 14px inset in the
-   full-bleed card; the Data rows act on tap, so they carry no chevron. */
+   full-bleed card; Copy link and the Data rows act on tap, so they carry no chevron. */
 .settings-group .sheet-link { padding-inline: 10px; }
 /* The vendored Google rows' glyph and chevron at their own sizes: the global
    .icon box (1em) loads after the component and would otherwise win. */

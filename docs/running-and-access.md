@@ -69,6 +69,8 @@ App-level auth matches the sibling pattern. `auth_token` is off by default, whic
 & .\.venv\Scripts\python.exe -m src.password set
 ```
 
+The everyday way to set the password is **Settings → Security → Password** in the app, which needs no restart. The command is the fallback for when the page cannot be reached; both write the same file, so each accepts what the other set.
+
 The password command prompts twice and stores only a salted hash in `config/app_password.json` (git-ignored), through the vendored `src/password.py` every fleet app shares; any non-empty password works. Until it has run, an older plaintext `auth_password` in `webapp_config.json` still signs in; after, that value is ignored and can be deleted. Re-run `scripts\gen_token.py --force` to rotate the token and `scripts\gen_token.py --clear` to disable bearer auth.
 
 ## Mobile Access (same Wi-Fi network)

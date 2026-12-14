@@ -6,6 +6,7 @@ import pytest
 
 import app.webapp.routers.system as system_router
 from app.api import app
+from src import password
 from tests.e2e._helpers import (
     LOADED_JS,
     RECORD_COPY,
@@ -13,15 +14,17 @@ from tests.e2e._helpers import (
 )
 from tests.e2e._surface import surface
 
+E2E_PASSWORD = "an-invented-passphrase"
+
 
 @pytest.mark.e2e
 def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server, monkeypatch):
     """#200: Settings is never a tab -- the gear beside the theme toggle opens it
     from every tab, no nav tab is selected while it is open, and a tap on a tab
-    (or on the gear again) comes back. #261: Settings is six inset groups,
+    (or on the gear again) comes back. #261: Settings is inset groups,
     every row showing its value; Store logins and Email watch open sheets, and
     the login check reports per store in its sheet, never the error toast.
-    Data structure, the fifth group, opens the usage log's tables."""
+    Data structure opens the usage log's tables."""
     for tab in ("inventory", "shopping", "audit", "items"):
         page.click(f"[data-tab='{tab}']")
         page.locator(f"#pane-{tab} .home-settings").click()
@@ -42,13 +45,14 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     # #261: no closed cards of buttons -- inset groups, every row valued.
     goto_mode(page, "settings")
     settings = page.locator("#pane-settings")
-    assert settings.locator(".settings-group > .overline").all_inner_texts() == ["DISPLAY", "STORES", "GOOGLE", "DATA", "DATA STRUCTURE", "UPDATES"]
+    assert settings.locator(".settings-group > .overline").all_inner_texts() == ["DISPLAY", "STORES", "GOOGLE", "SECURITY", "DATA", "DATA STRUCTURE", "UPDATES"]
     assert settings.locator("details, .settings-actions").count() == 0
     page.wait_for_function("document.querySelector('#email-watch-value').textContent.trim() !== ''")
     for row in settings.locator(".sheet-link").all():
         assert row.locator(".sheet-link-value").inner_text().strip(), row.inner_text()
     assert page.locator("#store-logins-value").inner_text() == "Not checked"
     surface(page, "settings.main")
+    _check_security_group(page, server)
     _check_google_connection_row(page)
     _check_auto_update_row(page)
 
@@ -102,6 +106,59 @@ def _check_auto_update_row(page):
     page.wait_for_function("document.querySelector('[data-auto-update-toggle]').getAttribute('aria-checked') === 'true'")
     switch.click()
     page.wait_for_function("document.querySelector('[data-auto-update-toggle]').getAttribute('aria-checked') === 'false'")
+
+
+def _check_security_group(page, server):
+    """The Security group: set a password in the sheet, then sign in with it.
+    The run's hash file is a temp one (tests/conftest.py)."""
+    row = page.locator("#securityPasswordRow")
+    value = row.locator("[data-security-password-state]")
+    page.wait_for_function("document.querySelector('[data-security-password-state]').textContent === 'Not set'")
+    assert value.get_attribute("data-tone") == "attention"
+    assert page.locator("#pane-settings [data-surface='shared.security'] #copy-link").count() == 1
+    surface(page, "shared.security")
+
+    row.click()
+    sheet = page.locator(".security-password")
+    sheet.wait_for()
+    surface(page, "shared.set-password")
+    sheet.locator(".security-password-new").fill(E2E_PASSWORD)
+    sheet.locator(".security-password-confirm").fill(E2E_PASSWORD + "x")
+    sheet.locator(".security-password-save").click()
+    assert sheet.locator(".security-password-error").inner_text() == "The two passwords differ"
+    sheet.locator(".security-password-confirm").fill(E2E_PASSWORD)
+    sheet.locator(".security-password-save").click()
+    sheet.locator(".security-password-done").wait_for()
+    # A new password applies at once here, so no restart is ever offered.
+    assert sheet.locator(".security-password-restart").is_hidden()
+    assert sheet.locator(".security-password-hint").inner_text() == "Sign-ins use the new password from now on."
+    sheet.locator(".security-password-done").click()
+    sheet.wait_for(state="hidden")
+    assert value.inner_text() == "Set"
+
+    _check_new_password_signs_in(page.context.browser, server)
+
+
+def _check_new_password_signs_in(browser, server):
+    """A tunnel visitor (the cf-ray header, no stored token) meets the sign-in
+    sheet and gets in with the password just set."""
+    cfg = app.state.webapp_config
+    token = cfg.auth_token
+    cfg.auth_token = "e2e-token"
+    pg = browser.new_page(viewport={"width": 390, "height": 844}, extra_http_headers={"cf-ray": "e2e-LHR"})
+    try:
+        pg.goto(server.url)
+        sign_in = pg.locator("dialog.sign-in")
+        sign_in.wait_for()
+        sign_in.locator(".sign-in-input").fill(E2E_PASSWORD)
+        sign_in.locator(".sign-in-submit").click()
+        sign_in.wait_for(state="hidden")
+        pg.wait_for_function(LOADED_JS)
+        assert pg.evaluate("localStorage.getItem('grocery.authToken')") == "e2e-token"
+    finally:
+        pg.close()
+        cfg.auth_token = token
+        password.password_file().unlink()
 
 
 def _check_google_connection_row(page):
