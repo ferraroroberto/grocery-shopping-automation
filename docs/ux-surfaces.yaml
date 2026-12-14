@@ -883,7 +883,7 @@ surfaces:
     reach:
       - the gear in any page header
     holds:
-      - six inset groups, Display, Stores, Google, Data, Data structure and Updates, every row showing its current value
+      - seven inset groups, Display, Stores, Google, Security, Data, Data structure and Updates, every row showing its current value
     does:
       - the gear again, or any tab, leaves Settings
     why: Settings is never a tab, so it is one tap from everywhere without taking a nav slot
@@ -894,6 +894,7 @@ surfaces:
       - to: settings.email-watch
         via: Email watch
       - to: settings.google
+      - to: shared.security
       - to: settings.data
       - to: settings.data-structure
       - to: settings.auto-update
@@ -1023,16 +1024,48 @@ surfaces:
       - hidden until the server answers
       - a refused save leaves the switch where it was and the hint says why
     why: the owner chooses between pulling on a tap and pulling at startup
+  - id: shared.security
+    area: settings
+    title: Security group
+    root: data-surface
+    reach:
+      - the Security group of Settings
+    holds:
+      - the Password row, reading Set, Not set in the attention tone, or Unknown when it could not be asked
+      - Copy link
+    does:
+      - the Password row opens the Set password sheet
+      - Copy link copies the tunnel link, the local network link or this page's address
+    why: what opens the app to another device sits in one place; the link can carry the access token
+    links:
+      - to: shared.set-password
+        via: Password
+  - id: shared.set-password
+    area: settings
+    title: Set password sheet
+    root: data-surface
+    reach:
+      - the Password row of Settings
+    holds:
+      - two empty password fields, new and confirm, and Save, off until both hold text
+      - after a save, that sign-ins use the new password from now on, and Done
+    does:
+      - Save stores the password; the sign-in sheet accepts it at once, with no restart
+      - × or Esc closes and clears both fields
+    states:
+      - entries that differ are refused before anything is sent
+      - Saving, with the fields read-only
+      - a refusal or an unreachable app shows one line under the fields
+    why: the vendored Security section, so no app needs a terminal to change its password
   - id: settings.data
     area: settings
     title: Data rows
     root:
-      none: three rows inside settings.main that act on tap and open nothing.
+      none: two rows inside settings.main that act on tap and open nothing.
     reach:
       - the Data group of Settings
     holds:
-      - Open spreadsheet, Copy link and Export CSV
+      - Open spreadsheet and Export CSV
     does:
       - Open spreadsheet opens the workbook on the computer
-      - Copy link copies the tunnel link, the local network link or this page's address
       - Export CSV downloads the items, fetched with the bearer token because a navigation carries none

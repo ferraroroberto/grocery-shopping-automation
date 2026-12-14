@@ -49,6 +49,7 @@
     <link rel="stylesheet" href="/static/_vendored/text-size/text-size.css" />
     <link rel="stylesheet" href="/static/_vendored/settings-group/settings-group.css" />
     <link rel="stylesheet" href="/static/_vendored/google-connection/google-connection.css" />
+    <link rel="stylesheet" href="/static/_vendored/security-settings/security-settings.css" />
     <link rel="stylesheet" href="/static/_vendored/data-structure/data-structure.css" />
     <link rel="stylesheet" href="/static/_vendored/toast/toast.css" />
     <link rel="stylesheet" href="/static/_vendored/build-watch/build-watch.css" />
@@ -425,6 +426,31 @@
           <h2 class="overline item-group-head" id="settings-google">Google</h2>
           <div class="card action-list" id="googleConnection" data-surface="settings.google"></div>
         </section>
+        <!-- Security group (security-settings/security-settings.html, in this app's
+             row style): security-settings.js fills the Password value and builds
+             its sheet. Copy link sits here because the link can carry the token. -->
+        <section class="settings-group" aria-labelledby="settings-security">
+          <h2 class="overline item-group-head" id="settings-security">Security</h2>
+          <div class="card action-list" data-surface="shared.security">
+            <ul class="action-rows">
+              <li class="action-row">
+                <button id="securityPasswordRow" data-track="security.password" type="button" class="action-row-main sheet-link" aria-haspopup="dialog">
+                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-lock"></use></svg>
+                  <span class="action-row-title">Password</span>
+                  <span class="sheet-link-value" data-security-password-state></span>
+                  <svg class="icon sheet-link-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
+                </button>
+              </li>
+              <li class="action-row">
+                <button id="copy-link" data-track="settings.copy-link" type="button" class="action-row-main sheet-link">
+                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>
+                  <span class="action-row-title">Copy link</span>
+                  <span class="sheet-link-value" id="copy-link-value"></span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </section>
         <section class="settings-group" aria-labelledby="settings-data">
           <h2 class="overline item-group-head" id="settings-data">Data</h2>
           <div class="card action-list">
@@ -434,13 +460,6 @@
                   <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-external-link"></use></svg>
                   <span class="action-row-title">Open spreadsheet</span>
                   <span class="sheet-link-value">On the computer</span>
-                </button>
-              </li>
-              <li class="action-row">
-                <button id="copy-link" data-track="settings.copy-link" type="button" class="action-row-main sheet-link">
-                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>
-                  <span class="action-row-title">Copy link</span>
-                  <span class="sheet-link-value" id="copy-link-value"></span>
                 </button>
               </li>
               <li class="action-row">

@@ -24,6 +24,7 @@ from app.webapp.routers import (
     inventory,
     product_search,
     restart,
+    security,
     stores,
     system,
     usage,
@@ -90,3 +91,4 @@ for _router in (
     restart.router,
 ):
     app.include_router(_router)
+app.include_router(security.build_router(lambda: app.state.webapp_config.auth_password))
