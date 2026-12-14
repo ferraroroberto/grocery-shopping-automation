@@ -72,8 +72,9 @@ areas:
       | | **Email watch** | Off or the poll cadence | the Email watch sheet |
       | Google | **Gmail** | Connected, or a Missing, Expired or Unknown chip | the Google connection sheet |
       | | **Gmail (old token)** | the same, shown only while the old token stands in | the Google connection sheet |
-      | Data | **Open spreadsheet** | On the computer | acts on tap |
+      | Security | **Password** | Set, Not set or Unknown | the Set password sheet |
       | | **Copy link** | Tunnel link, Local network link or This page | acts on tap |
+      | Data | **Open spreadsheet** | On the computer | acts on tap |
       | | **Export CSV** | the item count | acts on tap |
 
 surfaces:
