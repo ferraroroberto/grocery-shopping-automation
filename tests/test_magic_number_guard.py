@@ -13,6 +13,7 @@ CLI since this repo has exactly one baseline to carry.
 from __future__ import annotations
 
 import ast
+import tomllib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -137,6 +138,12 @@ def test_detector_flags_logging_config_in_a_library_helper():
     assert find_root_logging_config(source, "fixture.py") == ["fixture.py:3"]
 
 
+def _vendored_dests() -> set[str]:
+    """The `[vendored]` dest paths in `.fleet.toml`: scaffold copies this repo never edits."""
+    manifest = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
+    return {entry["dest"] for entry in manifest.get("vendored", {}).values() if "dest" in entry}
+
+
 def test_library_modules_never_configure_root_logging():
     """`src/` is imported by scripts and CLIs that set up their own logging; a
     `basicConfig` there wins the race at import and turns theirs into a no-op.
@@ -146,6 +153,8 @@ def test_library_modules_never_configure_root_logging():
         relpath = path.relative_to(REPO_ROOT).as_posix()
         if relpath == "src/log_setup.py":
             continue  # the one place an entry point's setup call lands
+        if relpath in _vendored_dests():
+            continue  # byte-for-byte scaffold copies, fixed upstream, never edited here
         offenses.extend(find_root_logging_config(path.read_text(encoding="utf-8"), relpath))
     assert not offenses, f"root logging configured in library code: {offenses}"
 
