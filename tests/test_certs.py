@@ -7,11 +7,17 @@ from pathlib import Path
 import pytest
 
 import app.tray.manager as manager
-import app.webapp.routers.system as system
 import scripts.run_named_tunnel as tunnel
 import src.uvicorn_launch as uvicorn_launch
 from src import certs, password, remote_bind
-from src.certs import BIND_STATE_ENV, cert_dir, cert_paths, loopback_bind, resolve_webapp_bind, running_bind_state
+from src.certs import (
+    BIND_STATE_ENV,
+    cert_dir,
+    cert_paths,
+    loopback_bind,
+    resolve_webapp_bind,
+    running_bind_state,
+)
 from src.webapp_config import WebappConfig
 
 PASSWORD = "a-long-enough-passphrase"
