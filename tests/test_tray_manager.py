@@ -37,6 +37,8 @@ from src.remote_bind import (
 )
 
 
+TAILNET_HOST = "tower.tail1121fd.ts.net"
+
 def _write_self_signed_cert(cert_dir: Path, san_names: list[str]) -> None:
     cert_dir.mkdir(parents=True, exist_ok=True)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -64,8 +66,8 @@ def _write_self_signed_cert(cert_dir: Path, san_names: list[str]) -> None:
 
 
 def test_cert_hostname_reads_the_ts_net_san(tmp_path: Path) -> None:
-    _write_self_signed_cert(tmp_path / "certificates", ["tower.tail1121fd.ts.net"])
-    assert cert_hostname(tmp_path) == "tower.tail1121fd.ts.net"
+    _write_self_signed_cert(tmp_path / "certificates", [TAILNET_HOST])
+    assert cert_hostname(tmp_path) == TAILNET_HOST
 
 
 def test_cert_hostname_ignores_a_non_tailnet_san(tmp_path: Path) -> None:
@@ -87,9 +89,9 @@ def _manager_started_with(bind_state: str, host: str = "0.0.0.0", cert: bool = T
 def test_public_url_uses_the_tailnet_host_when_the_cert_names_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _write_self_signed_cert(tmp_path / "certificates", ["tower.tail1121fd.ts.net"])
+    _write_self_signed_cert(tmp_path / "certificates", [TAILNET_HOST])
     monkeypatch.setattr("app.tray.manager.PROJECT_ROOT", tmp_path)
-    assert _manager_started_with(STATE_TAILNET).public_url == "https://tower.tail1121fd.ts.net:8502"
+    assert _manager_started_with(STATE_TAILNET).public_url == f"https://{TAILNET_HOST}:8502"
 
 
 def test_public_url_is_this_pcs_address_when_the_cert_names_no_tailnet_host(
@@ -105,7 +107,7 @@ def test_public_url_is_the_loopback_url_while_the_app_listens_on_this_pc_only(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
 ) -> None:
     # A tailnet cert on disk must not advertise a URL the loopback-only app cannot answer.
-    _write_self_signed_cert(tmp_path / "certificates", ["tower.tail1121fd.ts.net"])
+    _write_self_signed_cert(tmp_path / "certificates", [TAILNET_HOST])
     monkeypatch.setattr("app.tray.manager.PROJECT_ROOT", tmp_path)
     manager = _manager_started_with(state, host="127.0.0.1", cert=False)
     assert manager.public_url == manager.base_url == "http://127.0.0.1:8502"
