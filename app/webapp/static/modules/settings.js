@@ -36,6 +36,35 @@ export function refreshGoogle() {
   google.refresh();
 }
 
+// What the launcher decided about opening the app from another device, by the state
+// src/remote_bind.py names; "attention" where the owner has something to do.
+const REMOTE_ROW = {
+  off: { value: "Off" },
+  "no-password": { value: "Needs a password", tone: "attention" },
+  tailnet: { value: "On" },
+  "self-signed": { value: "On" },
+  "no-cert": { value: "This PC only", tone: "attention" },
+};
+
+// Read when Settings opens, never polled: a restart is what changes the answer.
+export async function refreshRemoteAccess() {
+  const row = document.querySelector("#securityRemoteRow");
+  if (!row) return;
+  const value = row.querySelector("[data-remote-access-state]");
+  try {
+    const answer = await fetchJson("/api/remote-access");
+    const shown = REMOTE_ROW[answer.state];
+    row.hidden = !shown;
+    if (!shown) return;
+    value.textContent = shown.value;
+    if (shown.tone) value.dataset.tone = shown.tone;
+    else delete value.dataset.tone;
+    row.querySelector("[data-remote-access-hint]").textContent = answer.hint || "";
+  } catch (_) {
+    row.hidden = true; // nothing known, nothing claimed
+  }
+}
+
 // Read when Settings opens, never polled: structure only, never a row.
 let structure = null;
 

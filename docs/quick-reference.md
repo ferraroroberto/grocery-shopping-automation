@@ -19,7 +19,7 @@ Each request to the hub names its caller as `X-Client-Id: <repo>/<feature>` (`hu
 
 | Port | Serves | Notes |
 |---|---|---|
-| 8502 | Web app | Binds all interfaces. Host and port follow `config/webapp_config.json`; HTTPS when a certificate pair exists |
+| 8502 | Web app | Listens where `src/remote_bind.py` says: every interface over HTTPS once a password is set, this PC over HTTP until then. The port and `remote_access` follow `config/webapp_config.json` |
 | 8000 | `local-llm-hub` | Another app; address set in `src/config.json` |
 | 8443 | `voice-transcriber` | Another app; address set in `src/config.json` |
 
@@ -31,7 +31,7 @@ Everything below except the usage log is inside the repo folder and git-ignored,
 |---|---|
 | Inventory, targets and store links | `data/list.xlsx` |
 | App settings (workbook path, audio, logging) | `src/config.json`, copied from `config/config.example.json` on first start |
-| Host, port, access token | `config/webapp_config.json` |
+| Port, remote access, access token | `config/webapp_config.json` |
 | App password hash | `config/app_password.json` |
 | Telegram and Gmail settings, check log | `config/notify_config.json`, `config/gmail_config.json`, `config/gmail_processed_state.json`, `config/email_check_log.json` |
 | Optional environment overrides | `.env` |

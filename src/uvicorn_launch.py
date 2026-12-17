@@ -2,56 +2,50 @@
 stop sequence every launcher that spawns it — the tray (``app/tray/manager.py``),
 the named-tunnel launcher (``scripts/run_named_tunnel.py``) and the manual
 ``scripts/webapp.bat`` (through :func:`main`) — needs the same way. Each caller keeps
-its own spawn call (different cwd/env/stdout handling), host and adopt-or-spawn
-policy.
+its own spawn call (different cwd/env/stdout handling) and adopt-or-spawn policy;
+where it listens is the bind ``src.certs.resolve_webapp_bind`` returns.
 """
 
 from __future__ import annotations
 
 import logging
+import os
 import signal
 import subprocess
 import sys
 from pathlib import Path
 from typing import List, Optional
 
-from src.certs import PROJECT_ROOT, cert_paths
+from src.certs import BIND_STATE_ENV, PROJECT_ROOT, resolve_webapp_bind
+from src.remote_bind import Bind
 from src.webapp_config import load_webapp_config
 
 logger = logging.getLogger(__name__)
 
 
 def build_webapp_command(
-    host: str,
-    port: int,
+    bind: Bind,
     *,
-    project_root: Optional[Path] = None,
     python: Optional[Path] = None,
     server: str = "hypercorn",
 ) -> List[str]:
-    """``<python> -m app.webapp.serve --app app.api:app --host <host> --port <port>
-    --log-level warning --server <server>``, plus ``--ssl-keyfile``/``--ssl-certfile`` when a
-    cert pair exists for ``project_root`` (``src.certs.cert_paths``)."""
-    cmd: List[str] = [
+    """``<python> -m app.webapp.serve --app app.api:app <bind flags> --log-level warning --server <server>``.
+
+    ``<bind flags>`` are ``bind.serve_args()``: ``--host``/``--port``, plus ``--ssl-certfile``/
+    ``--ssl-keyfile`` when the bind serves HTTPS.
+    """
+    return [
         str(python or sys.executable),
         "-m",
         "app.webapp.serve",
         "--app",
         "app.api:app",
-        "--host",
-        host,
-        "--port",
-        str(port),
+        *bind.serve_args(),
         "--log-level",
         "warning",
         "--server",
         server,
     ]
-    certs = cert_paths(project_root)
-    if certs is not None:
-        cert, key = certs
-        cmd.extend(["--ssl-keyfile", str(key), "--ssl-certfile", str(cert)])
-    return cmd
 
 
 def stop_process(proc: subprocess.Popen, name: str) -> None:
@@ -74,21 +68,26 @@ def stop_process(proc: subprocess.Popen, name: str) -> None:
 
 
 def main() -> int:
-    """Serve the webapp in the foreground on the host, port and server that
-    ``config/webapp_config.json`` names, over HTTPS when a cert pair exists.
+    """Serve the webapp in the foreground where the fleet bind rule says (``src/remote_bind.py``),
+    on the port and server that ``config/webapp_config.json`` names.
 
     This is ``scripts/webapp.bat``'s serve step: the same command the tray builds, so
     the manual launcher cannot drift from it. The server inherits this console,
     which is the point of a manual launch.
     """
     cfg = load_webapp_config()
-    cmd = build_webapp_command(cfg.host, cfg.port, project_root=PROJECT_ROOT, server=cfg.server)
-    scheme = "HTTPS" if "--ssl-certfile" in cmd else "HTTP"
-    print(f"[INFO] Starting {scheme} FastAPI webapp on {cfg.host}:{cfg.port} ({cfg.server}).", flush=True)
+    bind = resolve_webapp_bind(cfg)
+    cmd = build_webapp_command(bind, server=cfg.server)
+    print(
+        f"[INFO] Starting {bind.scheme.upper()} FastAPI webapp on {bind.host}:{bind.port} "
+        f"({cfg.server}), remote access: {bind.state}.",
+        flush=True,
+    )
+    env = {**os.environ, BIND_STATE_ENV: bind.state}
     try:
         # no-window-exempt: a manual launch serves in the operator's own console
         # subprocess-timeout-exempt: the server runs until the operator stops it
-        return subprocess.call(cmd, cwd=str(PROJECT_ROOT))
+        return subprocess.call(cmd, cwd=str(PROJECT_ROOT), env=env)
     except KeyboardInterrupt:
         return 0
 

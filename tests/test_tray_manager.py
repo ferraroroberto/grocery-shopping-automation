@@ -1,4 +1,4 @@
-"""Unit tests for the tray webapp manager's tailnet-URL derivation.
+"""Unit tests for the tray webapp manager's URLs: which one it advertises for the bind it started.
 
 ``cert_hostname()`` / ``WebappManager.public_url`` read the ``.ts.net`` DNS SAN
 off whatever cert is actually served, so the tray opens/copies a URL the
@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+import requests
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -25,6 +26,14 @@ from app.tray.manager import (
     _renew_tailscale_cert,
     cert_hostname,
     load_config,
+)
+from src.remote_bind import (
+    STATE_NO_CERT,
+    STATE_NO_PASSWORD,
+    STATE_OFF,
+    STATE_SELF_SIGNED,
+    STATE_TAILNET,
+    Bind,
 )
 
 
@@ -68,36 +77,79 @@ def test_cert_hostname_none_when_no_cert(tmp_path: Path) -> None:
     assert cert_hostname(tmp_path) is None
 
 
+def _manager_started_with(bind_state: str, host: str = "0.0.0.0", cert: bool = True) -> WebappManager:
+    """A manager that has resolved ``bind_state`` for its webapp, as ``start()`` does."""
+    manager = WebappManager(WebappManagerConfig(port=8502))
+    manager._bind = Bind(host, 8502, bind_state, Path("cert.pem") if cert else None, Path("key.pem") if cert else None)
+    return manager
+
+
 def test_public_url_uses_the_tailnet_host_when_the_cert_names_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _write_self_signed_cert(tmp_path / "certificates", ["tower.tail1121fd.ts.net"])
     monkeypatch.setattr("app.tray.manager.PROJECT_ROOT", tmp_path)
-    manager = WebappManager(WebappManagerConfig(host="0.0.0.0", port=8502))
-    assert manager.public_url == "https://tower.tail1121fd.ts.net:8502"
+    assert _manager_started_with(STATE_TAILNET).public_url == "https://tower.tail1121fd.ts.net:8502"
 
 
-def test_public_url_falls_back_to_the_loopback_url_without_a_tailnet_cert(
+def test_public_url_is_this_pcs_address_when_the_cert_names_no_tailnet_host(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr("app.tray.manager.PROJECT_ROOT", tmp_path)
-    manager = WebappManager(WebappManagerConfig(host="0.0.0.0", port=8502))
+    monkeypatch.setattr("app.tray.manager.local_ip", lambda: "192.0.2.10")
+    assert _manager_started_with(STATE_SELF_SIGNED).public_url == "https://192.0.2.10:8502"
+
+
+@pytest.mark.parametrize("state", [STATE_NO_PASSWORD, STATE_NO_CERT, STATE_OFF])
+def test_public_url_is_the_loopback_url_while_the_app_listens_on_this_pc_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    # A tailnet cert on disk must not advertise a URL the loopback-only app cannot answer.
+    _write_self_signed_cert(tmp_path / "certificates", ["tower.tail1121fd.ts.net"])
+    monkeypatch.setattr("app.tray.manager.PROJECT_ROOT", tmp_path)
+    manager = _manager_started_with(state, host="127.0.0.1", cert=False)
     assert manager.public_url == manager.base_url == "http://127.0.0.1:8502"
+
+
+def test_public_url_is_the_loopback_url_for_a_webapp_this_manager_did_not_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.tray.manager.PROJECT_ROOT", tmp_path)
+    manager = WebappManager(WebappManagerConfig(port=8502))
+    assert manager.public_url == manager.base_url == "http://127.0.0.1:8502"
+
+
+def test_base_url_follows_the_scheme_that_last_answered(monkeypatch: pytest.MonkeyPatch) -> None:
+    manager = _manager_started_with(STATE_NO_PASSWORD, host="127.0.0.1", cert=False)
+    assert manager.base_url == "http://127.0.0.1:8502"
+
+    class _Answer:
+        status_code = 200
+
+    def get(url: str, timeout: float) -> _Answer:
+        if url.startswith("https://"):
+            return _Answer()
+        raise requests.ConnectionError("refused")
+
+    monkeypatch.setattr(manager._session, "get", get)
+    assert manager.is_reachable() is True
+    assert manager.base_url == "https://127.0.0.1:8502"
 
 
 def test_load_config_follows_webapp_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     cfg_path = tmp_path / "webapp_config.json"
-    cfg_path.write_text('{"host": "127.0.0.1", "port": 9123}', encoding="utf-8")
+    cfg_path.write_text('{"remote_access": false, "port": 9123}', encoding="utf-8")
     monkeypatch.setattr("src.webapp_config.DEFAULT_CONFIG_PATH", cfg_path)
+    monkeypatch.setattr("app.tray.manager.PROJECT_ROOT", tmp_path)
     cfg = load_config()
-    assert (cfg.host, cfg.port) == ("127.0.0.1", 9123)
+    assert (cfg.port, cfg.remote_access) == (9123, False)
     assert WebappManager(cfg).base_url == "http://127.0.0.1:9123"
 
 
 def test_load_config_defaults_without_a_webapp_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("src.webapp_config.DEFAULT_CONFIG_PATH", tmp_path / "missing.json")
     cfg = load_config()
-    assert (cfg.host, cfg.port) == ("0.0.0.0", 8502)
+    assert (cfg.port, cfg.remote_access) == (8502, True)
 
 
 def test_renew_tailscale_cert_logs_a_nonzero_check_exit(
@@ -161,23 +213,8 @@ def test_is_port_in_use_reads_each_platforms_connect_result(
     connect_ex.return_value = code
     monkeypatch.setattr(manager_module, "socket", fake_socket)
 
-    manager = WebappManager(WebappManagerConfig(host="0.0.0.0", port=8502))
+    manager = WebappManager(WebappManagerConfig(port=8502))
     assert manager.is_port_in_use() is in_use
-    # The wildcard bind address is not connectable everywhere, so loopback is probed.
+    # Every bind answers on loopback, and a wildcard address is not connectable everywhere, so loopback is probed.
     connect_ex.assert_called_once_with(("127.0.0.1", 8502))
-
-
-# A refused connect answers a different errno on each platform; only 0 means a listener.
-@pytest.mark.parametrize(("result", "in_use"), [(0, True), (10061, False), (61, False), (111, False)],
-                         ids=["listening", "windows-refused", "macos-refused", "linux-refused"])
-@pytest.mark.parametrize(("bind", "dialled"), [("0.0.0.0", "127.0.0.1"), ("192.0.2.10", "192.0.2.10")])
-def test_port_probe_dials_the_bind_host_and_loopback_for_a_wildcard(
-    monkeypatch: pytest.MonkeyPatch, bind: str, dialled: str, result: int, in_use: bool
-) -> None:
-    sock = MagicMock()
-    sock.__enter__.return_value = sock
-    sock.connect_ex.return_value = result
-    monkeypatch.setattr("app.tray.manager.socket.socket", lambda *args: sock)
-    assert WebappManager(WebappManagerConfig(host=bind, port=8502)).is_port_in_use() is in_use
-    sock.connect_ex.assert_called_once_with((dialled, 8502))
 

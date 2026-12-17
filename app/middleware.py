@@ -7,7 +7,8 @@ from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+from src import remote_bind
+
 _AUTH_EXEMPT_PREFIXES = ("/static/",)
 _AUTH_EXEMPT_EXACT = frozenset(
     {"/", "/manifest.json", "/healthz", "/api/health", "/api/login"}
@@ -32,11 +33,12 @@ def is_pc_itself(request: Request) -> bool:
     """Whether the request came from this machine, not through the public tunnel.
 
     The one trust check: it lets the PC skip the bearer token and the login
-    lock-out. A tunnel request also arrives over loopback, so the Cloudflare
-    stamp rules it out.
+    lock-out. The fleet rule decides what "this PC" is
+    (``remote_bind.requires_sign_in``); a tunnel request also arrives over
+    loopback, so the Cloudflare stamp rules it out.
     """
-    client_host = request.client.host if request.client else ""
-    return client_host in LOOPBACK_HOSTS and not _via_cloudflare(request.headers)
+    client_host = request.client.host if request.client else None
+    return not remote_bind.requires_sign_in(client_host) and not _via_cloudflare(request.headers)
 
 
 def client_address(request: Request) -> str:
@@ -49,7 +51,7 @@ def client_address(request: Request) -> str:
     """
     host = request.client.host if request.client else "?"
     forwarded = request.headers.get("cf-connecting-ip", "").strip()
-    if forwarded and host in LOOPBACK_HOSTS:
+    if forwarded and remote_bind.is_loopback(host):
         return forwarded[:_MAX_ADDRESS_LEN]
     return host
 

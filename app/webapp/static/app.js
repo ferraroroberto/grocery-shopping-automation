@@ -57,7 +57,7 @@ import { openEmailWatch } from "./modules/email.js";
 import { homeContext, loadThisWeek, paintThisWeek, renderHome } from "./modules/home.js";
 import { renderAudit, renderItems } from "./modules/inventory.js";
 import { openItemSheet } from "./modules/item-sheet.js";
-import { copyLink, exportCsv, openSpreadsheet, openStoreLogins, refreshDataStructure, refreshGoogle, renderSettings } from "./modules/settings.js";
+import { copyLink, exportCsv, openSpreadsheet, openStoreLogins, refreshDataStructure, refreshGoogle, refreshRemoteAccess, renderSettings } from "./modules/settings.js";
 import { renderShopping, shoppingMissingLinkCount } from "./modules/shopping.js";
 import { openStoreSheet } from "./modules/store-sheet.js";
 import {
@@ -186,6 +186,7 @@ function openSettings() {
   usage.trackView("settings");
   render();
   refreshGoogle();
+  refreshRemoteAccess();
   refreshDataStructure();
 }
 

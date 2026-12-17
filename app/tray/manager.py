@@ -2,7 +2,10 @@
 
 - ``status()`` checks ``GET /healthz`` and a low-level TCP probe.
 - ``start()`` adopts an already-listening uvicorn (no second spawn) or
-  spawns ``python -m app.webapp.serve --app app.api:app`` from this venv.
+  spawns ``python -m app.webapp.serve --app app.api:app`` from this venv, listening
+  where the fleet bind rule says (``src.certs.resolve_webapp_bind`` over
+  ``src/remote_bind.py``): every interface over HTTPS once a password is set,
+  this PC over HTTP until then.
 - ``stop()`` only terminates a process this manager spawned. An
   externally started uvicorn is left alone.
 
@@ -18,18 +21,19 @@ import socket
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import requests
 
 from app.tray.single_instance import cross_process_lock
-from src.certs import cert_paths
+from src.certs import BIND_STATE_ENV, cert_paths, resolve_webapp_bind
+from src.net import local_ip
 from src.no_window import NEW_GROUP_NO_WINDOW, NO_WINDOW
+from src.remote_bind import DEFAULT_REMOTE_ACCESS, LOOPBACK, Bind
 from src.uvicorn_launch import build_webapp_command, stop_process
 from src.webapp_config import (
-    DEFAULT_HOST,
     DEFAULT_PORT,
     EMAIL_POLLER_ENV,
     load_webapp_config,
@@ -51,12 +55,13 @@ _CERT_RENEW_TIMEOUT_S = 60
 
 @dataclass(frozen=True)
 class WebappManagerConfig:
-    """Runtime knobs for the tray-owned webapp. ``host``/``port`` come from
+    """Runtime knobs for the tray-owned webapp. ``port``/``remote_access`` come from
     ``config/webapp_config.json`` (``src.webapp_config``) via :func:`load_config`;
-    the defaults match that file's own."""
+    the defaults match that file's own. Where the webapp listens is not a knob:
+    ``src/remote_bind.py`` decides it at each start."""
 
-    host: str = DEFAULT_HOST
     port: int = DEFAULT_PORT
+    remote_access: bool = DEFAULT_REMOTE_ACCESS
     startup_timeout_seconds: float = 15.0
     request_timeout_seconds: float = 1.0
     poll_interval_seconds: float = 0.4
@@ -70,15 +75,15 @@ class WebappStatus:
     ownership: str
     pid: Optional[int]
     port: int
-    base_url: str  # https://… when cert exists, http://… otherwise
+    base_url: str  # the loopback URL, https:// when the webapp serves TLS
     detail: str
 
 
 def load_config() -> WebappManagerConfig:
-    """The tray's bind address: ``host``/``port`` from ``webapp_config`` — the same
+    """The tray's port and remote-access setting from ``webapp_config`` — the same
     values ``/api/access``, the named tunnel and ``scripts/webapp.bat`` read."""
     cfg = load_webapp_config()
-    return WebappManagerConfig(host=cfg.host, port=cfg.port, server=cfg.server)
+    return WebappManagerConfig(port=cfg.port, remote_access=cfg.remote_access, server=cfg.server)
 
 
 def cert_hostname(project_root: Optional[Path] = None) -> Optional[str]:
@@ -129,14 +134,9 @@ def _renew_tailscale_cert() -> None:
         logger.info(f"ℹ️  Tailscale cert --check: {output}")
 
 
-def _connect_host(host: str) -> str:
-    """The address a probe dials for a bind host: a wildcard bind is reached on loopback."""
-    # security-exempt: compares with the wildcard address to dial loopback instead; nothing binds here
-    return "127.0.0.1" if host == "0.0.0.0" else host
-
-
-def _probe_url(scheme: str, host: str, port: int) -> str:
-    return f"{scheme}://{_connect_host(host)}:{port}"
+def _probe_url(scheme: str, port: int) -> str:
+    """Probes dial loopback whatever the webapp listens on: every bind answers there."""
+    return f"{scheme}://{LOOPBACK}:{port}"
 
 
 class WebappManager:
@@ -145,6 +145,9 @@ class WebappManager:
     def __init__(self, config: Optional[WebappManagerConfig] = None) -> None:
         self.config = config or WebappManagerConfig()
         self._proc: Optional[subprocess.Popen] = None
+        # What this manager last started the webapp with, and the scheme that last answered a probe.
+        self._bind: Optional[Bind] = None
+        self._scheme: Optional[str] = None
         self._session = requests.Session()
         # Loopback probe against a cert issued for the .ts.net name (or a
         # legacy self-signed one) — hostname never matches 127.0.0.1.
@@ -158,25 +161,26 @@ class WebappManager:
 
     @property
     def base_url(self) -> str:
-        scheme = "https" if cert_paths(PROJECT_ROOT) else "http"
-        return _probe_url(scheme, self.config.host, self.config.port)
+        """The loopback URL: the scheme that last answered, else the one this manager started the webapp with."""
+        scheme = self._scheme or (self._bind.scheme if self._bind else "https" if cert_paths(PROJECT_ROOT) else "http")
+        return _probe_url(scheme, self.config.port)
 
     @property
     def public_url(self) -> str:
-        """The URL to open / share: ``https://<host>.ts.net:<port>`` when the
-        served cert names the tailnet host (no browser warning, reachable from
-        the phone over Tailscale too), else :attr:`base_url` (loopback)."""
-        host = cert_hostname()
-        if host:
-            return f"https://{host}:{self.config.port}"
-        return self.base_url
+        """The URL to open / share: when this manager started the webapp for other devices,
+        ``https://<host>.ts.net:<port>`` if the served cert names the tailnet host (no browser
+        warning), else this PC's address; :attr:`base_url` (loopback) when it listens on this PC only."""
+        if self._bind is None or not self._bind.remote:
+            return self.base_url
+        return f"https://{cert_hostname() or local_ip()}:{self.config.port}"
 
     def is_reachable(self) -> bool:
         for scheme in ("https", "http"):
-            url = _probe_url(scheme, self.config.host, self.config.port) + "/healthz"
+            url = _probe_url(scheme, self.config.port) + "/healthz"
             try:
                 r = self._session.get(url, timeout=self.config.request_timeout_seconds)
                 if r.status_code == 200:
+                    self._scheme = scheme
                     return True
             except requests.RequestException:
                 continue
@@ -185,7 +189,7 @@ class WebappManager:
     def is_port_in_use(self) -> bool:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.settimeout(0.2)
-            return s.connect_ex((_connect_host(self.config.host), self.config.port)) == 0
+            return s.connect_ex((LOOPBACK, self.config.port)) == 0
 
     def status(self) -> WebappStatus:
         running_here = self._proc is not None and self._proc.poll() is None
@@ -234,10 +238,13 @@ class WebappManager:
                 return current
 
             _renew_tailscale_cert()
-            cmd = self._build_command()
+            bind = self._resolve_bind()
+            self._bind, self._scheme = bind, None
+            cmd = self._build_command(bind)
             logger.info(f"🚀 Starting webapp: {' '.join(cmd)}")
 
             env = os.environ.copy()
+            env[BIND_STATE_ENV] = bind.state
             env["PYTHONIOENCODING"] = "utf-8"
             env["PYTHONUTF8"] = "1"
             env[EMAIL_POLLER_ENV] = "1"  # the tray-owned webapp is the one that polls Gmail
@@ -294,10 +301,13 @@ class WebappManager:
             detail="stopped",
         )
 
-    def _build_command(self) -> List[str]:
-        return build_webapp_command(
-            self.config.host, self.config.port, project_root=PROJECT_ROOT, server=self.config.server
-        )
+    def _resolve_bind(self) -> Bind:
+        """The fleet bind rule for the stored config (a password saved since the last start counts), on this manager's port."""
+        cfg = replace(load_webapp_config(), port=self.config.port, remote_access=self.config.remote_access)
+        return resolve_webapp_bind(cfg, PROJECT_ROOT)
+
+    def _build_command(self, bind: Bind) -> List[str]:
+        return build_webapp_command(bind, server=self.config.server)
 
     def _wait_until_ready(self) -> None:
         deadline = time.time() + self.config.startup_timeout_seconds

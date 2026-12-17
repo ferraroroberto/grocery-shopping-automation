@@ -15,6 +15,8 @@ from fastapi.testclient import TestClient
 import app.api as api
 import app.email_poller as email_poller
 import app.tray.manager as manager
+from src.certs import BIND_STATE_ENV
+from src.remote_bind import STATE_NO_PASSWORD, Bind
 
 # The documented name (README "Email poller"); pinned literally so a rename is deliberate.
 FLAG = "GROCERY_EMAIL_POLLER"
@@ -69,8 +71,10 @@ def test_tray_spawn_sets_the_flag_in_the_webapp_env(monkeypatch: pytest.MonkeyPa
         captured["env"] = kwargs["env"]
         return _Proc()
 
-    mgr = manager.WebappManager(manager.WebappManagerConfig(host="127.0.0.1", port=8502))
+    mgr = manager.WebappManager(manager.WebappManagerConfig(port=8502))
     monkeypatch.delenv(FLAG, raising=False)
+    # The bind rule reads the live password and config; a test never does.
+    monkeypatch.setattr(mgr, "_resolve_bind", lambda: Bind("127.0.0.1", 8502, STATE_NO_PASSWORD))
     monkeypatch.setattr(manager, "_renew_tailscale_cert", lambda: None)
     monkeypatch.setattr(mgr, "status", lambda: manager.WebappStatus(
         running=False, ownership=manager.OWNERSHIP_NONE, pid=None, port=8502,
@@ -79,3 +83,4 @@ def test_tray_spawn_sets_the_flag_in_the_webapp_env(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(subprocess, "Popen", _popen)
     mgr.start(wait=False)
     assert captured["env"][FLAG] == "1"
+    assert captured["env"][BIND_STATE_ENV] == STATE_NO_PASSWORD

@@ -6,7 +6,8 @@ import pytest
 
 import app.webapp.routers.system as system_router
 from app.api import app
-from src import password
+from src import password, remote_bind
+from src.certs import BIND_STATE_ENV
 from tests.e2e._helpers import (
     LOADED_JS,
     RECORD_COPY,
@@ -48,10 +49,11 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     assert settings.locator(".settings-group > .overline").all_inner_texts() == ["DISPLAY", "STORES", "GOOGLE", "SECURITY", "DATA", "DATA STRUCTURE", "UPDATES"]
     assert settings.locator("details, .settings-actions").count() == 0
     page.wait_for_function("document.querySelector('#email-watch-value').textContent.trim() !== ''")
-    for row in settings.locator(".sheet-link").all():
+    for row in settings.locator(".sheet-link:visible").all():
         assert row.locator(".sheet-link-value").inner_text().strip(), row.inner_text()
     assert page.locator("#store-logins-value").inner_text() == "Not checked"
     surface(page, "settings.main")
+    _check_remote_access_row(page, monkeypatch)
     _check_security_group(page, server)
     _check_google_connection_row(page)
     _check_auto_update_row(page)
@@ -106,6 +108,27 @@ def _check_auto_update_row(page):
     page.wait_for_function("document.querySelector('[data-auto-update-toggle]').getAttribute('aria-checked') === 'true'")
     switch.click()
     page.wait_for_function("document.querySelector('[data-auto-update-toggle]').getAttribute('aria-checked') === 'false'")
+
+
+def _check_remote_access_row(page, monkeypatch):
+    """Remote access reports the bind the launcher started the app with, and claims nothing when none did."""
+    row = page.locator("#securityRemoteRow")
+    assert row.is_hidden()
+    for state, value, hint_part in (
+        (remote_bind.STATE_NO_PASSWORD, "Needs a password", "Set a password"),
+        (remote_bind.STATE_SELF_SIGNED, "On", "tap Proceed"),
+        (remote_bind.STATE_OFF, "Off", "this PC only"),
+    ):
+        monkeypatch.setenv(BIND_STATE_ENV, state)
+        page.click("[data-tab='shopping']")  # Settings asks again each time it opens
+        goto_mode(page, "settings")
+        row.locator("[data-remote-access-state]").wait_for()
+        page.wait_for_function(f"document.querySelector('[data-remote-access-state]').textContent === {value!r}")
+        assert row.locator("[data-remote-access-hint]").inner_text().count(hint_part) == 1
+    monkeypatch.delenv(BIND_STATE_ENV)
+    page.click("[data-tab='shopping']")
+    goto_mode(page, "settings")
+    page.wait_for_function("document.querySelector('#securityRemoteRow').hidden")
 
 
 def _check_security_group(page, server):

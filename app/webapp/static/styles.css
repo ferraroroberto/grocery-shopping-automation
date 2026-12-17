@@ -906,6 +906,13 @@ a.button-tint[data-open-link-page] {
    chevron to a sheet), their text on the row's own 14px inset in the
    full-bleed card; Copy link and the Data rows act on tap, so they carry no chevron. */
 .settings-group .sheet-link { padding-inline: 10px; }
+/* Remote access only reports: no press feedback, and its hint is the whole answer to
+   "why can't my phone open this", so it wraps under the row instead of truncating. */
+.remote-access-row { flex-direction: column; align-items: stretch; }
+.remote-access-row .action-row-main { cursor: default; min-height: var(--row-md); }
+.remote-access-row .action-row-main:active { background: transparent; }
+.remote-access-hint { margin: 0; padding: 0 10px var(--space-sm); }
+.remote-access-hint:empty { display: none; }
 /* The vendored Google rows' glyph and chevron at their own sizes: the global
    .icon box (1em) loads after the component and would otherwise win. */
 .settings-row .settings-row-icon { width: var(--icon-title); height: var(--icon-title); }
