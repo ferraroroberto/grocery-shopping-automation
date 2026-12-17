@@ -36,8 +36,8 @@ from src.remote_bind import (
     Bind,
 )
 
-
 TAILNET_HOST = "tower.tail1121fd.ts.net"
+
 
 def _write_self_signed_cert(cert_dir: Path, san_names: list[str]) -> None:
     cert_dir.mkdir(parents=True, exist_ok=True)
