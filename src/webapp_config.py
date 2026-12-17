@@ -8,14 +8,11 @@ from typing import Optional
 from urllib.parse import urlencode, urlparse, urlunparse
 
 from src.atomic_json import write_json_atomic
+from src.remote_bind import DEFAULT_REMOTE_ACCESS, remote_access_enabled
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "webapp_config.json"
-# security-exempt: every interface on purpose, so the phone reaches the app over LAN or Tailscale. With
-# auth_token set, BearerTokenMiddleware requires it from every caller but this PC; with none set the
-# home network is trusted and tunnel requests are still refused.
-DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8502
 # The tray sets this in the webapp's environment; only then does the process
 # poll the mailbox. Any other boot (worktree, fixture instance, scripts/webapp.bat) stays off.
@@ -24,8 +21,9 @@ EMAIL_POLLER_ENV = "GROCERY_EMAIL_POLLER"
 
 @dataclass
 class WebappConfig:
-    host: str = DEFAULT_HOST
     port: int = DEFAULT_PORT
+    # Where the app listens is src/remote_bind.py's call; this only turns remote access off.
+    remote_access: bool = DEFAULT_REMOTE_ACCESS
     # hypercorn serves HTTP/2 over the certificate; uvicorn is the HTTP/1.1 fallback.
     server: str = "hypercorn"
     auth_token: str = ""
@@ -51,8 +49,8 @@ def load_webapp_config(path: Optional[Path] = None) -> WebappConfig:
         raise
 
     cfg = WebappConfig(
-        host=str(raw.get("host", DEFAULT_HOST)),
         port=int(raw.get("port", DEFAULT_PORT)),
+        remote_access=remote_access_enabled(raw),
         server=str(raw.get("server", "hypercorn")),
         auth_token=str(raw.get("auth_token", "")),
         auth_password=str(raw.get("auth_password", "")),
@@ -64,8 +62,8 @@ def load_webapp_config(path: Optional[Path] = None) -> WebappConfig:
 def save_webapp_config(cfg: WebappConfig, path: Optional[Path] = None) -> Path:
     target = Path(path) if path is not None else DEFAULT_CONFIG_PATH
     payload = {
-        "host": cfg.host,
         "port": cfg.port,
+        "remote_access": cfg.remote_access,
         "server": cfg.server,
         "auth_token": cfg.auth_token,
         "auth_password": cfg.auth_password,
@@ -91,6 +89,5 @@ def _validate(cfg: WebappConfig) -> None:
 
 
 if __name__ == "__main__":
-    # ``scripts/webapp.bat`` / ``tray.bat`` read the bind address from here: "<host> <port>".
-    _cfg = load_webapp_config()
-    print(_cfg.host, _cfg.port)
+    # ``tray.bat`` reads the port it reclaims from here.
+    print(load_webapp_config().port)

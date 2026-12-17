@@ -442,6 +442,16 @@
                   <svg class="icon sheet-link-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
                 </button>
               </li>
+              <!-- Read-only: whether other devices can open the app and, when they cannot, why.
+                   Hidden until the server names a bind (a launcher started it). -->
+              <li class="action-row remote-access-row" id="securityRemoteRow" hidden>
+                <div class="action-row-main sheet-link">
+                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>
+                  <span class="action-row-title">Remote access</span>
+                  <span class="sheet-link-value" data-remote-access-state></span>
+                </div>
+                <p class="hint remote-access-hint" aria-live="polite" data-remote-access-hint></p>
+              </li>
               <li class="action-row">
                 <button id="copy-link" data-track="settings.copy-link" type="button" class="action-row-main sheet-link">
                   <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>

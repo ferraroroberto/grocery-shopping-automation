@@ -29,6 +29,7 @@ Unit + FastAPI `TestClient` + a Playwright e2e that drives the real buttons. The
 ## Certificate and review dates
 
 - **Tailscale HTTPS certificate:** expires after 90 days; re-run `& .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py` (idempotent) and restart the webapp.
+- **Self-signed certificate (remote access):** with no certificate pair in the folder the app makes its own, valid 397 days; the first start within 30 days of expiry replaces it, and a phone taps **Proceed** again. A pair the app did not make is never touched.
 - **Self-signed certificate** (`src\gen_ssl_cert.py`): valid 10 years from generation; regenerate it whenever the PC's IP changes.
 - **Supermarket benchmark:** the next price review is due 90 days after the latest run (the app shows *Review due* once it has passed).
 

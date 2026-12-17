@@ -131,7 +131,7 @@ def configure(root: Path, app: Path, port: int) -> None:
     _write_json(app / "src" / "config.json", cfg)
 
     _write_json(app / "config" / "webapp_config.json",
-                {"host": "127.0.0.1", "port": port, "auth_token": "", "auth_password": ""})
+                {"remote_access": False, "port": port, "auth_token": "", "auth_password": ""})
     _write_json(app / "config" / "gmail_config.json", {
         "senders": [
             {"address": "orders@mercadona.demo.invalid", "name": "Demo Mercadona", "store": "mercadona", "enabled": True},

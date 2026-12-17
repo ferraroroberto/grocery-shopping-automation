@@ -1033,6 +1033,7 @@ surfaces:
       - the Security group of Settings
     holds:
       - the Password row, reading Set, Not set in the attention tone, or Unknown when it could not be asked
+      - a Remote access row reading On, Off, or in the attention tone Needs a password or This PC only, with one line saying why other devices cannot open the app when they cannot; hidden when the app was not started by its launcher
       - Copy link
     does:
       - the Password row opens the Set password sheet

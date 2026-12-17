@@ -63,7 +63,7 @@ if (-not (Test-Path data\list.xlsx)) { Copy-Item data\list.example.xlsx data\lis
 
 A tray icon appears and starts the web app on port 8502. `src\config.json` is created from its sample on the first start.
 
-- **Check:** `curl.exe -s http://127.0.0.1:8502/healthz` answers JSON containing `"ok":true`. Once a certificate exists (step 9), use `curl.exe -sk https://127.0.0.1:8502/healthz`.
+- **Check:** `curl.exe -s http://127.0.0.1:8502/healthz` answers JSON containing `"ok":true`. Once a password is set and the app restarted (step 9), it serves HTTPS: use `curl.exe -sk https://127.0.0.1:8502/healthz`.
 - **If it fails:** the tray keeps no server log, so quit the tray from its icon and run `.\scripts\webapp.bat` to see the error in the terminal. A common cause is another program on port 8502.
 
 ## 7. Check the inventory loads
@@ -90,7 +90,7 @@ Needed only for filling carts. A plain Chrome window opens with one tab per stor
 
 ## 9. Optional: HTTPS and phone access (human)
 
-The microphone on a phone needs HTTPS. With Tailscale (HTTPS certificates enabled in its admin console):
+The microphone on a phone needs HTTPS, and the app opens to other devices once a password is set (Settings → Security → Password, then restart): with no certificate it makes its own self-signed one and the phone's browser asks once to **Proceed**. For a certificate with no warning, use Tailscale (HTTPS certificates enabled in its admin console):
 
 ```powershell
 & .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py
@@ -98,7 +98,7 @@ The microphone on a phone needs HTTPS. With Tailscale (HTTPS certificates enable
 
 Then restart the app with `.\tray.bat --restart` (see the [restart matrix](quick-reference.md#restart-matrix)) and open `https://<host>.ts.net:8502` on the phone.
 
-- **Check:** `Test-Path certificates\cert.pem` prints `True`, and the phone opens the page with no certificate warning.
+- **Check:** Settings → Security shows **Remote access: On**, and the phone opens the page (with no certificate warning when the Tailscale certificate is in `certificates\`).
 - **If it fails:** the script names what Tailscale refused. The self-signed alternative, the firewall rule, remote access and the token that protects it: [running-and-access.md](running-and-access.md#https-setup-required-for-microphone-access-on-mobile).
 
 ## 10. Optional: Google sign-in for the email check (human)

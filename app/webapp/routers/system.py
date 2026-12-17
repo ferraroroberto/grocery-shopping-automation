@@ -15,7 +15,6 @@ from app.middleware import client_address, is_pc_itself
 from app.static_files import BUILD_INFO
 from src import password
 from src.automation.bootstrap_session import launch_bootstrap_chrome
-from src.certs import cert_paths
 from src.data import CONFIG
 from src.data import open_spreadsheet as open_spreadsheet_file
 from src.health_routes import health_router
@@ -145,7 +144,8 @@ def health() -> dict[str, str]:
 @router.get("/api/access")
 def access_urls(request: Request) -> dict[str, Any]:
     cfg: WebappConfig = request.app.state.webapp_config
-    scheme = "https" if cert_paths() else "http"
+    # The page's own scheme: the app serves TLS or not as its bind decided at start.
+    scheme = request.url.scheme
     local = f"{scheme}://127.0.0.1:{cfg.port}"
     lan = f"{scheme}://{local_ip()}:{cfg.port}"
     cloudflare_url = ""

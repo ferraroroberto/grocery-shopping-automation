@@ -11,7 +11,7 @@
 
 First install: [start-here.md](start-here.md).
 
-Tray menu: **Open grocery** · **Copy local URL** · **Restart webapp** · **Status** · **Quit**. **Open grocery** and **Copy local URL** use `https://<host>.ts.net:8502` when the served cert (`certificates/cert.pem`) names a Tailscale host — read straight off that cert's SAN, never hardcoded — falling back to the loopback URL (`http://127.0.0.1:8502`, or `https://` once any cert exists) when it doesn't. Same mechanism as the sibling `facilitation-suite` tray. `scripts\webapp.bat` remains available as the manual/no-tray alternative — same app, no tray icon, no lifecycle management:
+Tray menu: **Open grocery** · **Copy local URL** · **Restart webapp** · **Status** · **Quit**. **Open grocery** and **Copy local URL** use the address other devices open when the tray started the app for them — `https://<host>.ts.net:8502` when the served cert names a Tailscale host (read straight off that cert's SAN, never hardcoded), else this PC's own address — and the loopback URL (`http://127.0.0.1:8502`) while the app listens on this PC only (see [Remote access](#remote-access)). Same mechanism as the sibling `facilitation-suite` tray. `scripts\webapp.bat` remains available as the manual/no-tray alternative — same app, no tray icon, no lifecycle management:
 
 ```powershell
 .\scripts\webapp.bat
@@ -19,7 +19,23 @@ Tray menu: **Open grocery** · **Copy local URL** · **Restart webapp** · **Sta
 
 **Email poller (which launch runs it).** The background confirmation-email poller (Settings → Email watch) is opt-in per process: only the tray-launched webapp starts it, because `tray.bat` sets `GROCERY_EMAIL_POLLER=1` in the environment of the webapp it spawns. Every other boot — `scripts\webapp.bat`, the named-tunnel launcher, a git worktree, a design-review or fixture instance — logs `Email poller is off` and never reads the mailbox on its own (**Check now** in Settings still works there). Pytest never starts it either, flag or not. To run the poller from a manual `scripts\webapp.bat` run, opt in deliberately for that shell first: `$env:GROCERY_EMAIL_POLLER = "1"; .\scripts\webapp.bat`.
 
-The FastAPI app on `:8502` covers the inventory dashboard, audit, target editing, item editing, item creation, shopping mode, automation controls, and the audio-audit workflow against the Excel-backed `src/data.py` layer. Open `http://127.0.0.1:8502` when no local cert exists, or `https://127.0.0.1:8502` after running `& .\.venv\Scripts\python.exe src\gen_ssl_cert.py`. Either launcher binds to `0.0.0.0`, so the same port is reachable over LAN or Tailscale from devices that can reach this PC.
+The FastAPI app on `:8502` covers the inventory dashboard, audit, target editing, item editing, item creation, shopping mode, automation controls, and the audio-audit workflow against the Excel-backed `src/data.py` layer. Open `http://127.0.0.1:8502` on this PC; the app answers there whatever else it serves. Where else it listens is the [remote access](#remote-access) rule, the same for the tray and `scripts\webapp.bat`.
+
+## Remote access
+
+Remote access is on unless `config/webapp_config.json` sets `"remote_access": false`. The vendored `src/remote_bind.py` decides where the app listens each time it starts, and the tray and `scripts\webapp.bat` both ask it through `src/certs.py`, so neither has a bind of its own.
+
+| State | Listens on | Settings shows |
+|---|---|---|
+| password and access token set, a certificate pair in the folder | every interface, HTTPS (`tailnet`) | On |
+| password and access token set, no pair | every interface, HTTPS, with a self-signed certificate the app makes once in `webapp/certificates/` (`self-signed`) | On |
+| no password, or a password with no access token | this PC only, HTTP (`no-password`) | Needs a password, with what is missing |
+| the pair is unreadable or half there, or a certificate could not be made | this PC only, HTTP (`no-cert`) | This PC only |
+| `remote_access` off | this PC only, HTTP (`off`) | Off |
+
+A phone opens `https://<this PC's address>:8502`. With the self-signed certificate the browser warns once; tap **Proceed**. What an untrusted certificate still blocks (installing the app to the home screen, the service worker) needs the Tailscale certificate below, which is used whenever a pair is in the folder; a pair the app did not make is never changed, and the app's own certificate is replaced only within a month of expiring. An older install's pair in `certificates/` keeps serving.
+
+This PC (loopback) never signs in; every other device does, with the app password. The password and its access token are created together by the first save in Settings → Security → Password; the bind is fixed when the app starts, so that save asks for a restart before the phone can open the app. A password set before the access token existed keeps the app on this PC until it is saved again there.
 
 ## Regenerate application icons
 
@@ -109,9 +125,9 @@ https://<host>.ts.net:8502
 
 **Note:** after switching to the Tailscale cert, `https://localhost:8502` will show a cert hostname-mismatch warning (the cert is issued for the Tailscale domain, not `localhost`). Use `http://localhost:8502` for plain local desktop access when not on Tailscale.
 
-### Option B: self-signed cert (LAN / localhost access)
+### Option B: local CA and server cert (optional)
 
-Generates a local CA and a self-signed server cert that covers `localhost` and all LAN IPs. Requires installing the CA once on this PC; mobile devices need a one-time "Proceed to … (unsafe)" tap per device.
+The app already makes its own self-signed certificate when remote access needs one, so this is only for a certificate that this PC and its devices can trust once. It generates a local CA and a self-signed server cert that covers `localhost` and all LAN IPs. Requires installing the CA once on this PC; mobile devices need a one-time "Proceed to … (unsafe)" tap per device.
 
 **First-time setup** (run once from the repo root):
 ```powershell

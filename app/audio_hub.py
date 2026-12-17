@@ -25,8 +25,8 @@ import httpx
 from fastapi import UploadFile
 
 from app.api_common import inventory_error
-from app.middleware import LOOPBACK_HOSTS
 from src.data import CONFIG
+from src.remote_bind import is_loopback
 from src.request_timing import TimedExecutor
 from src.transcribe_client import (
     TRANSCRIBE_TIMEOUT_S,
@@ -54,7 +54,7 @@ def vt_client(read_timeout: float | None = 600.0) -> httpx.AsyncClient:
         base_url=url,
         # The recorder's certificate never names a loopback address, so it is
         # checked only when the audio leaves this machine.
-        verify=urlsplit(url).hostname not in LOOPBACK_HOSTS,
+        verify=not is_loopback(urlsplit(url).hostname),
         timeout=httpx.Timeout(connect=5.0, read=read_timeout, write=600.0, pool=5.0),
     )
 

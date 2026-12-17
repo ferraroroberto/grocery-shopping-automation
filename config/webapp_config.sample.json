@@ -1,6 +1,6 @@
 {
-  "_comment": "Copy this file to webapp_config.json (gitignored) or let scripts/gen_token.py create it. Empty auth_token keeps the auth gate off. When auth_token is set, non-loopback API callers must present Authorization: Bearer <token> or ?token=<token>.",
-  "host": "0.0.0.0",
+  "_comment": "Copy this file to webapp_config.json (gitignored) or let scripts/gen_token.py create it. remote_access (on unless false) lets other devices open the app by this PC's address over HTTPS once a password is set; false keeps it on this PC. Empty auth_token keeps the auth gate off. When auth_token is set, non-loopback API callers must present Authorization: Bearer <token> or ?token=<token>.",
+  "remote_access": true,
   "port": 8502,
   "auth_token": "",
   "auth_password": ""
