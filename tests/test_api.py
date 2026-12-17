@@ -589,8 +589,8 @@ def test_stored_hash_replaces_the_legacy_password(client, tmp_path, monkeypatch)
     cfg.auth_token = "test-token"
     cfg.auth_password = "test-password"
     try:
-        password.set_password("4321")
-        assert client.post("/api/login", json={"password": "4321"}).json() == {"token": "test-token"}
+        password.set_password("43214321")
+        assert client.post("/api/login", json={"password": "43214321"}).json() == {"token": "test-token"}
         assert client.post("/api/login", json={"password": "test-password"}).status_code == 401
     finally:
         cfg.auth_token = orig_token
