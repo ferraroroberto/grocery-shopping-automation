@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 import httpx
+import pytest
 from fastapi import UploadFile
 
 import app.api as api
@@ -329,6 +330,35 @@ def test_tunnel_traffic_still_requires_token_despite_loopback_client(temp_env):
             # is still exempt — this only tightens tunnel traffic.
             genuine_loopback = tunnel_client.get("/api/inventory")
             assert genuine_loopback.status_code == 200
+    finally:
+        cfg.auth_token = orig_token
+
+
+@pytest.mark.parametrize(
+    "forwarding_header",
+    ["x-forwarded-for", "x-real-ip", "forwarded", "tailscale-funnel-request", "tailscale-user-login"],
+)
+def test_loopback_request_forwarded_by_a_proxy_is_not_this_pc(temp_env, forwarding_header):
+    """A reverse proxy or tunnel on this machine connects from loopback too.
+    Whatever forwarding header it stamps (not only Cloudflare's) marks the
+    request as forwarded, so it needs the bearer token like any remote caller."""
+    from fastapi.testclient import TestClient
+
+    cfg = api.app.state.webapp_config
+    orig_token = cfg.auth_token
+    cfg.auth_token = "secret"
+    try:
+        with TestClient(api.app, client=("127.0.0.1", 51234)) as proxy_client:
+            forwarded = proxy_client.get("/api/inventory", headers={forwarding_header: "203.0.113.7"})
+            assert forwarded.status_code == 401
+
+            with_token = proxy_client.get(
+                "/api/inventory",
+                headers={forwarding_header: "203.0.113.7", "Authorization": "Bearer secret"},
+            )
+            assert with_token.status_code == 200
+
+            assert proxy_client.get("/api/inventory").status_code == 200
     finally:
         cfg.auth_token = orig_token
 
