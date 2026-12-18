@@ -39,7 +39,8 @@ vendored `src/login_lockout.py`; a restart clears it). Five wrong passwords are
 free; each further one makes that client wait 2 s, doubling to 300 s, answered
 as `429` with `Retry-After` before the password is read. A correct password
 clears the count. The PC itself (`is_pc_itself` in `app/middleware.py`, the same
-check that lets it skip the bearer token) is never counted. A request through
+check that lets it skip the bearer token; a loopback request carrying a proxy's
+forwarding header is not the PC) is never counted. A request through
 the public tunnel is counted by Cloudflare's `cf-connecting-ip`, believed only
 from a loopback socket. Three wrong passwords in a row from one client send one
 Telegram message (app name, client address, count; never a password or token)

@@ -34,10 +34,16 @@ def _as(address: tuple[str, int], **headers: str) -> TestClient:
     return TestClient(app, client=address, headers=headers)
 
 
-@pytest.mark.parametrize("address", ["127.0.0.1", "::1", "::ffff:127.0.0.1", "localhost"])
+@pytest.mark.parametrize("address", ["127.0.0.1", "::1", "::ffff:127.0.0.1"])
 def test_this_pc_needs_no_token_in_any_loopback_spelling(configured, address):
     with _as((address, 1)) as client:
         assert client.get(GUARDED).status_code == 200
+
+
+def test_a_name_is_not_a_peer_address(configured):
+    """A socket's peer is an address; a caller that only parses as a name signs in."""
+    with _as(("localhost", 1)) as client:
+        assert client.get(GUARDED).status_code == 401
 
 
 def test_every_other_caller_signs_in(configured):

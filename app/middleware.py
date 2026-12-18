@@ -30,15 +30,16 @@ def _via_cloudflare(headers) -> bool:
 
 
 def is_pc_itself(request: Request) -> bool:
-    """Whether the request came from this machine, not through the public tunnel.
+    """Whether the request came straight from this machine, not through a proxy or tunnel.
 
     The one trust check: it lets the PC skip the bearer token and the login
     lock-out. The fleet rule decides what "this PC" is
-    (``remote_bind.requires_sign_in``); a tunnel request also arrives over
-    loopback, so the Cloudflare stamp rules it out.
+    (``remote_bind.requires_sign_in`` with the request headers): a loopback peer
+    carrying a forwarding header is a local proxy's hop, not the caller.
+    ``cf-ray`` is held out as well, since the shared header list does not name it.
     """
     client_host = request.client.host if request.client else None
-    return not remote_bind.requires_sign_in(client_host) and not _via_cloudflare(request.headers)
+    return not remote_bind.requires_sign_in(client_host, request.headers) and not _via_cloudflare(request.headers)
 
 
 def client_address(request: Request) -> str:
