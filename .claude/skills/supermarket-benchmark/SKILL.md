@@ -69,7 +69,7 @@ Fix records via `src.benchmark.results item ...` (keep a per-run `benchmark_runs
 ## Research agent prompt template
 
 ````
-You are pricing a household's monthly grocery basket at ONE online supermarket: **{store}** ({store_name}, {shop_url}), for home delivery to postal code {postal_code}. Work from the repo root E:\automation\grocery-shopping-automation. Use `./.venv/Scripts/python.exe` for Python.
+You are pricing a household's monthly grocery basket at ONE online supermarket: **{store}** ({store_name}, {shop_url}), for home delivery to postal code {postal_code}. Work from the repo root `~/.fleet/root/grocery-shopping-automation` (the directory you were launched in when that link is absent). Use `./.venv/Scripts/python.exe` for Python.
 
 ## Inputs
 - `{run_dir}/basket.json` — items[]: key, comida (Spanish item name), store (where bought today), tier, spec, current {name, brand, ean, pack_size, unit, pack_price, unit_price, ingredients, url}, monthly_packs.
