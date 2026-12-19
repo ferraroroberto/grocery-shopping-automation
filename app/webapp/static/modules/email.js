@@ -82,15 +82,15 @@ function paintSheet() {
     return;
   }
   const s = status;
-  const senderRows = s.senders.length
+  const senderRows = () => s.senders.length
     ? s.senders.map((sender) => `<div class="zone-item">
         <span>${html(sender.name || sender.address)}<span class="meta"> · ${html(sender.store || "no store")}</span></span>
         ${switchMarkup(sender.enabled, `Monitor ${text(sender.name || sender.address)}`, { "data-monitor-sender": sender.address })}
       </div>`).join("")
     : `<div class="panel-status">No senders configured — see config/gmail_config.sample.json.</div>`;
-  const intervalOptions = EMAIL_INTERVALS.map(([mins, label]) =>
+  const intervalOptions = () => EMAIL_INTERVALS.map(([mins, label]) =>
     `<option value="${mins}"${mins === s.poller.interval_minutes ? " selected" : ""}>${label}</option>`).join("");
-  const checkRows = s.checks.map((entry) => `<div class="zone-item">
+  const checkRows = () => s.checks.map((entry) => `<div class="zone-item">
       <span>${html(entry.outcome)}<div class="meta">${fmtBuildTime(entry.ts)} · ${html(entry.store || "-")} · ${html(entry.trigger)}${entry.notified ? " · notified" : ""}</div></span>
     </div>`).join("");
   // Flat switch-row lists (dense-collection contract): every switch pins
@@ -99,7 +99,7 @@ function paintSheet() {
     <p class="hint">Watches Gmail for store "order prepared" emails and alerts on Telegram when one drops an ordered item.</p>
     <section class="sheet-section" aria-labelledby="email-senders">
       <h3 class="overline" id="email-senders">Senders</h3>
-      <div class="zone-items">${senderRows}</div>
+      <div class="zone-items">${senderRows()}</div>
     </section>
     <section class="sheet-section" aria-labelledby="email-polling">
       <h3 class="overline" id="email-polling">Polling</h3>
@@ -107,7 +107,7 @@ function paintSheet() {
         <div class="zone-item"><span>Poll automatically</span>${switchMarkup(s.poller.enabled, "Poll automatically", { id: "email-poller-enabled" })}</div>
       </div>
       <label class="field-label">Frequency
-        <select id="email-poller-interval" class="select-native" data-track="email.frequency">${intervalOptions}</select>
+        <select id="email-poller-interval" class="select-native" data-track="email.frequency">${intervalOptions()}</select>
       </label>
       <div id="email-monitor-status" class="panel-status">${emailNextCheckText(s)}</div>
     </section>
@@ -115,9 +115,9 @@ function paintSheet() {
       <button id="email-check-now" data-track="email.check-now" class="button-surface btn-block" type="button">${icon("refresh-cw")}Check now</button>
       <button id="email-check-test" data-track="email.check-test" class="button-surface btn-block" type="button">${icon("play")}Test last email</button>
     </div>
-    ${checkRows ? `<section class="sheet-section" aria-labelledby="email-checks">
+    ${s.checks.length ? `<section class="sheet-section" aria-labelledby="email-checks">
       <h3 class="overline" id="email-checks">Last checks</h3>
-      <div class="zone-items">${checkRows}</div>
+      <div class="zone-items">${checkRows()}</div>
     </section>` : ""}`;
 }
 

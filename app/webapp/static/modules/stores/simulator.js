@@ -113,32 +113,32 @@ export function paintSim() {
   if (!card) return;
   card.removeAttribute("aria-busy");
   card.dataset.state = local.simState;
-  const head = `<div class="card-head"><h2 class="card-title">${icon("shopping-cart")}Monthly cost</h2></div>`;
-  const action = `<div id="stores-glance-action">${actionMarkup()}</div>`;
+  const head = () => `<div class="card-head"><h2 class="card-title">${icon("shopping-cart")}Monthly cost</h2></div>`;
+  const action = () => `<div id="stores-glance-action">${actionMarkup()}</div>`;
   if (local.simState === "empty") {
-    card.innerHTML = head + emptyStateEl("shopping-basket", "No benchmark prices yet. Import a run from the Benchmark sheet.").outerHTML + footMarkup();
+    card.innerHTML = head() + emptyStateEl("shopping-basket", "No benchmark prices yet. Import a run from the Benchmark sheet.").outerHTML + footMarkup();
     return;
   }
   if (!local.sim) {
     const failed = local.simState === "error";
     const block = emptyStateEl(failed ? "circle-alert" : "refresh-cw", failed ? "Simulation unavailable." : "Pricing your picks…",
       failed ? { actionLabel: "Retry" } : undefined);
-    card.innerHTML = head + block.outerHTML + freqMarkup() + footMarkup();
+    card.innerHTML = head() + block.outerHTML + freqMarkup() + footMarkup();
     card.querySelector(".empty-state-action")?.setAttribute("data-stores-action", "retry-sim");
     return;
   }
   const { picks: whatIf, delta } = local.sim;
   const saves = delta.total < 0;
   const deltaText = delta.total === 0 ? "Same as today" : `${saves ? "Saves" : "Costs"} ${eur(Math.abs(delta.total))} a month vs today`;
-  const stale = local.simState === "stale"
+  const stale = () => local.simState === "stale"
     ? `<p class="panel-status warn">Last updated ${local.simUpdated?.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) || ""} · simulation unavailable</p>` : "";
-  card.innerHTML = `${head}
+  card.innerHTML = `${head()}
     <div class="stores-total">
       <div><span class="meta">What-if total</span><strong>${eur(whatIf.total)}</strong></div>
-      <span class="stores-delta${saves ? " ok" : ""}" role="status">${deltaText}</span>
+      <span class="stores-delta${saves ? " ok" : ""}" role="status">${esc(deltaText)}</span>
     </div>
-    ${stale}
+    ${stale()}
     ${freqMarkup()}
-    ${action}
+    ${action()}
     ${footMarkup()}`;
 }

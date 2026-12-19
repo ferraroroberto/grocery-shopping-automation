@@ -10,10 +10,11 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from starlette.middleware import Middleware
 
 from app import email_poller
 from app.api_common import STATIC_DIR
-from app.middleware import BearerTokenMiddleware
+from app.middleware import BearerTokenMiddleware, SecurityHeadersMiddleware
 from app.static_files import BUILD_INFO, CachingStaticFiles
 from app.webapp.routers import (
     audio,
@@ -58,22 +59,26 @@ async def _lifespan(_: FastAPI):
     yield
 
 
+# The stack is declared here, outermost first, so the security-header layer is visibly the outermost one and an
+# auth refusal or a 304 passes through GZip unchanged and still carries the headers.
 app = FastAPI(
     title=CONFIG["app"]["title"],
     version=CONFIG["app"]["version"],
     description=CONFIG["app"]["description"],
     lifespan=_lifespan,
+    middleware=[
+        Middleware(SecurityHeadersMiddleware),
+        Middleware(StreamSafeGZipMiddleware, bypass_paths=()),
+        # Inside GZip, outside auth: every /api/ answer, refusals included, carries its Server-Timing split.
+        Middleware(RequestTimingMiddleware),
+        Middleware(
+            BearerTokenMiddleware,
+            get_token=lambda: getattr(app.state.webapp_config, "auth_token", ""),
+        ),
+    ],
 )
 app.state.webapp_config = load_webapp_config()
 app.state.login_lockout = LoginLockout(on_alert=build_login_alert("grocery", build_alert_notifier))
-app.add_middleware(
-    BearerTokenMiddleware,
-    get_token=lambda: getattr(app.state.webapp_config, "auth_token", ""),
-)
-# Inside GZip, outside auth: every /api/ answer, refusals included, carries its Server-Timing split.
-app.add_middleware(RequestTimingMiddleware)
-# Added last so it is the outermost layer: an auth refusal or a 304 passes through unchanged.
-app.add_middleware(StreamSafeGZipMiddleware, bypass_paths=())
 app.mount("/static", CachingStaticFiles(directory=STATIC_DIR, build_info=BUILD_INFO), name="static")
 
 for _router in (
