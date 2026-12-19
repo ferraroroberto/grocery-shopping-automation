@@ -14,7 +14,7 @@ export function dialogShell(id, title, saveLabel, init) {
   dialog.className = "detail-dialog stores-dialog";
   dialog.setAttribute("aria-labelledby", `${id}-title`);
   // dynamic-id-exempt: `id` is the literal sheet id each caller passes, so `<id>.save` is a fixed id per sheet
-  const saveButton = () => `<button type="button" class="button-primary detail-save-btn" data-track="${esc(id)}.save" disabled>${esc(saveLabel)}</button>`;
+  const saveButton = () => `<button type="button" class="button-primary detail-save-btn" data-track="${id}.save" disabled>${esc(saveLabel)}</button>`;
   dialog.innerHTML = `<div class="detail-card">
       <div class="detail-header">
         <h2 id="${esc(id)}-title" tabindex="-1" autofocus>${esc(title)}</h2>
