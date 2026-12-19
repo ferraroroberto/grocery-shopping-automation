@@ -19,8 +19,8 @@ import { emptyStateEl } from "../_vendored/empty-state/empty-state.js";
 import { formatElapsed } from "../_vendored/rec-wave/rec-wave.js";
 import { setSwitch } from "../_vendored/switch/switch.js";
 import { showToast } from "../_vendored/toast/toast.js";
-import { fetchJson, jsonInit } from "./api.js";
-import { c, items, state, storedToken, updateHeaders } from "./core.js";
+import { fetchJson, jsonInit, streamUrl } from "./api.js";
+import { c, items, state, updateHeaders } from "./core.js";
 import { chip, esc, html, icon, shortDate, switchMarkup } from "./dom.js";
 import { LoadState, deriveLoadState } from "./load-state.js";
 import { metaLine } from "./rows.js";
@@ -226,7 +226,7 @@ export function renderFillCarts({ force = false } = {}) {
       </li></ul>
       <details class="inline-disclosure carts-log" data-surface="shop.run-log">
         <summary class="inline-disclosure-summary" data-track="shop.run-log"><span>Run log</span><span class="inline-chevron" aria-hidden="true">›</span></summary>
-        <pre id="automation-log" class="log">${IDLE_LOG}</pre>
+        <pre id="automation-log" class="log">${esc(IDLE_LOG)}</pre>
       </details>
     </section>`;
     refreshAutomation();
@@ -654,18 +654,31 @@ function stopAutomationTimer() {
   run.startedAt = null;
 }
 
-function connectAutomationEvents() {
+async function connectAutomationEvents(retries = 3) {
+  let url;
+  try {
+    url = await streamUrl("/api/automation/events");
+  } catch (_) {
+    return; // no ticket, no live stream: the run goes on and the next refresh reads its status
+  }
+  const source = new EventSource(url);
+  // Closed after the ticket is fetched, so two overlapping connects leave only the last one open.
   if (run.source) run.source.close();
-  let url = "/api/automation/events";
-  const token = storedToken();
-  if (token) url += `?token=${encodeURIComponent(token)}`;
-  run.source = new EventSource(url);
-  run.source.onmessage = async (event) => {
+  run.source = source;
+  source.onerror = () => {
+    // A ticket opens one connection, so the browser's own retry is refused and closes the stream:
+    // reopen on a fresh ticket while this run is still being watched.
+    if (source.readyState !== EventSource.CLOSED || run.source !== source || retries <= 0) return;
+    window.setTimeout(() => {
+      if (run.source === source) connectAutomationEvents(retries - 1);
+    }, 1500);
+  };
+  source.onmessage = async (event) => {
     const status = JSON.parse(event.data);
     applyAutomationStatus(status);
     if (!isRunning(status)) {
-      run.source.close();
-      run.source = null;
+      source.close();
+      if (run.source === source) run.source = null;
       const final = await fetchJson("/api/automation/status").catch(() => null);
       if (final) applyAutomationStatus(final);
       // A live run has written its run records: the glance's outcome per store.

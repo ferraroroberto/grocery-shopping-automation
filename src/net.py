@@ -7,13 +7,17 @@ logic is UI-agnostic, so it lives here rather than in a router.
 
 from __future__ import annotations
 
+import http.client
+import json
 import logging
 import socket
 from urllib.parse import urlparse
 
-import httpx
-
 from src.hub_client import hub_headers
+from src.safe_outbound import OutboundRefused, fetch
+
+# What a hub probe can raise besides a refusal: a refused or reset connection, a timeout, a malformed reply.
+_PROBE_ERRORS = (OSError, http.client.HTTPException)
 
 log = logging.getLogger(__name__)
 
@@ -61,18 +65,21 @@ def whisper_route_ok(whisper_url: str, timeout: float = 10.0) -> bool:
     """
     try:
         # hub-client-id-exempt: liveness probe of the hub, not a feature's request
-        resp = httpx.get(f"{whisper_url.rstrip('/')}/v1/audio/health", timeout=timeout)
-    except httpx.HTTPError as exc:
+        resp = fetch(f"{whisper_url.rstrip('/')}/v1/audio/health", timeout=timeout, allow_loopback=True)
+    except OutboundRefused as exc:
+        log.debug("ℹ️ audio health probe: refused (%s)", exc)
+        return False
+    except _PROBE_ERRORS as exc:
         log.debug("ℹ️ audio health probe: hub unreachable (%s)", exc)
         return False
-    if resp.status_code == 404:
+    if resp.status == 404:
         log.debug("ℹ️ audio health probe: 404, %s is not the hub", whisper_url)
         return False
-    if resp.status_code >= 500:
-        log.debug("ℹ️ audio health probe: hub answered %s", resp.status_code)
+    if resp.status >= 500:
+        log.debug("ℹ️ audio health probe: hub answered %s", resp.status)
         return False
     try:
-        status = resp.json().get("status")
+        status = json.loads(resp.body).get("status")
     except (ValueError, AttributeError):
         log.debug("ℹ️ audio health probe: reply was not the hub's health JSON")
         return False
@@ -95,10 +102,11 @@ def whisper_host_hint(hub_base_url: str, whisper_model: str, timeout: float = 2.
     than raising.
     """
     try:
-        resp = httpx.get(f"{hub_base_url.rstrip('/')}/admin/api/models",
-                         headers=hub_headers("audio-health"), timeout=timeout)
-        resp.raise_for_status()
-        rows = resp.json().get("models", [])
+        resp = fetch(f"{hub_base_url.rstrip('/')}/admin/api/models",
+                     headers=hub_headers("audio-health"), timeout=timeout, allow_loopback=True)
+        if resp.status >= 400:
+            return None
+        rows = json.loads(resp.body).get("models", [])
         for row in rows:
             if row.get("display_name") == whisper_model:
                 host = row.get("host")

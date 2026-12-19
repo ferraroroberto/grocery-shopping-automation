@@ -2,12 +2,14 @@
 
 import hmac
 from collections.abc import Callable
+from urllib.parse import urlsplit
 
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from src import remote_bind
+from src.stream_tickets import TICKETS
 
 _AUTH_EXEMPT_PREFIXES = ("/static/",)
 _AUTH_EXEMPT_EXACT = frozenset(
@@ -27,6 +29,28 @@ _MAX_ADDRESS_LEN = 64
 
 def _via_cloudflare(headers) -> bool:
     return any(h in headers for h in _CLOUDFLARE_HEADERS)
+
+
+_SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
+def is_cross_site_write(request: Request) -> bool:
+    """Whether a state-changing request was sent by a page from another origin.
+
+    A browser stamps ``Sec-Fetch-Site`` (and ``Origin`` on a write) itself, so a page cannot forge
+    them. Another site's page open in this PC's browser can post to this app as this PC, so a write
+    must come from this app's own origin. A caller that sends neither header (a script, ``curl``,
+    the tray) is not a page and is not refused here.
+    """
+    if request.method in _SAFE_METHODS:
+        return False
+    fetch_site = request.headers.get("sec-fetch-site", "").strip().lower()
+    if fetch_site:
+        return fetch_site not in ("same-origin", "none")
+    origin = request.headers.get("origin", "").strip()
+    if not origin:
+        return False
+    return urlsplit(origin).netloc.lower() != request.headers.get("host", "").strip().lower()
 
 
 def is_pc_itself(request: Request) -> bool:
@@ -87,6 +111,9 @@ class BearerTokenMiddleware(BaseHTTPMiddleware):
             path.startswith(prefix) for prefix in _AUTH_EXEMPT_PREFIXES
         )
 
+        if is_cross_site_write(request):
+            return JSONResponse(status_code=403, content={"detail": "cross-site write refused"})
+
         if not token:
             # No token keeps the gate open for this machine and the LAN, but a
             # tunnel request came from the public internet: with nothing to
@@ -112,11 +139,20 @@ class BearerTokenMiddleware(BaseHTTPMiddleware):
         auth_header = request.headers.get("authorization", "")
         if auth_header.lower().startswith("bearer "):
             presented = auth_header[7:].strip()
-        if not presented:
-            presented = request.query_params.get("token", "").strip()
 
         # Compare bytes: compare_digest raises TypeError on non-ASCII str operands.
         if presented and hmac.compare_digest(presented.encode("utf-8"), token.encode("utf-8")):
+            request.state.auth_passed = True
+            return await call_next(request)
+
+        # An EventSource cannot send the header: it opens its stream on a single-use ticket instead.
+        ticket = request.query_params.get("ticket", "").strip()
+        if (
+            not presented
+            and ticket
+            and request.method == "GET"
+            and TICKETS.redeem(ticket, path, client_address(request))
+        ):
             request.state.auth_passed = True
             return await call_next(request)
 

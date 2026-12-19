@@ -1,69 +1,70 @@
 """Unit tests for src.net's LAN-IP and port probes and its whisper host-hint and audio-health helpers."""
 
+import json
 from unittest.mock import MagicMock
 
-import httpx
 import pytest
 
 from src.hub_client import hub_headers
 from src.net import is_port_open, local_ip, whisper_host_hint, whisper_route_ok
+from src.safe_outbound import OutboundRefused, Response
 
 
-def _response(status_code: int, **kwargs) -> httpx.Response:
-    # httpx.Response.raise_for_status() requires `.request` to be set (even on
-    # a 2xx) — real responses from httpx.get() always carry it; a bare
-    # constructed Response doesn't unless given one here.
-    return httpx.Response(status_code, request=httpx.Request("GET", "http://hub:8000/admin/api/models"), **kwargs)
+def _response(status_code: int, **kwargs) -> Response:
+    """What ``safe_outbound.fetch`` returns: a status and the raw body bytes."""
+    body = json.dumps(kwargs["json"]).encode() if "json" in kwargs else kwargs.get("content", b"")
+    return Response(status_code, {}, body, "http://hub:8000/")
 
 
 def test_returns_host_on_match(monkeypatch):
-    def fake_get(url, headers, timeout):
+    def fake_get(url, headers, timeout, allow_loopback):
         assert url == "http://hub:8000/admin/api/models"
         assert headers == hub_headers("audio-health")
+        assert allow_loopback is True
         return _response(200, json={"models": [
             {"id": "whisper", "display_name": "whisper-large-v3-turbo", "host": "gaming"},
         ]})
 
-    monkeypatch.setattr("src.net.httpx.get", fake_get)
+    monkeypatch.setattr("src.net.fetch", fake_get)
     assert whisper_host_hint("http://hub:8000", "whisper-large-v3-turbo") == "gaming"
 
 
 def test_returns_none_when_no_match(monkeypatch):
-    def fake_get(url, headers, timeout):
+    def fake_get(url, headers, timeout, allow_loopback):
         return _response(200, json={"models": [
             {"id": "parakeet", "display_name": "parakeet-tdt-0.6b-v3", "host": "mac-mini-m4"},
         ]})
 
-    monkeypatch.setattr("src.net.httpx.get", fake_get)
+    monkeypatch.setattr("src.net.fetch", fake_get)
     assert whisper_host_hint("http://hub:8000", "whisper-large-v3-turbo") is None
 
 
 def test_returns_none_on_connection_error(monkeypatch):
-    def fake_get(url, headers, timeout):
-        raise httpx.ConnectError("refused")
+    def fake_get(url, headers, timeout, allow_loopback):
+        raise ConnectionRefusedError("refused")
 
-    monkeypatch.setattr("src.net.httpx.get", fake_get)
+    monkeypatch.setattr("src.net.fetch", fake_get)
     assert whisper_host_hint("http://hub:8000", "whisper-large-v3-turbo") is None
 
 
 def test_returns_none_on_http_error(monkeypatch):
-    def fake_get(url, headers, timeout):
+    def fake_get(url, headers, timeout, allow_loopback):
         return _response(500)
 
-    monkeypatch.setattr("src.net.httpx.get", fake_get)
+    monkeypatch.setattr("src.net.fetch", fake_get)
     assert whisper_host_hint("http://hub:8000", "whisper-large-v3-turbo") is None
 
 
 def test_returns_none_on_bad_json(monkeypatch):
-    def fake_get(url, headers, timeout):
+    def fake_get(url, headers, timeout, allow_loopback):
         return _response(200, content=b"not json")
 
-    monkeypatch.setattr("src.net.httpx.get", fake_get)
+    monkeypatch.setattr("src.net.fetch", fake_get)
     assert whisper_host_hint("http://hub:8000", "whisper-large-v3-turbo") is None
 
 
 def _route_get(status_code: int, **kwargs):
-    def fake_get(url, timeout):
+    def fake_get(url, timeout, allow_loopback):
         assert url == "http://hub:8000/v1/audio/health"
         return _response(status_code, **kwargs)
 
@@ -71,27 +72,43 @@ def _route_get(status_code: int, **kwargs):
 
 
 def test_route_ok_when_hub_audio_health_is_ok(monkeypatch):
-    monkeypatch.setattr("src.net.httpx.get", _route_get(200, json={"status": "ok", "backends": []}))
+    monkeypatch.setattr("src.net.fetch", _route_get(200, json={"status": "ok", "backends": []}))
     assert whisper_route_ok("http://hub:8000/") is True
 
 
 def test_route_not_ok_when_not_the_hub_or_backend_failing(monkeypatch):
     for status in (404, 502, 503):
-        monkeypatch.setattr("src.net.httpx.get", _route_get(status))
+        monkeypatch.setattr("src.net.fetch", _route_get(status))
         assert whisper_route_ok("http://hub:8000") is False
 
 
 def test_route_not_ok_when_health_reply_is_not_ok(monkeypatch):
     for kwargs in ({"json": {"status": "degraded"}}, {"json": ["ok"]}, {"content": b"not json"}):
-        monkeypatch.setattr("src.net.httpx.get", _route_get(200, **kwargs))
+        monkeypatch.setattr("src.net.fetch", _route_get(200, **kwargs))
         assert whisper_route_ok("http://hub:8000") is False
 
 
-def test_route_not_ok_when_nothing_listens(monkeypatch):
-    def fake_get(url, timeout):
-        raise httpx.ConnectError("refused")
+def test_route_not_ok_when_the_fetch_is_refused(monkeypatch):
+    def fake_get(url, timeout, allow_loopback):
+        raise OutboundRefused("private_address", "10.0.0.5")
 
-    monkeypatch.setattr("src.net.httpx.get", fake_get)
+    monkeypatch.setattr("src.net.fetch", fake_get)
+    assert whisper_route_ok("http://hub:8000") is False
+
+
+def test_host_hint_none_when_the_fetch_is_refused(monkeypatch):
+    def fake_get(url, headers, timeout, allow_loopback):
+        raise OutboundRefused("private_address", "10.0.0.5")
+
+    monkeypatch.setattr("src.net.fetch", fake_get)
+    assert whisper_host_hint("http://hub:8000", "whisper-large-v3-turbo") is None
+
+
+def test_route_not_ok_when_nothing_listens(monkeypatch):
+    def fake_get(url, timeout, allow_loopback):
+        raise ConnectionRefusedError("refused")
+
+    monkeypatch.setattr("src.net.fetch", fake_get)
     assert whisper_route_ok("http://hub:8000") is False
 
 

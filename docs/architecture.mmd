@@ -70,7 +70,8 @@ monthly-cost baseline: set/reset| ROUTERS
     HUBCLIENT["src/hub_client.py\nshared call_hub_llm() helper"]
     PRODMATCH["src/product_match.py\nranks store search hits vs the spoken term (display aid)"]
     TRANSCRIBE["src/transcribe_client.py\nhub transcribe-role client (audit → whisper) + ffmpeg transcode"]
-    NET["src/net.py\nLAN-IP / port-probe helpers"]
+    NET["src/net.py\nLAN-IP / port-probe helpers; hub probes via\nsrc/safe_outbound.py (vendored, loopback only)"]
+    STREAMTICKETS["src/stream_tickets.py\nsingle-use, path-bound tickets that open the\ntwo SSE streams (no token in a URL)"]
     WEBCFG["src/webapp_config.py\nport, remote_access, token/password config"]
     GMAILCFG["src/gmail_config.py\ntoken choice, sender whitelist,\nstore mapping + poller settings"]
     GOOGLEOAUTH["src/google_oauth/ (vendored)\nshared OAuth client, this app's own token,\nread-only Gmail client + connection status"]
@@ -151,6 +152,7 @@ the product search's declared run + per-store states
   EMAILCHECK --> GMAILCFG
   EMAILCHECK --> NOTIFYCFG
   ROUTERS -->|login: lock-out + guessing alert| LOCKOUT
+  ROUTERS -->|POST /api/stream-ticket| STREAMTICKETS
   LOCKOUT -->|3 wrong passwords, from a thread| NOTIFYCFG
   RUNAUTO -->|run summary| NOTIFYCFG
   RUNAUTO -->|suggestions for unavailable items| PRODSEARCH

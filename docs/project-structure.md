@@ -9,7 +9,8 @@
   - `audit_resolve.py` — deterministic fuzzy resolver mapping a dictated phrase back to one inventory row when the LLM leaves it unresolved; declines on a weak or ambiguous match rather than guessing.
   - `voice_command.py` — voice-command bridge for the HA Voice PE pucks: `POST /api/voice/command` takes free Spanish text with an intent (`add` / `target` / `stock` / `query`), parses items + quantities against the inventory via the hub LLM, applies through `data.py`, and returns a short ready-to-speak `speech` reply. The intent is chosen by Home Assistant's deterministic sentence match — the LLM never picks the operation. Contract, auth and failure replies: [Voice commands](voice-commands.md).
   - `audio_audit_core.py` — UI-agnostic transcript cleaning + audit-log writer behind the PWA's voice audit.
-  - `net.py` — LAN-IP / port-probe helpers for the FastAPI app.
+  - `net.py` — LAN-IP / port-probe helpers for the FastAPI app; its hub probes go through the vendored `safe_outbound.py`.
+  - `stream_tickets.py` — single-use, short-lived tickets, bound to one stream path and caller, that let `EventSource` open the two event streams without a token in the URL.
   - `certs.py` — the one `cert.pem`/`key.pem` lookup (`webapp/certificates/`, then `certificates/`) and the bind (`resolve_webapp_bind`, over the vendored `remote_bind.py`) the tray manager, `scripts/webapp.bat` and the tunnel launcher share.
   - `webapp_config.py` — remote-access (token/password) config loader.
   - `atomic_json.py` — `write_json_atomic`, the one temp-file-then-`os.replace` JSON writer every state/config saver calls.

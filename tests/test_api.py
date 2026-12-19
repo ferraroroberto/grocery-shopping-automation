@@ -13,6 +13,7 @@ from fastapi import UploadFile
 import app.api as api
 import app.audio_hub as audio_hub
 import app.webapp.routers.audio as audio_router
+from src.safe_outbound import Response
 from tests.conftest import stub_extract_result
 
 
@@ -77,11 +78,11 @@ def test_whisper_url_defaults_to_the_hub():
 def test_audio_health_whisper_ok_when_hub_audio_health_is_ok(client, monkeypatch):
     seen = []
 
-    def fake_get(url, timeout):
+    def fake_get(url, timeout, allow_loopback):
         seen.append(url)
-        return httpx.Response(200, json={"status": "ok", "backends": []}, request=httpx.Request("GET", url))
+        return Response(200, {}, b'{"status": "ok", "backends": []}', url)
 
-    monkeypatch.setattr("src.net.httpx.get", fake_get)
+    monkeypatch.setattr("src.net.fetch", fake_get)
     monkeypatch.setattr(audio_router, "is_port_open", lambda *args, **kwargs: True)
     body = client.get("/api/audio/health").json()
     assert body["whisper_ok"] is True
@@ -90,9 +91,7 @@ def test_audio_health_whisper_ok_when_hub_audio_health_is_ok(client, monkeypatch
 
 
 def test_audio_health_whisper_not_ok_when_not_the_hub(client, monkeypatch):
-    monkeypatch.setattr(
-        "src.net.httpx.get", lambda url, timeout: httpx.Response(404, request=httpx.Request("GET", url))
-    )
+    monkeypatch.setattr("src.net.fetch", lambda url, timeout, allow_loopback: Response(404, {}, b"", url))
     monkeypatch.setattr(audio_router, "is_port_open", lambda *args, **kwargs: True)
     monkeypatch.setattr(audio_router, "whisper_host_hint", lambda *args, **kwargs: "gaming")
     body = client.get("/api/audio/health").json()
@@ -592,7 +591,7 @@ def test_automation_status_route(client):
     assert resp.json()["running"] is False
 
 
-def test_password_and_query_token_auth(client):
+def test_password_auth_and_the_query_string_carries_no_token(client):
     cfg = api.app.state.webapp_config
     orig_token, orig_password = cfg.auth_token, cfg.auth_password
     cfg.auth_token = "test-token"
@@ -600,14 +599,52 @@ def test_password_and_query_token_auth(client):
     try:
         locked = client.get("/api/inventory")
         assert locked.status_code == 401
-        query_auth = client.get("/api/inventory?token=test-token")
-        assert query_auth.status_code == 200
+        assert client.get("/api/inventory?token=test-token").status_code == 401
+        assert client.get("/api/inventory", headers={"Authorization": "Bearer test-token"}).status_code == 200
         login = client.post("/api/login", json={"password": "test-password"})
         assert login.status_code == 200
         assert login.json() == {"token": "test-token"}
     finally:
         cfg.auth_token = orig_token
         cfg.auth_password = orig_password
+
+
+def test_a_write_from_another_site_is_refused_but_not_a_script_or_the_page(client):
+    refused = [
+        {"Sec-Fetch-Site": "cross-site"},
+        {"Sec-Fetch-Site": "same-site"},
+        {"Origin": "https://other.example"},
+    ]
+    for headers in refused:
+        resp = client.post("/api/login", json={}, headers=headers)
+        assert resp.status_code == 403, headers
+        assert resp.json() == {"detail": "cross-site write refused"}
+    admitted = [{}, {"Sec-Fetch-Site": "same-origin"}, {"Origin": "http://testserver"}]
+    for headers in admitted:
+        assert client.post("/api/login", json={}, headers=headers).status_code != 403, headers
+    assert client.get("/api/health", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 200
+
+
+def test_a_stream_ticket_opens_one_stream_for_a_signed_in_caller(client):
+    cfg = api.app.state.webapp_config
+    orig_token = cfg.auth_token
+    cfg.auth_token = "test-token"
+    stream = "/api/automation/events"
+    try:
+        assert client.get(stream).status_code == 401
+        assert client.post("/api/stream-ticket", json={"path": stream}).status_code == 401
+
+        bearer = {"Authorization": "Bearer test-token"}
+        assert client.post("/api/stream-ticket", json={"path": "/api/inventory"}, headers=bearer).status_code == 422
+        ticket = client.post("/api/stream-ticket", json={"path": stream}, headers=bearer).json()["ticket"]
+
+        assert client.get(f"/api/automation/status?ticket={ticket}").status_code == 401  # bound to its path
+        ticket = client.post("/api/stream-ticket", json={"path": stream}, headers=bearer).json()["ticket"]
+        with client.stream("GET", f"{stream}?ticket={ticket}") as first:
+            assert first.status_code == 200
+        assert client.get(f"{stream}?ticket={ticket}").status_code == 401  # used once
+    finally:
+        cfg.auth_token = orig_token
 
 
 def test_stored_hash_replaces_the_legacy_password(client, tmp_path, monkeypatch):
@@ -630,7 +667,7 @@ def test_stored_hash_replaces_the_legacy_password(client, tmp_path, monkeypatch)
 def test_non_ascii_password_and_token_never_500(client):
     """Regression for #293: hmac.compare_digest raises TypeError on non-ASCII
     str operands, which turned a valid accented password (or a non-ASCII
-    ?token=) into a 500 instead of a 200 / 401."""
+    bearer token) into a 500 instead of a 200 / 401."""
     cfg = api.app.state.webapp_config
     orig_token, orig_password = cfg.auth_token, cfg.auth_password
     cfg.auth_token = "tokén"
@@ -643,11 +680,10 @@ def test_non_ascii_password_and_token_never_500(client):
         bad = client.post("/api/login", json={"password": "contraseñb"})
         assert bad.status_code == 401
 
-        wrong_query = client.get("/api/inventory", params={"token": "tóken"})
-        assert wrong_query.status_code == 401
-
-        right_query = client.get("/api/inventory", params={"token": "tokén"})
-        assert right_query.status_code == 200
+        # Header bytes are not text a browser can send, but a raw client can: never a 500.
+        for value in ("Bearer tóken", "Bearer tokén"):
+            sent = client.get("/api/inventory", headers={"Authorization": value.encode("utf-8")})
+            assert sent.status_code in (200, 401)
     finally:
         cfg.auth_token = orig_token
         cfg.auth_password = orig_password
