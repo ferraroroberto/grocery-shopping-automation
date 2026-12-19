@@ -16,9 +16,9 @@
 // the canonical transcript. grocery only proxies — VT owns the audio.
 import { emptyStateEl } from "../_vendored/empty-state/empty-state.js";
 import { attachRecWave, createLevelSource, formatElapsed } from "../_vendored/rec-wave/rec-wave.js";
-import { authFetch, fetchJson, jsonInit } from "./api.js";
+import { authFetch, fetchJson, jsonInit, streamUrl } from "./api.js";
 import { confirmSheet } from "./confirm.js";
-import { activePaneBody, c, items, render, state, storedToken, updateHeaders } from "./core.js";
+import { activePaneBody, c, items, render, state, updateHeaders } from "./core.js";
 import { esc, formatBytes, html, icon, shortDate, switchMarkup, text } from "./dom.js";
 import { pickAudioMime } from "./media.js";
 import { itemList, itemRow } from "./rows.js";
@@ -673,18 +673,20 @@ function stopRecordTimer() {
 // VT's rolling-transcription SSE, proxied through grocery's own origin. Partials
 // fill the transcript box live; if VT has rolling transcription off, no events
 // arrive and the box simply fills on finish.
-function openAudioPartialStream(sessionId) {
+async function openAudioPartialStream(sessionId, retries = 3) {
   closeAudioPartialStream();
   if (!("EventSource" in window)) return;
-  let url = `/api/audio/session/${sessionId}/events`;
-  const token = storedToken();
-  if (token) url += `?token=${encodeURIComponent(token)}`;
   let es;
   try {
-    es = new EventSource(url);
+    es = new EventSource(await streamUrl(`/api/audio/session/${sessionId}/events`));
   } catch (_) {
+    return; // the transcript still fills on finish
+  }
+  if (audio.sessionId !== sessionId) {
+    es.close();
     return;
   }
+  closeAudioPartialStream();
   audio.eventSource = es;
   es.addEventListener("partial", (event) => {
     try {
@@ -697,7 +699,14 @@ function openAudioPartialStream(sessionId) {
     } catch (_) {}
   });
   es.addEventListener("final", () => closeAudioPartialStream());
-  es.onerror = () => {}; // browser auto-retries; leave the handle in place
+  es.onerror = () => {
+    // A ticket opens one connection, so the browser's own retry is refused and closes the stream:
+    // reopen on a fresh ticket while this take is still the current one.
+    if (es.readyState !== EventSource.CLOSED || audio.eventSource !== es || retries <= 0) return;
+    window.setTimeout(() => {
+      if (audio.eventSource === es && audio.sessionId === sessionId) openAudioPartialStream(sessionId, retries - 1);
+    }, 1500);
+  };
 }
 
 function closeAudioPartialStream() {

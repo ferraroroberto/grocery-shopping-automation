@@ -6,12 +6,12 @@ store logins)."""
 import hashlib
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from app import login_check_runner
 from app.api_common import REPO_ROOT, STATIC_DIR, inventory_error
-from app.middleware import client_address, is_pc_itself
+from app.middleware import client_address, is_pc_itself, require_authenticated
 from app.static_files import BUILD_INFO
 from src import password
 from src.automation.bootstrap_session import launch_bootstrap_chrome
@@ -20,6 +20,7 @@ from src.data import open_spreadsheet as open_spreadsheet_file
 from src.health_routes import health_router
 from src.login_lockout import LoginLockout, retry_after_header
 from src.net import local_ip
+from src.stream_tickets import TICKETS, TicketStoreFull, is_stream_path
 from src.webapp_config import WebappConfig, append_auth_token
 
 router = APIRouter()
@@ -134,6 +135,22 @@ async def login(request: Request) -> dict[str, str]:
         raise HTTPException(status_code=401, detail="bad password")
     lockout.reset(client)
     return {"token": cfg.auth_token}
+
+
+@router.post("/api/stream-ticket", dependencies=[Depends(require_authenticated)])
+async def stream_ticket(request: Request) -> dict[str, str]:
+    """Mint a single-use ticket that opens one event stream, for a page that cannot send a header."""
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    path = str(body.get("path") or "") if isinstance(body, dict) else ""
+    if not is_stream_path(path):
+        raise HTTPException(status_code=422, detail="not an event stream")
+    try:
+        return {"ticket": TICKETS.mint(path, client_address(request))}
+    except TicketStoreFull:
+        raise HTTPException(status_code=503, detail="too many stream tickets outstanding") from None
 
 
 @router.get("/api/health")

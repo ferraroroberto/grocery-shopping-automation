@@ -29,6 +29,15 @@ export function authFetch(input, init = {}) {
   return fetch(input, options);
 }
 
+// The URL an EventSource opens. It cannot send the bearer header, and the token must not ride in
+// the URL, so a signed-in remote page trades the token for a single-use ticket bound to this path.
+// Without a stored token (this PC, or no auth set) the plain path is enough.
+export async function streamUrl(path) {
+  if (!storedToken()) return path;
+  const { ticket } = await fetchJson("/api/stream-ticket", jsonInit("POST", { path }));
+  return `${path}?ticket=${encodeURIComponent(ticket)}`;
+}
+
 // authFetch, but a 401 raises the login prompt and retries once unlocked.
 async function fetchUnlocked(url, init = {}) {
   const response = await authFetch(url, init);

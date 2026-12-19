@@ -173,6 +173,7 @@ def free_port() -> int:
 
 def _healthy(base: str) -> bool:
     try:
+        # security-exempt: base is always http://127.0.0.1:<free port> of the demo instance this script just launched
         with urllib.request.urlopen(f"{base}/healthz", timeout=2) as res:
             return res.status == 200
     except (urllib.error.URLError, OSError):
