@@ -2,7 +2,7 @@
 // question, in place of the browser's confirm(), which ignores the theme, the
 // type scale and the button tiers (design.md "editor modal"). One <dialog> at
 // <body> level, built on first use; the × close and Esc answer no.
-import { icon } from "./dom.js";
+import { esc, icon } from "./dom.js";
 
 const ID = "confirm-dialog";
 let answer = null; // resolves the open question's promise
@@ -18,7 +18,7 @@ function sheet() {
   dialog.setAttribute("aria-labelledby", `${ID}-title`);
   dialog.innerHTML = `<div class="detail-card">
       <div class="detail-header">
-        <h2 id="${ID}-title" tabindex="-1" autofocus></h2>
+        <h2 id="${esc(ID)}-title" tabindex="-1" autofocus></h2>
         <button type="button" class="icon-button detail-close" aria-label="Close" data-track="confirm.no" data-confirm="no">${icon("x")}</button>
       </div>
       <p class="confirm-message"></p>

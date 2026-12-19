@@ -57,7 +57,7 @@ export function renderSearch() {
     <h3 class="card-title">${icon("search")}Find a store product</h3>
     <div class="hint">Say or type a product in Spanish to search Mercadona and Carrefour.</div>
     <div class="search-bar">
-      <button id="search-record" data-track="add.search-mic" class="icon-button${s.recording ? " recording" : ""}" type="button" aria-pressed="${s.recording}" aria-label="Dictate a product" title="Dictate">
+      <button id="search-record" data-track="add.search-mic" class="icon-button${s.recording ? " recording" : ""}" type="button" aria-pressed="${s.recording ? "true" : "false"}" aria-label="Dictate a product" title="Dictate">
         ${icon("mic")}
       </button>
       <input id="search-term" class="search-term" type="search" enterkeyhint="search" autocomplete="off"

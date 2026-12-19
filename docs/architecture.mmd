@@ -16,7 +16,7 @@ flowchart TB
     APICOMMON["app/api_common.py\ndata-layer → HTTP translation (lock/file errors → status codes),\ninventory payload builder shared by every router"]
     AUDIOHUB["app/audio_hub.py\nvoice-transcriber session proxy + whisper transcode/transcribe"]
     STATICFILES["app/static_files.py\nCachingStaticFiles (per-suffix cache policy, JS import stamping) + BUILD_INFO"]
-    MW["app/middleware.py\nBearerTokenMiddleware + is_pc_itself trust check"]
+    MW["app/middleware.py\nBearerTokenMiddleware + is_pc_itself trust check\nSecurityHeadersMiddleware"]
     RUNNER["app/automation_runner.py\nstreams src.automation.run_automation subprocess into the app"]
     PSRUNNER["app/product_search_runner.py\nspawns src.automation.product_search, captures its JSON stdout"]
     LCRUNNER["app/login_check_runner.py\nruns src.automation.check_logins, returns per-store login states"]
