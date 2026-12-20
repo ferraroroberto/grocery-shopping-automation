@@ -72,7 +72,10 @@ if (-not (Test-Path $py)) {
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
 Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
-Invoke-Stage "pytest (unit, non-e2e)" { & $py -m pytest --ignore=tests/e2e }
+# Each pytest stage runs inside scripts/tools/temp_leak_guard.py: its own empty temp folder, and a
+# folder or file a test leaves there fails the stage by name.
+$tempGuard = "scripts/tools/temp_leak_guard.py"
+Invoke-Stage "pytest (unit, non-e2e)" { & $py $tempGuard -- $py -m pytest --ignore=tests/e2e }
 
 # e2e-routing:begin
 # The browser suite runs as far as the diff reaches: scripts/classify_e2e.py maps the
@@ -117,7 +120,7 @@ if ($tier -eq "skip") {
     # read by fleet-config's /e2e-audit. Full tier only: a slice would overwrite the
     # whole suite's timing with a few modules'.
     if ($tier -eq "full") { $e2eArgs += "--junitxml=.pytest_cache/e2e-junit.xml" }
-    Invoke-Stage "pytest e2e (${tier}: $e2eTarget, $label)" { & $py -m pytest @e2eArgs }
+    Invoke-Stage "pytest e2e (${tier}: $e2eTarget, $label)" { & $py $tempGuard -- $py -m pytest @e2eArgs }
 
     if ($tier -eq "static") {
         Write-Host "[SKIP] request budget on webkit - an inert-asset diff runs only the smoke target" -ForegroundColor DarkGray
