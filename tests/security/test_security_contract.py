@@ -1,7 +1,7 @@
 """Remote-control security contract: this app's redirect and ticket behaviour.
 
-The app has no webhook route, so the replay check is not wired. Contract: docs/security-ratchet.md
-("Safe remote control"); the checks: tests/security/_security_contract.py.
+Contract: docs/security-ratchet.md ("Safe remote control"); the checks:
+tests/security/_security_contract.py.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from tests.security._security_contract import (
     assert_ticket_single_use,
 )
 
+# security-contract-exempt: replay: the app registers no webhook route, so no signed delivery arrives to replay
 STREAM = "/api/automation/events"
 
 
