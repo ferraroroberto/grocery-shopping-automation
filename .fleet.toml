@@ -93,7 +93,7 @@ fleet_paths = { src = "src/fleet_paths.py", sha = "fad1f61d4cc401b6873df32d5e642
 google_oauth = { src = "src/google_oauth", sha = "c89a673b2ef53cb417f321239b2276457d7736ce", dest = "src/google_oauth" }
 google_connection_routes = { src = "src/google_connection_routes.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_connection_routes.py" }
 google-connection = { src = "app/webapp/static/_vendored/google-connection", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "app/webapp/static/_vendored/google-connection" }
-settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "ea2111492c559e6800cc1c6c9f43e0dfa0f23cb4", dest = "app/webapp/static/_vendored/settings-group" }
+settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "978ef661f001567a1df31c29a7f7a885b69de1a2", dest = "app/webapp/static/_vendored/settings-group" }
 security_routes = { src = "src/security_routes.py", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "src/security_routes.py" }
 security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "app/webapp/static/_vendored/security-settings" }
 
