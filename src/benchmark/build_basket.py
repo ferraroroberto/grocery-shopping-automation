@@ -34,6 +34,7 @@ replacement when the inventory's ``buscador`` is stale or plain text),
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import logging
 import re
@@ -51,6 +52,7 @@ from src.benchmark.ametller_guest import GuestSession
 from src.benchmark.paths import runs_dir, state_dir
 from src.pooled_http import pooled_request
 from src.runtime_files import make_dirs, save_text
+from src.safe_outbound import OutboundRefused, fetch
 
 logger = logging.getLogger("benchmark.build_basket")
 
@@ -62,6 +64,8 @@ _HTTP_HEADERS = {
     )
 }
 
+# What a fetch can raise besides a refusal: a refused or reset connection, a timeout, a malformed reply.
+_FETCH_ERRORS = (OSError, http.client.HTTPException)
 _MERCADONA_PRODUCT_API = "https://tienda.mercadona.es/api/products/{id}/"
 _MERCADONA_CHANGE_PC = "https://tienda.mercadona.es/api/postal-codes/actions/change-pc/"
 
@@ -260,6 +264,8 @@ def fetch_mercadona(product_id: str, warehouse: Optional[str]) -> Optional[dict]
     if warehouse:
         params["wh"] = warehouse
     try:
+        # security-exempt: the host is the pinned Mercadona API constant and product_id is the digits
+        # captured by r"/product/(\d+)", so no input can steer the request to another destination
         resp = pooled_request(
             "GET", _MERCADONA_PRODUCT_API.format(id=product_id), params=params,
             headers=_HTTP_HEADERS, timeout=15,
@@ -298,14 +304,20 @@ def resolve_ametller_id(url: str) -> str:
     match = re.search(r"/(\d+)\.html", url)
     if match:
         return match.group(1)
+    # The URL is a spreadsheet cell or a reviewed spec, so it may name any host and may redirect:
+    # fetch refuses a private, loopback or link-local target on every hop.
     try:
-        resp = pooled_request("GET", url, headers=_HTTP_HEADERS, timeout=15, allow_redirects=True)
-        match = re.search(r"/(\d+)\.html", resp.url)
-        if match:
-            return match.group(1)
-        logger.warning("⚠️ Ametller URL %s did not redirect to a product id", url)
-    except requests.RequestException as err:
+        resp = fetch(url, headers=_HTTP_HEADERS, timeout=15)
+    except OutboundRefused as err:
+        logger.warning("⚠️ Ametller URL %s refused: %s", url, err)
+        return ""
+    except _FETCH_ERRORS as err:
         logger.warning("⚠️ Ametller URL %s resolve failed: %s", url, err)
+        return ""
+    match = re.search(r"/(\d+)\.html", resp.url)
+    if match:
+        return match.group(1)
+    logger.warning("⚠️ Ametller URL %s did not redirect to a product id", url)
     return ""
 
 

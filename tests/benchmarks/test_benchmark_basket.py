@@ -75,3 +75,23 @@ def test_parse_mercadona_count_pack_is_priced_per_piece():
     }}
     prod = bb.parse_mercadona_product(raw)
     assert (prod["pack_size"], prod["unit"], prod["unit_name"]) == (40, "ud", "bolsas")
+
+
+def test_resolve_ametller_id_refuses_a_redirect_to_a_private_address(monkeypatch):
+    from src.safe_outbound import OutboundRefused, fetch
+    from tests.security._security_contract import METADATA_URL, redirecting_server
+
+    raised: list[BaseException] = []
+
+    def loopback_fetch(url, **kwargs):
+        # The first hop is this test's loopback server; the redirect hop is what is under test.
+        try:
+            return fetch(url, allow_loopback=True, **kwargs)
+        except OutboundRefused as exc:
+            raised.append(exc)
+            raise
+
+    monkeypatch.setattr(bb, "fetch", loopback_fetch)
+    with redirecting_server(METADATA_URL) as url:
+        assert bb.resolve_ametller_id(url) == ""
+    assert len(raised) == 1

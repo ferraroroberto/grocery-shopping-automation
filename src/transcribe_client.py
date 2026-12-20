@@ -113,6 +113,8 @@ def transcribe(
         f"lang={language}, temp={temperature}, prompt={'yes' if prompt else 'no'})"
     )
     try:
+        # security-exempt: whisper_url is the owner's configured hub address (a loopback or LAN sibling
+        # that safe_outbound would refuse), never a URL a request or a payload names
         resp = pooled_request(
             "POST", endpoint, files=files, data=data, headers=hub_headers(feature), timeout=timeout
         )
