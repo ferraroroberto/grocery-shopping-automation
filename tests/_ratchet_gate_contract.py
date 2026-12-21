@@ -72,6 +72,3 @@ def assert_stage_declared(repo_root: Path, name: str) -> None:
     table = fleet[f"{name}_ratchet"]
     assert table["enabled"] is True
     assert (repo_root / table["baseline"]).is_file()
-    entry = fleet["vendored"][f"{name}_ratchet"]
-    assert entry["dest"] == f"scripts/{name}_ratchet.py"
-    assert (repo_root / entry["dest"]).is_file()

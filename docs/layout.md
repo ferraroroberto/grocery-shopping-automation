@@ -1,6 +1,6 @@
 # Layout
 
-Where new code goes. The structure ratchet (`scripts/structure_ratchet.py`, run by the pre-ship gate) holds this layout: the repo declares `shape = "webapp-tray"` and `extra_roots` in `.fleet.toml`, and a tracked root folder outside both fails the gate by name. [Project structure](project-structure.md) describes what each module does; this page says which folder a new file belongs in.
+Where new code goes. The structure ratchet (`fleet_ratchets.structure_ratchet`, run by the pre-ship gate) holds this layout: the repo declares `shape = "webapp-tray"` and `extra_roots` in `.fleet.toml`, and a tracked root folder outside both fails the gate by name. [Project structure](project-structure.md) describes what each module does; this page says which folder a new file belongs in.
 
 ## Rules the gate holds
 
