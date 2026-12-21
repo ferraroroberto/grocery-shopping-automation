@@ -860,6 +860,10 @@ a.button-tint[data-open-link-page] {
 .checklist-items .action-row-main { padding-inline: 0; cursor: default; }
 .checklist-items .action-row-main:active { background: transparent; }
 .checklist-items .action-row-trail { margin-right: 0; }
+/* The Done control scrolls the next zone's header to the top: the margin keeps it
+   clear of the sticky top tab bar (54px) that a non-touch window shows. */
+.checklist-zone { scroll-margin-top: 4.5rem; }
+.checklist-next { margin-bottom: var(--space-sm); }
 
 /* A store group's closing blocks: the "Add to <store>" form (name, quantity, one
    add) between the item rows and the Store options link row. */

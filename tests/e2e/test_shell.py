@@ -251,6 +251,19 @@ def _check_phone_geometry(browser, server):
         goto_mode(pg, "audio")
         pg.locator(".checklist-zone").evaluate_all("els => els.forEach((d) => { d.open = true; })")
         assert_no_overlap(pg.locator(".voice-checklist summary, .voice-checklist .toggle"))
+        # A zone's end control folds it and opens the next zone, whose header
+        # lands in view; the last zone's control only folds it.
+        zones = pg.locator(".checklist-zone")
+        count = zones.count()
+        assert count >= 2, count
+        zones.evaluate_all("els => els.forEach((d, i) => { d.open = i === 0; })")
+        zones.nth(0).locator(".checklist-next").click()
+        assert zones.evaluate_all("els => els.map((d) => d.open)")[:2] == [False, True]
+        top = zones.nth(1).locator("summary").bounding_box()["y"]
+        assert 54 <= top < 400, top  # in view, below the 54px sticky tab bar
+        zones.evaluate_all("els => els.forEach((d, i) => { d.open = i === els.length - 1; })")
+        zones.nth(count - 1).locator(".checklist-next").click()
+        assert not any(zones.evaluate_all("els => els.map((d) => d.open)"))
         # Items' list: the search and Add item share one row at 390px,
         # side by side, the search still wider than the button.
         goto_mode(pg, "list")

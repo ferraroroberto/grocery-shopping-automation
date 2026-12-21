@@ -14,6 +14,7 @@ import {
   applyAudio,
   audioUnmatchedCount,
   cancelAudioRequest,
+  foldZoneAndOpenNext,
   matchTranscript,
   openTranscriptMenu,
   redoTranscribe,
@@ -360,6 +361,7 @@ el.app.addEventListener("click", async (event) => {
   if (id === "apply-audio") await applyAudio();
   if (id === "audio-menu") openTranscriptMenu();
   if (id === "audio-cancel") cancelAudioRequest();
+  if (button?.matches("[data-zone-next]")) foldZoneAndOpenNext(button);
   if (id === "items-add") openAddSheet();
   if (button?.matches("[data-goto]")) openWeekRow(button.dataset.goto);
 });

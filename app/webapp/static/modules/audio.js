@@ -262,9 +262,10 @@ export function renderAudio() {
 function checklistCard() {
   const cols = c();
   let total = 0;
-  const zones = state.payload.summary.zones.map((zone) => {
-    const zoneItems = items().filter((item) => item[cols.lugar] === zone && Number(item[cols.cantidad]) > 0);
-    if (!zoneItems.length) return "";
+  const filled = state.payload.summary.zones
+    .map((zone) => ({ zone, zoneItems: items().filter((item) => item[cols.lugar] === zone && Number(item[cols.cantidad]) > 0) }))
+    .filter(({ zoneItems }) => zoneItems.length);
+  const zones = filled.map(({ zone, zoneItems }, index) => {
     total += zoneItems.length;
     return `<details class="inline-disclosure checklist-zone">
       <summary class="inline-disclosure-summary" data-track="voice.checklist-zone">
@@ -276,6 +277,7 @@ function checklistCard() {
           <div class="action-row-main"><span class="action-row-title">${html(item[cols.comida])}</span></div>
           <span class="action-row-trail">${switchMarkup(false, `Checked ${text(item[cols.comida])}`)}</span>
         </li>`).join("")}</ul>
+      <button class="button-surface btn-block checklist-next" data-track="voice.checklist-next" data-zone-next type="button">${index < filled.length - 1 ? "Done — next zone" : "Done"}</button>
     </details>`;
   }).join("");
   return `<section class="card voice-checklist" aria-labelledby="voice-checklist-title">
@@ -285,6 +287,18 @@ function checklistCard() {
       </div>
       ${zones || emptyStateEl("package", "No items to count yet.").outerHTML}
     </section>`;
+}
+
+// A zone's end control: fold it, open the next zone and bring that zone's header
+// into view, so a walk through the house never scrolls back up to a header.
+export function foldZoneAndOpenNext(button) {
+  const zone = button.closest(".checklist-zone");
+  if (!zone) return;
+  const next = zone.nextElementSibling;
+  zone.open = false;
+  if (!next?.matches(".checklist-zone")) return;
+  next.open = true;
+  next.scrollIntoView({ block: "start" });
 }
 
 // ----------------------------------------------------------- the last audit
