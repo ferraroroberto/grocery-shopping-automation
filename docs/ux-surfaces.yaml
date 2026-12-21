@@ -460,7 +460,7 @@ surfaces:
       - the Voice segment
     holds:
       - the Voice audit glance, then the match results once there are some
-      - the Checklist, one folded zone at a time with a check per kept item
+      - the Checklist, one folded zone at a time with a check per kept item and, at each zone's end, a Done control that folds it and opens the next zone
       - the Transcript card with a text area, a Match button and a menu
       - Record pinned at the foot of the pane
     does:
