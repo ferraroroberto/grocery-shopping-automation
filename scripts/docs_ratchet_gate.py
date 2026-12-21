@@ -18,19 +18,16 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import fleet_ratchets
-
 from scripts.static_ratchet_gate import (
     EXIT_CONFIG,
     EXIT_NEW,
     EXIT_NOT_CONFIRMED,
     EXIT_PASS,
+    RATCHETS,
     report,
 )
 
-_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
-
-SCRIPT = _RATCHETS / "docs_ratchet.py"
+SCRIPT = RATCHETS / "docs_ratchet.py"
 
 # The script reads only `git ls-files` and the docs themselves, so a minute is
 # generous; a hung child is reported as NOT CONFIRMED.
