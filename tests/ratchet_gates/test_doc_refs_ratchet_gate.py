@@ -40,5 +40,5 @@ def test_the_pre_ship_gate_calls_the_doc_refs_wrapper() -> None:
     assert_gate_calls_wrapper(REPO_ROOT, "doc_refs")
 
 
-def test_the_stage_is_enabled_baselined_and_its_script_vendored() -> None:
+def test_the_stage_is_enabled_baselined() -> None:
     assert_stage_declared(REPO_ROOT, "doc_refs")

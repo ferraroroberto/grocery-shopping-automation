@@ -71,7 +71,7 @@ if (-not (Test-Path $py)) {
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
-Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
+Invoke-Stage "runtime write probe (snapshot)" { & $py -m fleet_ratchets.runtime_write_ratchet --snapshot $runtimeSnapshot }
 # Each pytest stage runs inside scripts/tools/temp_leak_guard.py: its own empty temp folder, and a
 # folder or file a test leaves there fails the stage by name.
 $tempGuard = "scripts/tools/temp_leak_guard.py"
@@ -145,7 +145,7 @@ if ($tier -eq "skip") {
     }
 }
 # e2e-routing:end
-Invoke-Stage "runtime write probe" { & $py "scripts/runtime_write_ratchet.py" --probe $runtimeSnapshot }
+Invoke-Stage "runtime write probe" { & $py -m fleet_ratchets.runtime_write_ratchet --probe $runtimeSnapshot }
 Invoke-Stage "static ratchet"  { & $py -m scripts.static_ratchet_gate }
 Invoke-Stage "docs ratchet"    { & $py -m scripts.docs_ratchet_gate }
 Invoke-Stage "comment ratchet" { & $py -m scripts.comment_ratchet_gate }
@@ -154,17 +154,17 @@ Invoke-Stage "instruction ratchet" { & $py -m scripts.instruction_ratchet_gate }
 Invoke-Stage "doc-refs ratchet" { & $py -m scripts.doc_refs_ratchet_gate }
 Invoke-Stage "dead-code ratchet" { & $py -m scripts.dead_code_ratchet_gate }
 Invoke-Stage "conventions ratchet" { & $py -m scripts.conventions_ratchet_gate }
-Invoke-Stage "runtime write ratchet" { & $py "scripts/runtime_write_ratchet.py" }
-Invoke-Stage "usage track ratchet" { & $py "scripts/usage_track_ratchet.py" }
-Invoke-Stage "ux surface ratchet" { & $py "scripts/ux_surface_ratchet.py" }
+Invoke-Stage "runtime write ratchet" { & $py -m fleet_ratchets.runtime_write_ratchet }
+Invoke-Stage "usage track ratchet" { & $py -m fleet_ratchets.usage_track_ratchet }
+Invoke-Stage "ux surface ratchet" { & $py -m fleet_ratchets.ux_surface_ratchet }
 # Design lint: a new design-system contract finding, or a vendored UI file edited here, fails the ship; exit 3 (not confirmed) fails too.
-Invoke-Stage "design lint ratchet" { & $py "scripts/design_lint_ratchet.py" }
-Invoke-Stage "request budget ratchet" { & $py "scripts/request_budget_ratchet.py" }
-Invoke-Stage "windows-only ratchet" { & $py "scripts/windows_only_ratchet.py" }
-Invoke-Stage "probe fake ratchet" { & $py "scripts/probe_fake_ratchet.py" }
-Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
-Invoke-Stage "personal data ratchet" { & $py "scripts/personal_data_ratchet.py" }
-Invoke-Stage "security ratchet" { & $py "scripts/security_ratchet.py" }
+Invoke-Stage "design lint ratchet" { & $py -m fleet_ratchets.design_lint_ratchet }
+Invoke-Stage "request budget ratchet" { & $py -m fleet_ratchets.request_budget_ratchet }
+Invoke-Stage "windows-only ratchet" { & $py -m fleet_ratchets.windows_only_ratchet }
+Invoke-Stage "probe fake ratchet" { & $py -m fleet_ratchets.probe_fake_ratchet }
+Invoke-Stage "glossary ratchet" { & $py -m fleet_ratchets.glossary_ratchet }
+Invoke-Stage "personal data ratchet" { & $py -m fleet_ratchets.personal_data_ratchet }
+Invoke-Stage "security ratchet" { & $py -m fleet_ratchets.security_ratchet }
 
 Write-Host ""
 Write-Host "[PASS] verify-before-ship" -ForegroundColor Green

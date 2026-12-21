@@ -20,10 +20,15 @@ import sys
 from pathlib import Path
 
 from scripts.static_ratchet_gate import (
-    EXIT_CONFIG, EXIT_NEW, EXIT_NOT_CONFIRMED, EXIT_PASS, REPO_ROOT, report,
+    EXIT_CONFIG,
+    EXIT_NEW,
+    EXIT_NOT_CONFIRMED,
+    EXIT_PASS,
+    RATCHETS,
+    report,
 )
 
-SCRIPT = REPO_ROOT / "scripts" / "comment_ratchet.py"
+SCRIPT = RATCHETS / "comment_ratchet.py"
 
 # The script reads git ls-files plus the product-code text itself; a minute
 # is generous, and a hung child is reported as NOT CONFIRMED.

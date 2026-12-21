@@ -64,10 +64,7 @@ def test_the_pre_ship_gate_calls_the_wrapper_not_the_script() -> None:
     assert "comment_ratchet.py" not in comment[0]
 
 
-def test_the_stage_is_enabled_baselined_and_its_script_vendored() -> None:
+def test_the_stage_is_enabled_baselined() -> None:
     fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
     assert fleet["comment_ratchet"]["enabled"] is True
     assert (REPO_ROOT / fleet["comment_ratchet"]["baseline"]).is_file()
-    entry = fleet["vendored"]["comment_ratchet"]
-    assert entry["dest"] == "scripts/comment_ratchet.py"
-    assert (REPO_ROOT / entry["dest"]).is_file()

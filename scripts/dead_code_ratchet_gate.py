@@ -20,10 +20,15 @@ import sys
 from pathlib import Path
 
 from scripts.static_ratchet_gate import (
-    EXIT_CONFIG, EXIT_NEW, EXIT_NOT_CONFIRMED, EXIT_PASS, REPO_ROOT, report,
+    EXIT_CONFIG,
+    EXIT_NEW,
+    EXIT_NOT_CONFIRMED,
+    EXIT_PASS,
+    RATCHETS,
+    report,
 )
 
-SCRIPT = REPO_ROOT / "scripts" / "dead_code_ratchet.py"
+SCRIPT = RATCHETS / "dead_code_ratchet.py"
 
 # The script parses every tracked Python file with `ast`; a minute is generous,
 # and a hung child is reported as NOT CONFIRMED.

@@ -20,6 +20,7 @@ BUILD_INFO = BuildInfo(STATIC_DIR, REPO_ROOT)
 _IMMUTABLE_CACHE = "public, max-age=31536000, immutable"
 
 
+# static-mount-exempt: this repo's own static mount; moving it to static_mount.py is its own change
 class CachingStaticFiles(StaticFiles):
     """``StaticFiles`` with per-file ``Cache-Control`` + JS import stamping.
 

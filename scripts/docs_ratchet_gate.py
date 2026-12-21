@@ -19,10 +19,15 @@ import sys
 from pathlib import Path
 
 from scripts.static_ratchet_gate import (
-    EXIT_CONFIG, EXIT_NEW, EXIT_NOT_CONFIRMED, EXIT_PASS, REPO_ROOT, report,
+    EXIT_CONFIG,
+    EXIT_NEW,
+    EXIT_NOT_CONFIRMED,
+    EXIT_PASS,
+    RATCHETS,
+    report,
 )
 
-SCRIPT = REPO_ROOT / "scripts" / "docs_ratchet.py"
+SCRIPT = RATCHETS / "docs_ratchet.py"
 
 # The script reads only `git ls-files` and the docs themselves, so a minute is
 # generous; a hung child is reported as NOT CONFIRMED.

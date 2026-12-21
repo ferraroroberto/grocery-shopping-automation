@@ -48,13 +48,10 @@ def test_the_pre_ship_gate_calls_the_wrapper_not_the_script() -> None:
     assert "structure_ratchet.py" not in structure[0]
 
 
-def test_the_stage_is_enabled_shaped_baselined_and_its_script_vendored() -> None:
+def test_the_stage_is_enabled_shaped_baselined() -> None:
     fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
     # An absent or disabled table makes the script print "not enabled" and exit 0.
     assert fleet["structure_ratchet"]["enabled"] is True
     assert (REPO_ROOT / fleet["structure_ratchet"]["baseline"]).is_file()
     # Without a shape the layout check is skipped, which is not a pass.
     assert fleet["shape"] == "webapp-tray"
-    entry = fleet["vendored"]["structure_ratchet"]
-    assert entry["dest"] == "scripts/structure_ratchet.py"
-    assert (REPO_ROOT / entry["dest"]).is_file()

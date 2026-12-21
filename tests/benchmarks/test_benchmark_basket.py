@@ -78,8 +78,9 @@ def test_parse_mercadona_count_pack_is_priced_per_piece():
 
 
 def test_resolve_ametller_id_refuses_a_redirect_to_a_private_address(monkeypatch):
+    from fleet_ratchets.security_contract import METADATA_URL, redirecting_server
+
     from src.safe_outbound import OutboundRefused, fetch
-    from tests.security._security_contract import METADATA_URL, redirecting_server
 
     raised: list[BaseException] = []
 

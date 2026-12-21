@@ -1,17 +1,18 @@
 """Remote-control security contract: this app's redirect and ticket behaviour.
 
 Contract: docs/security-ratchet.md ("Safe remote control"); the checks:
-tests/security/_security_contract.py.
+fleet_ratchets.security_contract.
 """
 
 from __future__ import annotations
 
-import app.api as api
-from src.safe_outbound import OutboundRefused, fetch
-from tests.security._security_contract import (
+from fleet_ratchets.security_contract import (
     assert_redirect_to_metadata_refused,
     assert_ticket_single_use,
 )
+
+import app.api as api
+from src.safe_outbound import OutboundRefused, fetch
 
 # security-contract-exempt: replay: the app registers no webhook route, so no signed delivery arrives to replay
 STREAM = "/api/automation/events"
