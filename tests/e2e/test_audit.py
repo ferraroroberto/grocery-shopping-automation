@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+
 import pytest
 
 import app.webapp.routers.audio as audio_router
@@ -11,6 +13,7 @@ from tests.e2e._helpers import (
     UNMATCHED_PHRASE,
     goto_mode,
     open_transcript_menu,
+    stub_extract,
 )
 from tests.e2e._surface import surface
 
@@ -198,6 +201,54 @@ def test_voice_match_apply_and_named_row(page, server, monkeypatch):
 
     _reload(page)
     _check_named_item_is_never_offered_for_zeroing(page, monkeypatch)
+    _check_match_stays_in_reach_while_matching(page, monkeypatch)
+    assert page._js_errors == [], f"JS errors: {page._js_errors}"
+
+
+def _check_match_stays_in_reach_while_matching(page, monkeypatch):
+    """A match under way (the one Stop starts on its own, or Match itself) names the model
+    it runs on and leaves Match enabled: opening the menu starts nothing, and a model picked
+    meanwhile is the one the next tap re-matches with, replacing the run in flight."""
+    gate = threading.Event()
+    models = []
+
+    def slow_extract(transcript, df, **kwargs):
+        models.append(kwargs["model"])
+        if len(models) == 1:
+            gate.wait(30)
+        return stub_extract(transcript, df)
+
+    monkeypatch.setattr(audio_router, "extract", slow_extract)
+    _reload(page)
+    requests = []
+    page.on("request", lambda req: requests.append(req.url) if req.url.endswith("/api/audio/match") else None)
+    goto_mode(page, "audio")
+    default = page.locator("#audio-model-label").inner_text()
+    page.fill("#transcript", TRANSCRIPT)
+    page.click("#match-transcript")
+    page.wait_for_function(
+        "m => document.querySelector('#audio-status')?.textContent?.includes('Matching with ' + m)", arg=default)
+    assert page.locator("#audio-model-label").inner_text() == f"Matching with {default}…"
+    assert page.locator("#match-transcript").is_enabled()
+
+    menu = open_transcript_menu(page)
+    select = menu.locator("#audio-model")
+    assert select.is_enabled()
+    other = select.locator("option:not(:checked)").first
+    other_label = other.inner_text()
+    select.select_option(other.get_attribute("value"))
+    assert len(requests) == 1, "opening the menu and choosing a model must not start a match"
+    page.keyboard.press("Escape")
+    menu.wait_for(state="hidden")
+
+    page.click("#match-transcript")
+    page.locator("#voice-results").wait_for(timeout=120000)
+    gate.set()
+    assert len(models) == 2 and models[0] != models[1]
+    assert page.locator("#voice-results .card-head-meta").inner_text() == other_label
+    assert page.locator("#audio-model-label").inner_text() == other_label
+    assert "Match cancelled" not in page.locator("#audio-status").inner_text()
+    assert page.locator("#match-transcript").is_enabled()
     assert page._js_errors == [], f"JS errors: {page._js_errors}"
 
 

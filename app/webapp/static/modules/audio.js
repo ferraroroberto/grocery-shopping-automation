@@ -56,6 +56,8 @@ const audio = {
 };
 
 let audioAbort = null;
+let audioMatching = false; // the request in flight is a match, not a transcription
+let matchRun = 0; // the newest match's number: an older one still unwinding is superseded
 
 function setAudioStatus(message, kind = "") {
   const target = document.querySelector("#audio-status");
@@ -70,13 +72,14 @@ function isRecording() {
 }
 
 // Staged progress text — budget up to ~10 minutes; never imply a call is fast.
-function audioMatchStage(elapsed) {
+function audioMatchStage(elapsed, model) {
   const t = formatElapsed(elapsed * 1000);
-  if (elapsed < 5) return `Sending the transcript… (${t})`;
-  if (elapsed < 20) return `Reading the transcript… (${t})`;
-  if (elapsed < 60) return `Matching what you said to your list… (${t}) — typical 30s–2min`;
-  if (elapsed < 180) return `Still working… (${t}) — long noisy transcripts take 2–4 min`;
-  return `Still working… (${t}) — patience, can take up to 10 min on the longest walks`;
+  const using = `Matching with ${humanizeModelId(model) || "the default model"}…`;
+  if (elapsed < 5) return `${using} Sending the transcript (${t})`;
+  if (elapsed < 20) return `${using} Reading the transcript (${t})`;
+  if (elapsed < 60) return `${using} Matching what you said to your list (${t}) — typical 30s–2min`;
+  if (elapsed < 180) return `${using} Still working (${t}) — long noisy transcripts take 2–4 min`;
+  return `${using} Still working (${t}) — patience, can take up to 10 min on the longest walks`;
 }
 
 function audioTranscribeStage(elapsed) {
@@ -87,33 +90,51 @@ function audioTranscribeStage(elapsed) {
   return `Still transcribing… (${t}) — long audio can take up to 10 min`;
 }
 
-function setAudioInFlight(busy) {
+// A match in flight leaves Match and the model choice usable (a new tap replaces the
+// run); a transcription locks them, since there is no transcript to match yet.
+function setAudioInFlight(busy, matching = false) {
   const cancel = document.querySelector("#audio-cancel");
   if (cancel) cancel.hidden = !busy;
-  ["#match-transcript", "#apply-audio", "#audio-model"].forEach((sel) => {
+  const locked = busy && !matching;
+  [["#match-transcript", locked], ["#apply-audio", busy], ["#audio-model", locked]].forEach(([sel, off]) => {
     const node = document.querySelector(sel);
-    if (node) node.disabled = busy;
+    if (node) node.disabled = off;
   });
+  paintModelLabel(busy && matching);
   if (!busy) paintApplySummary();
+}
+
+// The transcript card's model tag names the model a run is using while it works.
+function paintModelLabel(matching) {
+  const label = document.querySelector("#audio-model-label");
+  if (!label) return;
+  const name = humanizeModelId(audio.model) || "Default model";
+  label.textContent = matching ? `Matching with ${name}…` : name;
 }
 
 // Run an audio request with a live elapsed timer and a working Cancel button.
 // `doFetch(signal)` performs the request; the AbortController lets Cancel free
-// the UI even if the hub call is hung.
-async function runWithTimer(stageFn, doFetch) {
-  audioAbort = new AbortController();
+// the UI even if the hub call is hung. A newer run that replaced this one owns
+// the controls and the status, so a superseded run leaves them alone.
+async function runWithTimer(stageFn, doFetch, { matching = false } = {}) {
+  const controller = new AbortController();
+  audioAbort = controller;
   const start = Date.now();
   const tick = () => setAudioStatus(stageFn(Math.floor((Date.now() - start) / 1000)));
   tick();
   // request-budget-exempt: on-screen elapsed clock; the tick only repaints the status line, the request itself is the awaited doFetch below
   const interval = window.setInterval(tick, 1000);
-  setAudioInFlight(true);
+  audioMatching = matching;
+  setAudioInFlight(true, matching);
   try {
-    return await doFetch(audioAbort.signal);
+    return await doFetch(controller.signal);
   } finally {
     window.clearInterval(interval);
-    audioAbort = null;
-    setAudioInFlight(false);
+    if (audioAbort === controller) {
+      audioAbort = null;
+      audioMatching = false;
+      setAudioInFlight(false);
+    }
   }
 }
 
@@ -177,9 +198,16 @@ function glanceRow(label, valueId) {
     </li>`;
 }
 
-export function renderAudio() {
+// The model a match runs on: the one chosen, else the configured default. Read
+// before any match, so the one Stop starts never goes out with no model named.
+function ensureAudioModel() {
   const audioCfg = state.payload.audio || { models: [], default_model: "" };
   if (!audio.model) audio.model = audioCfg.default_model || audioCfg.models[0] || "";
+  return audio.model;
+}
+
+export function renderAudio() {
+  ensureAudioModel();
   const recording = isRecording();
   activePaneBody().innerHTML = `<section id="voice-glance" class="card voice-glance" aria-labelledby="voice-glance-title" data-surface="audit.voice-glance">
       <div class="card-head">
@@ -218,8 +246,9 @@ export function renderAudio() {
   paintLastAudit();
   renderMatches();
   // A transcribe or match still running (a hop to Manual and back): its
-  // Cancel stays in reach and Match stays locked; the timer refills the status.
-  if (audioAbort) setAudioInFlight(true);
+  // Cancel stays in reach and the controls keep their in-flight state; the timer
+  // refills the status.
+  if (audioAbort) setAudioInFlight(true, audioMatching);
   renderAudioHealth();
   refreshAudioHealth();
   loadLastAudit();
@@ -324,7 +353,7 @@ export function openTranscriptMenu() {
     .join("");
   d.querySelector(".stores-dialog-body").innerHTML = `
     <label class="field-label">Match model
-      <select id="audio-model" class="select-native" data-track="voice.model"${options && !audioAbort ? "" : " disabled"}>${options || `<option>${html(humanizeModelId(audio.model) || "Default model")}</option>`}</select>
+      <select id="audio-model" class="select-native" data-track="voice.model"${options && (!audioAbort || audioMatching) ? "" : " disabled"}>${options || `<option>${html(humanizeModelId(audio.model) || "Default model")}</option>`}</select>
     </label>
     <button id="audio-clear" data-track="voice.clear" class="button-tint danger btn-block" type="button">${icon("trash-2")}Clear transcript</button>`;
   if (!d.open) d.showModal();
@@ -332,8 +361,7 @@ export function openTranscriptMenu() {
 
 function setAudioModel(value) {
   audio.model = value;
-  const label = document.querySelector("#audio-model-label");
-  if (label) label.textContent = humanizeModelId(value);
+  paintModelLabel(Boolean(audioAbort) && audioMatching);
 }
 
 // ---------------------------------------------------------------- results
@@ -809,19 +837,29 @@ export async function matchTranscript() {
     setAudioStatus("The matching service isn't reachable — start local-llm-hub before matching", "error");
     return;
   }
+  // A transcription in flight has no transcript to match yet; a match in flight is
+  // replaced, so a model picked meanwhile is the one that runs.
+  if (audioAbort && !audioMatching) return;
+  const run = ++matchRun;
+  if (audioAbort) audioAbort.abort();
   // The progress, and then the results, are in and under the glance.
   document.querySelector("#voice-glance")?.scrollIntoView({ block: "start" });
-  const model = audio.model;
+  const model = ensureAudioModel();
   try {
-    audio.matches = await runWithTimer(audioMatchStage, (signal) =>
-      fetchJson("/api/audio/match", jsonInit("POST", model ? { transcript, model } : { transcript }, { signal })),
+    const matches = await runWithTimer(
+      (elapsed) => audioMatchStage(elapsed, model),
+      (signal) => fetchJson("/api/audio/match", jsonInit("POST", model ? { transcript, model } : { transcript }, { signal })),
+      { matching: true },
     );
+    if (run !== matchRun) return;
+    audio.matches = matches;
     resetPicks();
     audio.names = Object.fromEntries(items().map((item) => [item.id, String(item[c().comida] ?? "")]));
     const m = audio.matches;
     setAudioStatus(`Matched ${m.items.length} item${m.items.length === 1 ? "" : "s"} · ${humanizeModelId(m.model)}`, "ok");
     renderMatches();
   } catch (error) {
+    if (run !== matchRun) return;
     if (error.name === "AbortError") setAudioStatus("Match cancelled", "");
     else setAudioStatus(`Match failed: ${error.message}`, "error");
   }
