@@ -21,7 +21,7 @@ import { confirmSheet } from "./confirm.js";
 import { activePaneBody, c, items, render, state, updateHeaders } from "./core.js";
 import { esc, formatBytes, html, icon, shortDate, switchMarkup, text } from "./dom.js";
 import { pickAudioMime } from "./media.js";
-import { itemList, itemRow } from "./rows.js";
+import { group, reviewMarkup } from "./audio-review.js";
 import { dialogShell } from "./stores/dialog.js";
 
 const MENU_ID = "transcript-sheet";
@@ -56,6 +56,8 @@ const audio = {
 };
 
 let audioAbort = null;
+let audioMatching = false; // the request in flight is a match, not a transcription
+let matchRun = 0; // the newest match's number: an older one still unwinding is superseded
 
 function setAudioStatus(message, kind = "") {
   const target = document.querySelector("#audio-status");
@@ -70,13 +72,14 @@ function isRecording() {
 }
 
 // Staged progress text — budget up to ~10 minutes; never imply a call is fast.
-function audioMatchStage(elapsed) {
+function audioMatchStage(elapsed, model) {
   const t = formatElapsed(elapsed * 1000);
-  if (elapsed < 5) return `Sending the transcript… (${t})`;
-  if (elapsed < 20) return `Reading the transcript… (${t})`;
-  if (elapsed < 60) return `Matching what you said to your list… (${t}) — typical 30s–2min`;
-  if (elapsed < 180) return `Still working… (${t}) — long noisy transcripts take 2–4 min`;
-  return `Still working… (${t}) — patience, can take up to 10 min on the longest walks`;
+  const using = `Matching with ${humanizeModelId(model) || "the default model"}…`;
+  if (elapsed < 5) return `${using} Sending the transcript (${t})`;
+  if (elapsed < 20) return `${using} Reading the transcript (${t})`;
+  if (elapsed < 60) return `${using} Matching what you said to your list (${t}) — typical 30s–2min`;
+  if (elapsed < 180) return `${using} Still working (${t}) — long noisy transcripts take 2–4 min`;
+  return `${using} Still working (${t}) — patience, can take up to 10 min on the longest walks`;
 }
 
 function audioTranscribeStage(elapsed) {
@@ -87,33 +90,51 @@ function audioTranscribeStage(elapsed) {
   return `Still transcribing… (${t}) — long audio can take up to 10 min`;
 }
 
-function setAudioInFlight(busy) {
+// A match in flight leaves Match and the model choice usable (a new tap replaces the
+// run); a transcription locks them, since there is no transcript to match yet.
+function setAudioInFlight(busy, matching = false) {
   const cancel = document.querySelector("#audio-cancel");
   if (cancel) cancel.hidden = !busy;
-  ["#match-transcript", "#apply-audio", "#audio-model"].forEach((sel) => {
+  const locked = busy && !matching;
+  [["#match-transcript", locked], ["#apply-audio", busy], ["#audio-model", locked]].forEach(([sel, off]) => {
     const node = document.querySelector(sel);
-    if (node) node.disabled = busy;
+    if (node) node.disabled = off;
   });
+  paintModelLabel(busy && matching);
   if (!busy) paintApplySummary();
+}
+
+// The transcript card's model tag names the model a run is using while it works.
+function paintModelLabel(matching) {
+  const label = document.querySelector("#audio-model-label");
+  if (!label) return;
+  const name = humanizeModelId(audio.model) || "Default model";
+  label.textContent = matching ? `Matching with ${name}…` : name;
 }
 
 // Run an audio request with a live elapsed timer and a working Cancel button.
 // `doFetch(signal)` performs the request; the AbortController lets Cancel free
-// the UI even if the hub call is hung.
-async function runWithTimer(stageFn, doFetch) {
-  audioAbort = new AbortController();
+// the UI even if the hub call is hung. A newer run that replaced this one owns
+// the controls and the status, so a superseded run leaves them alone.
+async function runWithTimer(stageFn, doFetch, { matching = false } = {}) {
+  const controller = new AbortController();
+  audioAbort = controller;
   const start = Date.now();
   const tick = () => setAudioStatus(stageFn(Math.floor((Date.now() - start) / 1000)));
   tick();
   // request-budget-exempt: on-screen elapsed clock; the tick only repaints the status line, the request itself is the awaited doFetch below
   const interval = window.setInterval(tick, 1000);
-  setAudioInFlight(true);
+  audioMatching = matching;
+  setAudioInFlight(true, matching);
   try {
-    return await doFetch(audioAbort.signal);
+    return await doFetch(controller.signal);
   } finally {
     window.clearInterval(interval);
-    audioAbort = null;
-    setAudioInFlight(false);
+    if (audioAbort === controller) {
+      audioAbort = null;
+      audioMatching = false;
+      setAudioInFlight(false);
+    }
   }
 }
 
@@ -177,9 +198,16 @@ function glanceRow(label, valueId) {
     </li>`;
 }
 
-export function renderAudio() {
+// The model a match runs on: the one chosen, else the configured default. Read
+// before any match, so the one Stop starts never goes out with no model named.
+function ensureAudioModel() {
   const audioCfg = state.payload.audio || { models: [], default_model: "" };
   if (!audio.model) audio.model = audioCfg.default_model || audioCfg.models[0] || "";
+  return audio.model;
+}
+
+export function renderAudio() {
+  ensureAudioModel();
   const recording = isRecording();
   activePaneBody().innerHTML = `<section id="voice-glance" class="card voice-glance" aria-labelledby="voice-glance-title" data-surface="audit.voice-glance">
       <div class="card-head">
@@ -218,8 +246,9 @@ export function renderAudio() {
   paintLastAudit();
   renderMatches();
   // A transcribe or match still running (a hop to Manual and back): its
-  // Cancel stays in reach and Match stays locked; the timer refills the status.
-  if (audioAbort) setAudioInFlight(true);
+  // Cancel stays in reach and the controls keep their in-flight state; the timer
+  // refills the status.
+  if (audioAbort) setAudioInFlight(true, audioMatching);
   renderAudioHealth();
   refreshAudioHealth();
   loadLastAudit();
@@ -324,7 +353,7 @@ export function openTranscriptMenu() {
     .join("");
   d.querySelector(".stores-dialog-body").innerHTML = `
     <label class="field-label">Match model
-      <select id="audio-model" class="select-native" data-track="voice.model"${options && !audioAbort ? "" : " disabled"}>${options || `<option>${html(humanizeModelId(audio.model) || "Default model")}</option>`}</select>
+      <select id="audio-model" class="select-native" data-track="voice.model"${options && (!audioAbort || audioMatching) ? "" : " disabled"}>${options || `<option>${html(humanizeModelId(audio.model) || "Default model")}</option>`}</select>
     </label>
     <button id="audio-clear" data-track="voice.clear" class="button-tint danger btn-block" type="button">${icon("trash-2")}Clear transcript</button>`;
   if (!d.open) d.showModal();
@@ -332,8 +361,7 @@ export function openTranscriptMenu() {
 
 function setAudioModel(value) {
   audio.model = value;
-  const label = document.querySelector("#audio-model-label");
-  if (label) label.textContent = humanizeModelId(value);
+  paintModelLabel(Boolean(audioAbort) && audioMatching);
 }
 
 // ---------------------------------------------------------------- results
@@ -360,109 +388,6 @@ function resetPicks() {
   audio.names = {};
 }
 
-function group(label, rows) {
-  return `<section class="item-group" aria-label="${esc(label)}">
-      <h3 class="overline item-group-head">${html(label)}</h3>
-      ${itemList(rows)}
-    </section>`;
-}
-
-function trail(markup) {
-  return `<span class="action-row-trail">${markup}</span>`;
-}
-
-// What the match review reads from the payload, resolved once per render.
-function matchContext() {
-  const cols = c();
-  const { picks } = audio;
-  const clamp = Number(state.payload.audio?.clamp ?? 5);
-  const byId = new Map(items().map((item) => [item.id, item]));
-  const matched = audio.matches.items.filter((match) => byId.has(match.idx));
-  const name = (item) => text(item[cols.comida]);
-
-  // Mentions the speaker made that resolved to a row but carried no count —
-  // either the LLM named the row or src/audit_resolve.py did. These
-  // are *named* items: they get their own "type the count" row, and they must
-  // never reach the zero-list below, which would zero what was just dictated.
-  const matchedIdx = new Set(matched.map((m) => m.idx));
-  const mentions = audio.matches.unmatched_mentions || [];
-  const needCount = mentions.filter((m) =>
-    Number.isInteger(m.idx) && byId.has(m.idx) && !matchedIdx.has(m.idx),
-  );
-  const namedIdx = new Set([...matchedIdx, ...needCount.map((m) => m.idx)]);
-  // Whatever is left really is unmatched — no row to apply to. Its row opens
-  // Manual searching every zone for what was heard.
-  const stillUnmatched = mentions.filter((m) => !Number.isInteger(m.idx) || !byId.has(m.idx));
-  return { cols, picks, clamp, byId, matched, name, needCount, stillUnmatched, namedIdx };
-}
-
-function needRowsMarkup({ cols, picks, byId, name, needCount, stillUnmatched }) {
-  // "Needs you" comes first: typing a number *is* the accept on a count row —
-  // an empty box leaves the row untouched, so a mention resolved wrongly costs
-  // nothing.
-  return needCount.map((m) => {
-    const item = byId.get(m.idx);
-    const heard = m.phrase && m.phrase.toLowerCase() !== name(item).toLowerCase() ? ` · heard “${m.phrase}”` : "";
-    const value = picks.counts[m.idx] ?? (Number.isInteger(m.approx_count) ? m.approx_count : "");
-    return itemRow({
-      title: item[cols.comida],
-      meta: `Count missing${heard}`,
-      tail: `in stock ${Number(item[cols.tenemos]) || 0}`,
-      trail: trail(`<input class="field count-input hit-target" type="number" inputmode="numeric" min="0" step="1"
-        value="${esc(value)}" placeholder="?" aria-label="Count for ${esc(name(item))}" data-audio-count-idx="${m.idx}">`),
-      attrs: `data-id="${m.idx}"`,
-    });
-  }).concat(stillUnmatched.map((m) => itemRow({
-    title: `“${m.phrase || "…"}”`,
-    meta: m.note || "No item matched",
-    trail: `<button type="button" class="icon-button action-row-verb action-row-trail voice-find" data-track="voice.find" data-action="audio-find" aria-label="Find “${esc(m.phrase)}” in Manual" title="Find “${esc(m.phrase)}” in Manual">${icon("search")}</button>`,
-    attrs: `data-phrase="${esc(m.phrase)}"`,
-    action: "audio-find",
-  }))).join("");
-}
-
-function detectedGroups({ cols, picks, clamp, byId, matched, name }) {
-  // Detected items, grouped by the zone the speaker was in (fall back to lugar).
-  const byZone = {};
-  matched.forEach((match) => {
-    const zone = match.zone || byId.get(match.idx)[cols.lugar] || "—";
-    (byZone[zone] ||= []).push(match);
-  });
-  const detectedRow = (match) => {
-    const item = byId.get(match.idx);
-    const current = Number(item[cols.tenemos]) || 0;
-    const proposed = Math.min(Number(match.count) || 0, (Number(item[cols.cantidad]) || 0) + clamp);
-    const listZone = match.zone && match.zone !== item[cols.lugar] ? `list: ${text(item[cols.lugar])}` : "";
-    return itemRow({
-      title: item[cols.comida],
-      meta: [listZone, match.evidence].filter(Boolean).join(" · "),
-      tail: `${current} → ${proposed}`,
-      trail: trail(switchMarkup(picks.accept[match.idx] ?? true, `Accept ${name(item)}`, { "data-audio-idx": match.idx, "data-count": proposed })),
-      attrs: `data-id="${match.idx}"`,
-    });
-  };
-  return Object.keys(byZone).sort().map((zone) => group(zone, byZone[zone].map(detectedRow).join(""))).join("");
-}
-
-function unseenRowsMarkup({ cols, picks, name, namedIdx }) {
-  // "Not mentioned" — items in a walked zone with target>0 and current>0 that
-  // the speaker didn't name. Tick to zero them.
-  const zonesMentioned = new Set((audio.matches.zones_mentioned || []).map((z) => String(z).toLowerCase().trim()));
-  const unseen = items().filter((item) =>
-    !namedIdx.has(item.id)
-    && zonesMentioned.has(String(item[cols.lugar]).toLowerCase().trim())
-    && Number(item[cols.cantidad]) > 0
-    && Number(item[cols.tenemos]) > 0,
-  );
-  return unseen.map((item) => itemRow({
-    title: item[cols.comida],
-    meta: `Not mentioned · ${text(item[cols.lugar])}`,
-    tail: `${Number(item[cols.tenemos])} → 0`,
-    trail: trail(switchMarkup(picks.zero[item.id] ?? false, `Set ${name(item)} to zero`, { "data-audio-zero": item.id })),
-    attrs: `data-id="${item.id}"`,
-  })).join("");
-}
-
 function renderMatches() {
   updateHeaders();
   const target = document.querySelector("#match-results");
@@ -474,12 +399,7 @@ function renderMatches() {
     target.innerHTML = "";
     return;
   }
-  const ctx = matchContext();
-  const needRows = needRowsMarkup(ctx);
-  const zoneGroups = detectedGroups(ctx);
-  const unseenRows = unseenRowsMarkup(ctx);
-
-  const needYou = ctx.needCount.length + ctx.stillUnmatched.length;
+  const { needRows, zoneGroups, unseenRows, needYou } = reviewMarkup(audio.matches, audio.picks);
   target.innerHTML = `<section id="voice-results" class="card voice-glance" aria-labelledby="voice-results-title" data-surface="audit.voice-results">
       <div class="card-head">
         <h2 id="voice-results-title" class="card-title">${icon("circle-check")}Match results</h2>
@@ -809,19 +729,29 @@ export async function matchTranscript() {
     setAudioStatus("The matching service isn't reachable — start local-llm-hub before matching", "error");
     return;
   }
+  // A transcription in flight has no transcript to match yet; a match in flight is
+  // replaced, so a model picked meanwhile is the one that runs.
+  if (audioAbort && !audioMatching) return;
+  const run = ++matchRun;
+  if (audioAbort) audioAbort.abort();
   // The progress, and then the results, are in and under the glance.
   document.querySelector("#voice-glance")?.scrollIntoView({ block: "start" });
-  const model = audio.model;
+  const model = ensureAudioModel();
   try {
-    audio.matches = await runWithTimer(audioMatchStage, (signal) =>
-      fetchJson("/api/audio/match", jsonInit("POST", model ? { transcript, model } : { transcript }, { signal })),
+    const matches = await runWithTimer(
+      (elapsed) => audioMatchStage(elapsed, model),
+      (signal) => fetchJson("/api/audio/match", jsonInit("POST", model ? { transcript, model } : { transcript }, { signal })),
+      { matching: true },
     );
+    if (run !== matchRun) return;
+    audio.matches = matches;
     resetPicks();
     audio.names = Object.fromEntries(items().map((item) => [item.id, String(item[c().comida] ?? "")]));
     const m = audio.matches;
     setAudioStatus(`Matched ${m.items.length} item${m.items.length === 1 ? "" : "s"} · ${humanizeModelId(m.model)}`, "ok");
     renderMatches();
   } catch (error) {
+    if (run !== matchRun) return;
     if (error.name === "AbortError") setAudioStatus("Match cancelled", "");
     else setAudioStatus(`Match failed: ${error.message}`, "error");
   }
