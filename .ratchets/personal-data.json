@@ -24,14 +24,14 @@
     {"key": "src/automation/README.md", "counts": {"personal-email": 2}},
     {"key": "src/static_versioning.py", "counts": {"term-app": 1}},
     {"key": "src/voice_command.py", "counts": {"term-app": 1}},
-    {"key": "tests/e2e/test_home.py", "counts": {"term-app": 1}},
+    {"key": "tests/e2e/webapp/test_home.py", "counts": {"term-app": 1}},
     {"key": "tests/email_watch/test_email_poller.py", "counts": {"personal-email": 4}},
     {"key": "tests/fixtures/ametller_order_prepared.txt", "counts": {"personal-email": 3}},
     {"key": "tests/smoke_notify.py", "counts": {"term-app": 1}},
-    {"key": "tests/test_brand_icons.py", "counts": {"term-app": 2}},
+    {"key": "tests/unit/webapp/test_brand_icons.py", "counts": {"term-app": 2}},
     {"key": "tests/test_gen_tailscale_cert.py", "counts": {"term-domain": 2}},
-    {"key": "tests/test_tray_bat.py", "counts": {"user-path": 1}},
-    {"key": "tests/test_tray_manager.py", "counts": {"term-domain": 4}},
+    {"key": "tests/unit/webapp/test_tray_bat.py", "counts": {"user-path": 1}},
+    {"key": "tests/unit/webapp/test_tray_manager.py", "counts": {"term-domain": 4}},
     {"key": "tray.bat", "counts": {"handle-default": 1, "term-app": 3}}
   ]
 }

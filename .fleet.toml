@@ -84,7 +84,7 @@ windows_only_ratchet_doc = { src = "docs/windows-only-ratchet.md", sha = "9a6971
 [static_ratchet]
 enabled  = true
 baseline = ".ratchets/static.json"
-exclude  = ["**/_vendored/**", "scripts/*_ratchet_gate.py", "tests/ratchet_gates/**"]
+exclude  = ["**/_vendored/**", "scripts/*_ratchet_gate.py", "tests/unit/gate/**"]
 # The scaffold's default set plus F821: a name used but never imported or defined is a
 # NameError at runtime that no test of a different code path reaches. Replaces the default,
 # so it repeats the scaffold list (fleet_ratchets.static_ratchet DEFAULT_RULES).
