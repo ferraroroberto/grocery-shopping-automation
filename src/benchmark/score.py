@@ -45,7 +45,7 @@ from typing import Optional
 from src.benchmark import history
 from src.benchmark.paths import mappings_dir
 from src.benchmark.results import MATCHED
-from src.runtime_files import make_dirs, save_text
+from src.store.runtime_files import make_dirs, save_text
 
 logger = logging.getLogger("benchmark.score")
 

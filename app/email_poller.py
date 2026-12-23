@@ -1,6 +1,6 @@
 """Background email-confirmation poller for the Settings pane.
 
-Wraps the seam (`src.automation.email_check.check_latest_confirmation`) in a
+Wraps the seam (`src.automation.orders.email_check.check_latest_confirmation`) in a
 scheduled loop: a daemon thread wakes periodically, and when polling is
 enabled and the configured interval has elapsed it checks every enabled
 monitored sender's store. Each check (scheduled or manual) appends one entry
@@ -20,11 +20,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Optional
 
-from src.automation.email_check import (
+from src.automation.orders.email_check import (
     ConfirmationCheckResult,
     check_latest_confirmation,
 )
-from src.gmail_config import (
+from src.settings.gmail_config import (
     MAX_POLL_INTERVAL_MINUTES,
     MIN_POLL_INTERVAL_MINUTES,
     PollerSettings,
@@ -32,7 +32,7 @@ from src.gmail_config import (
     load_poller_settings,
     save_gmail_monitor_config,
 )
-from src.runtime_files import make_dirs, save_text
+from src.store.runtime_files import make_dirs, save_text
 
 logger = logging.getLogger("email_poller")
 

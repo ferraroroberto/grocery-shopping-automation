@@ -2,7 +2,7 @@
 
 Some supermarket sites (Carrefour, Dia, …) answer ``curl``/``requests`` with a
 bot-manager 403. This CLI loads the URL in real Chrome with the repo's stealth
-launch config (:func:`src.automation.browser._open_context`) and prints the result,
+launch config (:func:`src.automation.stores.browser._open_context`) and prints the result,
 so a store-research agent can keep working over "HTTP" semantics.
 
 For stores that need **clicks** (a postcode picker, a consent banner) rather
@@ -44,9 +44,9 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import BrowserContext, Page, sync_playwright
 
-from src.automation.browser import _open_context
+from src.automation.stores.browser import _open_context
 from src.benchmark.paths import state_dir
-from src.runtime_files import make_dirs, save_text
+from src.store.runtime_files import make_dirs, save_text
 
 logger = logging.getLogger("benchmark.browser_fetch")
 
@@ -63,7 +63,7 @@ def open_actions_context(store: str, headless: bool = False) -> Iterator[tuple[B
     """Open ``store``'s own stealth-launched Chrome context for click-driven research.
 
     The actions-mode counterpart to :func:`fetch`'s navigate-and-read flow —
-    same shared stealth launcher (:func:`src.automation.browser._open_context`)
+    same shared stealth launcher (:func:`src.automation.stores.browser._open_context`)
     and the same per-store profile, so a store that needs a postcode-picker
     click or a consent-banner dismiss doesn't need its own hand-rolled
     ``sync_playwright()`` launch. Yields ``(context, page)``; closes the

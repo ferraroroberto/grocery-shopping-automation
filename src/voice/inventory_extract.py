@@ -16,9 +16,9 @@ from typing import Any, Dict, List, Optional, Set
 import pandas as pd
 from anthropic import APIError
 
-from src.audit_resolve import resolve_phrase
-from src.data import COLUMNS
-from src.hub_client import call_hub_llm
+from src.store.data import COLUMNS
+from src.voice.audit_resolve import resolve_phrase
+from src.voice.hub_client import call_hub_llm
 
 logger = logging.getLogger(__name__)
 

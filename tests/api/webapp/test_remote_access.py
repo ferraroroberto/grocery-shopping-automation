@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.api import app
 from app.webapp.routers.security import RESTART_HINT, SAVE_AGAIN_HINT
 from src import password, remote_bind, webapp_config
-from src.certs import BIND_STATE_ENV
+from src.web.certs import BIND_STATE_ENV
 
 TOKEN = "bearer-token-value"
 BEARER = {"Authorization": f"Bearer {TOKEN}"}

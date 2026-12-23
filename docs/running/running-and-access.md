@@ -19,11 +19,11 @@ Tray menu: **Open grocery** · **Copy local URL** · **Restart webapp** · **Sta
 
 **Email poller (which launch runs it).** The background confirmation-email poller (Settings → Email watch) is opt-in per process: only the tray-launched webapp starts it, because `tray.bat` sets `GROCERY_EMAIL_POLLER=1` in the environment of the webapp it spawns. Every other boot — `scripts\webapp.bat`, the named-tunnel launcher, a git worktree, a design-review or fixture instance — logs `Email poller is off` and never reads the mailbox on its own (**Check now** in Settings still works there). Pytest never starts it either, flag or not. To run the poller from a manual `scripts\webapp.bat` run, opt in deliberately for that shell first: `$env:GROCERY_EMAIL_POLLER = "1"; .\scripts\webapp.bat`.
 
-The FastAPI app on `:8502` covers the inventory dashboard, audit, target editing, item editing, item creation, shopping mode, automation controls, and the audio-audit workflow against the Excel-backed `src/data.py` layer. Open `http://127.0.0.1:8502` on this PC; the app answers there whatever else it serves. Where else it listens is the [remote access](#remote-access) rule, the same for the tray and `scripts\webapp.bat`.
+The FastAPI app on `:8502` covers the inventory dashboard, audit, target editing, item editing, item creation, shopping mode, automation controls, and the audio-audit workflow against the Excel-backed `src/store/data.py` layer. Open `http://127.0.0.1:8502` on this PC; the app answers there whatever else it serves. Where else it listens is the [remote access](#remote-access) rule, the same for the tray and `scripts\webapp.bat`.
 
 ## Remote access
 
-Remote access is on unless `config/webapp_config.json` sets `"remote_access": false`. The vendored `src/remote_bind.py` decides where the app listens each time it starts, and the tray and `scripts\webapp.bat` both ask it through `src/certs.py`, so neither has a bind of its own.
+Remote access is on unless `config/webapp_config.json` sets `"remote_access": false`. The vendored `src/remote_bind.py` decides where the app listens each time it starts, and the tray and `scripts\webapp.bat` both ask it through `src/web/certs.py`, so neither has a bind of its own.
 
 | State | Listens on | Settings shows |
 |---|---|---|
@@ -131,7 +131,7 @@ The app already makes its own self-signed certificate when remote access needs o
 
 **First-time setup** (run once from the repo root):
 ```powershell
-& .\.venv\Scripts\python.exe src\gen_ssl_cert.py
+& .\.venv\Scripts\python.exe src\web\gen_ssl_cert.py
 ```
 
 This detects all local IP addresses and writes three files to `certificates/` (valid 10 years):

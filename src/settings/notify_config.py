@@ -30,7 +30,7 @@ from src.notify import Notifier, TelegramConfig, build_notifier
 
 logger = logging.getLogger("notify_config")
 
-DEFAULT_PATH = Path(__file__).resolve().parent.parent / "config" / "notify_config.json"
+DEFAULT_PATH = Path(__file__).resolve().parents[2] / "config" / "notify_config.json"
 
 
 def _read_file(target: Path) -> dict:

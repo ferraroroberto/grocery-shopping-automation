@@ -10,9 +10,9 @@ from typing import Any
 from fastapi import APIRouter, Depends, Response
 
 from app.middleware import require_authenticated
-from src import gmail_config
 from src.google_connection_routes import GoogleConnection, connection_payload
 from src.google_oauth import GMAIL_READONLY
+from src.settings import gmail_config
 
 # Shown in Settings and given in docs/running/configuration.md: relative to the app's
 # folder, so it names no user and no machine.

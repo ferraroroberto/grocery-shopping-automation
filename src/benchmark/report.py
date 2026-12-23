@@ -28,7 +28,7 @@ from typing import Optional
 
 from src.benchmark import history
 from src.benchmark import score as S
-from src.runtime_files import save_text
+from src.store.runtime_files import save_text
 
 STORES_REGISTRY = Path(__file__).resolve().parents[2] / "config" / "benchmark_stores.json"
 MOVE_MIN_SAVING = 1.5  # €/month — smaller moves are listed, not tabled

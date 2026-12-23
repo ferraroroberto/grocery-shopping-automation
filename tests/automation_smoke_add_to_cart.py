@@ -25,9 +25,9 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from src.automation import ametller, mercadona  # noqa: E402
-from src.automation.browser import launch_context  # noqa: E402
 from src.automation.models import CartItem  # noqa: E402
+from src.automation.stores import ametller, mercadona  # noqa: E402
+from src.automation.stores.browser import launch_context  # noqa: E402
 
 # One real, stable product per store, taken from the grocery list.
 ITEMS = {

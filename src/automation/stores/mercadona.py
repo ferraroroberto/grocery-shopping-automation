@@ -25,9 +25,13 @@ import time
 
 from playwright.sync_api import Page
 
-from src.automation.browser import goto_with_login_check, human_delay
-from src.automation.errors import AddToCartFailed, OutOfStockError, PartialStockError
 from src.automation.models import CartItem
+from src.automation.stores.browser import goto_with_login_check, human_delay
+from src.automation.stores.errors import (
+    AddToCartFailed,
+    OutOfStockError,
+    PartialStockError,
+)
 
 logger = logging.getLogger(__name__)
 

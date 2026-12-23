@@ -5,9 +5,10 @@ Everything is faked: no Chrome is launched, no store is touched, no cart changes
 
 import pytest
 
-from src.automation import browser, run_automation
-from src.automation.browser import ProfileBusyError
+from src.automation import run_automation
 from src.automation.models import CartItem
+from src.automation.stores import browser
+from src.automation.stores.browser import ProfileBusyError
 
 
 class _FakePlaywright:

@@ -11,7 +11,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from src import remote_bind
-from src.stream_tickets import TICKETS
+from src.web.stream_tickets import TICKETS
 
 _AUTH_EXEMPT_PREFIXES = ("/static/",)
 _AUTH_EXEMPT_EXACT = frozenset(

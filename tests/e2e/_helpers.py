@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-from src.inventory_extract import ExtractionResult
+from src.voice.inventory_extract import ExtractionResult
 
 LIVE = os.environ.get("GROCERY_E2E_LIVE") == "1"
 # 6 of the 7 modes group into the fleet nav's 4 tabs (mirrors MODE_TO_TAB in

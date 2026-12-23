@@ -9,8 +9,8 @@ instead, which is the bug this guards: a cart someone filled by hand to 4
 units, with the list wanting only 1, lost 3 units on the next run.
 """
 
-from src.automation import mercadona
 from src.automation.models import CartItem
+from src.automation.stores import mercadona
 
 URL = "https://tienda.mercadona.es/product/12345/fixture"
 

@@ -1,7 +1,7 @@
 """Read the grocery inventory spreadsheet into :class:`CartItem` objects.
 
 UI-free. The actual Excel I/O and config-driven column names live in
-``src/data.py`` — this module reuses them and only filters and shapes the rows
+``src/store/data.py`` — this module reuses them and only filters and shapes the rows
 into :class:`CartItem` instances.
 """
 
@@ -11,7 +11,7 @@ import logging
 from typing import Optional
 
 from src.automation.models import CartItem, Fallback
-from src.data import (
+from src.store.data import (
     COLUMNS,
     FALLBACK_SUPER_COLUMN,
     FALLBACK_URL_COLUMN,

@@ -6,7 +6,7 @@ LLM hands back such a phrase without resolving it to an `idx`, this
 module is the safety net: a UI-free, unit-tested fuzzy resolver that either names
 one candidate row or honestly declines.
 
-Deliberately *not* built on ``src.product_match.score`` even though it normalises
+Deliberately *not* built on ``src.store.product_match.score`` even though it normalises
 identically. That scorer puts 0.7 of its weight on **exact** token membership,
 which is right for store search but scores "ganzos" against "garbanzos" at 0.24 —
 precisely the intra-word drift this module exists to catch. Here the per-token
@@ -27,8 +27,8 @@ from typing import Iterable, List, Optional, Sequence
 
 import pandas as pd
 
-from src.data import COLUMNS
-from src.product_match import normalize
+from src.store.data import COLUMNS
+from src.store.product_match import normalize
 
 logger = logging.getLogger(__name__)
 

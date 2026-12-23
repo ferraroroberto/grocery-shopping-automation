@@ -12,8 +12,8 @@ import pandas as pd
 
 import app.api_common as api_common
 import app.webapp.routers.voice as voice_api
-from src.data import COLUMNS, SpreadsheetLockedError
-from src.voice_command import (
+from src.store.data import COLUMNS, SpreadsheetLockedError
+from src.voice.voice_command import (
     SPEECH_BUSY,
     VoiceItem,
     VoiceParseResult,
@@ -128,7 +128,7 @@ def test_apply_set_target_stock_not_found_and_no_value():
 # speech builders
 # --------------------------------------------------------------------------- #
 def test_build_add_speech_variants():
-    from src.voice_command import AddOutcome
+    from src.voice.voice_command import AddOutcome
 
     speech = build_add_speech(
         AddOutcome(bumped=[("leche", 1), ("huevos", 2)], created=[("aguacates", 1)]),
@@ -142,7 +142,7 @@ def test_build_add_speech_variants():
 
 
 def test_build_set_speech_variants():
-    from src.voice_command import SetOutcome
+    from src.voice.voice_command import SetOutcome
 
     speech = build_set_speech(
         SetOutcome(set_items=[("leche", 4)], not_found=["flurbos"], no_value=["pan"]),

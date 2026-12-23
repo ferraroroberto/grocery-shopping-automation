@@ -82,7 +82,7 @@ def test_audio_health_whisper_ok_when_hub_audio_health_is_ok(client, monkeypatch
         seen.append(url)
         return Response(200, {}, b'{"status": "ok", "backends": []}', url)
 
-    monkeypatch.setattr("src.net.fetch", fake_get)
+    monkeypatch.setattr("src.web.net.fetch", fake_get)
     monkeypatch.setattr(audio_router, "is_port_open", lambda *args, **kwargs: True)
     body = client.get("/api/audio/health").json()
     assert body["whisper_ok"] is True
@@ -91,7 +91,7 @@ def test_audio_health_whisper_ok_when_hub_audio_health_is_ok(client, monkeypatch
 
 
 def test_audio_health_whisper_not_ok_when_not_the_hub(client, monkeypatch):
-    monkeypatch.setattr("src.net.fetch", lambda url, timeout, allow_loopback: Response(404, {}, b"", url))
+    monkeypatch.setattr("src.web.net.fetch", lambda url, timeout, allow_loopback: Response(404, {}, b"", url))
     monkeypatch.setattr(audio_router, "is_port_open", lambda *args, **kwargs: True)
     monkeypatch.setattr(audio_router, "whisper_host_hint", lambda *args, **kwargs: "gaming")
     body = client.get("/api/audio/health").json()

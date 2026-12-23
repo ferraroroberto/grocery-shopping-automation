@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Optional
 
 from src.benchmark.paths import mappings_dir, runs_dir
-from src.data import REPO_ROOT
+from src.store.data import REPO_ROOT
 
 logger = logging.getLogger(__name__)
 

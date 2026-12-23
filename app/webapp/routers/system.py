@@ -15,12 +15,12 @@ from app.middleware import client_address, is_pc_itself, require_authenticated
 from app.static_files import BUILD_INFO
 from src import password
 from src.automation.bootstrap_session import launch_bootstrap_chrome
-from src.data import CONFIG
-from src.data import open_spreadsheet as open_spreadsheet_file
 from src.health_routes import health_router
 from src.login_lockout import LoginLockout, retry_after_header
-from src.net import local_ip
-from src.stream_tickets import TICKETS, TicketStoreFull, is_stream_path
+from src.store.data import CONFIG
+from src.store.data import open_spreadsheet as open_spreadsheet_file
+from src.web.net import local_ip
+from src.web.stream_tickets import TICKETS, TicketStoreFull, is_stream_path
 from src.webapp_config import WebappConfig, append_auth_token
 
 router = APIRouter()

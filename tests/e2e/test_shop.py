@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-import src.data as data
+import src.store.data as data
 from tests.e2e._geometry import (
     assert_min_target,
     assert_no_horizontal_overflow,

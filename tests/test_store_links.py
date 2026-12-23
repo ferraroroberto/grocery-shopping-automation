@@ -14,10 +14,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import src.data as data
+import src.store.data as data
 import src.store_links as store_links
-from src.automation.grocery_reader import read_cart_items
-from src.data import (
+from src.automation.orders.grocery_reader import read_cart_items
+from src.store.data import (
     COLUMNS,
     SpreadsheetLockedError,
     load_inventory_data,

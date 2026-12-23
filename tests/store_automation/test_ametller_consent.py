@@ -1,6 +1,6 @@
 """Unit tests for the Ametller Didomi consent-notice dismissal (issue #143)."""
 
-from src.automation import ametller
+from src.automation.stores import ametller
 
 
 class FakeLocator:

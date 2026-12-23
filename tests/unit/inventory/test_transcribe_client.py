@@ -5,9 +5,9 @@ import subprocess
 
 import pytest
 
-from src.hub_client import hub_headers
 from src.no_window import NO_WINDOW
-from src.transcribe_client import transcode_to_wav, transcribe
+from src.voice.hub_client import hub_headers
+from src.voice.transcribe_client import transcode_to_wav, transcribe
 
 _FFMPEG = shutil.which("ffmpeg")
 
@@ -33,7 +33,7 @@ class TestTranscribeModelField:
             captured["data"] = data
             return _Resp()
 
-        monkeypatch.setattr("src.transcribe_client.pooled_request", fake_post)
+        monkeypatch.setattr("src.voice.transcribe_client.pooled_request", fake_post)
         out = transcribe(b"x", whisper_url="http://hub:8000", feature="audio-transcribe")
         assert out == "hola"
         assert captured["headers"] == hub_headers("audio-transcribe")
@@ -48,7 +48,7 @@ class TestTranscribeModelField:
             captured["data"] = data
             return _Resp()
 
-        monkeypatch.setattr("src.transcribe_client.pooled_request", fake_post)
+        monkeypatch.setattr("src.voice.transcribe_client.pooled_request", fake_post)
         transcribe(
             b"x", whisper_url="http://w:8090", feature="audio-transcribe", model="whisper-large-v3-turbo"
         )

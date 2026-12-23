@@ -2,8 +2,8 @@
 
 import pandas as pd
 
-import src.data as data
-from src.data import COLUMNS, load_inventory_data, save_inventory_data
+import src.store.data as data
+from src.store.data import COLUMNS, load_inventory_data, save_inventory_data
 
 
 def _count_parses(monkeypatch) -> list:

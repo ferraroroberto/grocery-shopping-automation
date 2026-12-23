@@ -3,7 +3,7 @@ stop sequence every launcher that spawns it — the tray (``app/tray/manager.py`
 the named-tunnel launcher (``scripts/run_named_tunnel.py``) and the manual
 ``scripts/webapp.bat`` (through :func:`main`) — needs the same way. Each caller keeps
 its own spawn call (different cwd/env/stdout handling) and adopt-or-spawn policy;
-where it listens is the bind ``src.certs.resolve_webapp_bind`` returns.
+where it listens is the bind ``src.web.certs.resolve_webapp_bind`` returns.
 """
 
 from __future__ import annotations
@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from src.certs import BIND_STATE_ENV, PROJECT_ROOT, resolve_webapp_bind
 from src.remote_bind import Bind
+from src.web.certs import BIND_STATE_ENV, PROJECT_ROOT, resolve_webapp_bind
 from src.webapp_config import load_webapp_config
 
 logger = logging.getLogger(__name__)

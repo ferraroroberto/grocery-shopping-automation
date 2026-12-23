@@ -9,10 +9,15 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-import src.data as data
-from src.automation import grocery_reader
+import src.store.data as data
 from src.automation.models import Fallback
-from src.data import COLUMNS, FALLBACK_SUPER_COLUMN, FALLBACK_URL_COLUMN, fallback_pair
+from src.automation.orders import grocery_reader
+from src.store.data import (
+    COLUMNS,
+    FALLBACK_SUPER_COLUMN,
+    FALLBACK_URL_COLUMN,
+    fallback_pair,
+)
 from tests.test_store_links import BURGUER, PAVO
 
 CF_PRODUCT = "https://www.carrefour.es/supermercado/pavo-fileteado/R-FIX-pavo/p"

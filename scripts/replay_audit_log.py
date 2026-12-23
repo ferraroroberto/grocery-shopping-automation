@@ -2,7 +2,7 @@
 
 Every applied audit writes its transcript **and** the raw LLM result to
 ``audio_audit_logs/*.json``. That is a real regression corpus, so a change to the
-extraction prompt or to ``src/audit_resolve.py`` can be *measured* against past
+extraction prompt or to ``src/voice/audit_resolve.py`` can be *measured* against past
 walks instead of asserted.
 
 Two modes:
@@ -36,9 +36,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.audit_resolve import resolve_phrase  # noqa: E402
-from src.data import CONFIG, load_inventory_data  # noqa: E402
-from src.inventory_extract import ExtractionError, extract  # noqa: E402
+from src.store.data import CONFIG, load_inventory_data  # noqa: E402
+from src.voice.audit_resolve import resolve_phrase  # noqa: E402
+from src.voice.inventory_extract import ExtractionError, extract  # noqa: E402
 
 logger = logging.getLogger("replay")
 

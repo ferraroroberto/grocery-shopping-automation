@@ -15,8 +15,8 @@ from fastapi.testclient import TestClient
 import app.api as api
 import app.email_poller as email_poller
 import app.tray.manager as manager
-from src.certs import BIND_STATE_ENV
 from src.remote_bind import STATE_NO_PASSWORD, Bind
+from src.web.certs import BIND_STATE_ENV
 
 # The documented name (README "Email poller"); pinned literally so a rename is deliberate.
 FLAG = "GROCERY_EMAIL_POLLER"

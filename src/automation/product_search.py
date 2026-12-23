@@ -7,7 +7,7 @@ only *finds and ranks for display*; a human picks which candidate fills
 ``buscador``.
 
 Both stores' search mechanisms ride the logged-in shared Chrome profile
-(``src/automation/browser.py``). Ametller is not searched
+(``src/automation/stores/browser.py``). Ametller is not searched
 (its cart handler and stored items stay):
 
 * **Mercadona** — a clean Algolia-backed JSON endpoint the storefront itself
@@ -19,12 +19,12 @@ Both stores' search mechanisms ride the logged-in shared Chrome profile
   relevance-ranked.
 
 * **Carrefour** — behind Cloudflare like the cart handler
-  (:mod:`src.automation.carrefour`), so this is a real-Chrome DOM read rather than
+  (:mod:`src.automation.stores.carrefour`), so this is a real-Chrome DOM read rather than
   a direct API call: load ``https://www.carrefour.es/?query={term}`` (``query=``,
   not ``q=`` — verified live 2026-09-29) and read the results grid, whose cards
   are ``[data-test="search-grid-result"]``. Each card's ``<a data-test=
   "result-link">`` carries the ``/R-<id>/p`` product path
-  (:func:`src.automation.carrefour.product_id_from_url` extracts the id), the name
+  (:func:`src.automation.stores.carrefour.product_id_from_url` extracts the id), the name
   sits in ``[data-test="result-title"] p``, the price in ``[data-test=
   "result-current-price"]``, and the image in ``img[data-test=
   "result-picture-image"]``. The DOM → dict extraction runs in-page
@@ -53,8 +53,14 @@ from urllib.parse import quote
 from playwright.sync_api import Page
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from src.automation import carrefour  # BASE_URL + product_id_from_url
-from src.automation.browser import (
+from src.automation.search_state import (
+    REASON_ERROR,
+    REASON_SESSION,
+    REASON_TIMEOUT,
+    StoreState,
+)
+from src.automation.stores import carrefour  # BASE_URL + product_id_from_url
+from src.automation.stores.browser import (
     NavigationTimeoutError,
     ProfileBusyError,
     ProfileNotInitializedError,
@@ -62,14 +68,8 @@ from src.automation.browser import (
     goto_with_login_check,
     launch_context,
 )
-from src.automation.search_state import (
-    REASON_ERROR,
-    REASON_SESSION,
-    REASON_TIMEOUT,
-    StoreState,
-)
-from src.product_match import label as match_label
-from src.product_match import score as match_score
+from src.store.product_match import label as match_label
+from src.store.product_match import score as match_score
 
 logger = logging.getLogger("automation.product_search")
 
@@ -127,7 +127,7 @@ class Candidate:
     price_eur: Optional[float]
     thumbnail: str
     native_rank: int         # the store's own relevance position (0 = best)
-    score: float             # src.product_match.score vs the query (display aid)
+    score: float             # src.store.product_match.score vs the query (display aid)
     match: str               # "strong" | "partial" | "weak" (display label)
 
 
@@ -229,7 +229,7 @@ def search_carrefour(page: Page, query: str, limit: int) -> list[Candidate]:
     """Search Carrefour by loading its results grid in real Chrome.
 
     Carrefour sits behind Cloudflare (like the cart handler,
-    :mod:`src.automation.carrefour`), so this drives the page itself rather than
+    :mod:`src.automation.stores.carrefour`), so this drives the page itself rather than
     calling an API directly. ``query=`` (not ``q=``) is the storefront's own
     search param. An empty results grid (genuinely no matches) returns ``[]``
     rather than raising.

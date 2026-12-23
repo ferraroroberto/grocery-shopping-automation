@@ -96,10 +96,10 @@ import src.self_restart as self_restart  # noqa: E402
 # proves the handler runs swaps in its own recorder.
 self_restart.StartupCheck.start = lambda self: None  # type: ignore[method-assign]
 
-import src.data as data  # noqa: E402
-import src.gmail_config as gmail_config  # noqa: E402
+import src.settings.gmail_config as gmail_config  # noqa: E402
+import src.store.data as data  # noqa: E402
 from app.api import app  # noqa: E402
-from src.inventory_extract import ExtractionResult
+from src.voice.inventory_extract import ExtractionResult
 from tests.e2e._surface import pytest_collection_modifyitems  # noqa: E402,F401
 
 REPO_ROOT = Path(__file__).resolve().parent.parent

@@ -7,7 +7,10 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from app import email_poller
-from src.gmail_config import MAX_POLL_INTERVAL_MINUTES, MIN_POLL_INTERVAL_MINUTES
+from src.settings.gmail_config import (
+    MAX_POLL_INTERVAL_MINUTES,
+    MIN_POLL_INTERVAL_MINUTES,
+)
 
 router = APIRouter()
 

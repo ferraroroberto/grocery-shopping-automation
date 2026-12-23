@@ -1,6 +1,6 @@
 """Unit tests for the product-search display scorer (issue #87)."""
 
-from src.product_match import PARTIAL_MATCH, STRONG_MATCH, label, normalize, score
+from src.store.product_match import PARTIAL_MATCH, STRONG_MATCH, label, normalize, score
 
 
 def test_normalize_strips_accents_and_punctuation():

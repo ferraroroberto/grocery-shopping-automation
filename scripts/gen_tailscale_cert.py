@@ -1,6 +1,6 @@
 """Provision a Tailscale HTTPS certificate for this machine.
 
-Use this instead of (or to replace) src/gen_ssl_cert.py when you want browsers
+Use this instead of (or to replace) src/web/gen_ssl_cert.py when you want browsers
 to trust https://<host>.ts.net:8502 without any manual certificate
 installation on any device.
 

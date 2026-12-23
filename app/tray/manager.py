@@ -3,7 +3,7 @@
 - ``status()`` checks ``GET /healthz`` and a low-level TCP probe.
 - ``start()`` adopts an already-listening uvicorn (no second spawn) or
   spawns ``python -m app.webapp.serve --app app.api:app`` from this venv, listening
-  where the fleet bind rule says (``src.certs.resolve_webapp_bind`` over
+  where the fleet bind rule says (``src.web.certs.resolve_webapp_bind`` over
   ``src/remote_bind.py``): every interface over HTTPS once a password is set,
   this PC over HTTP until then.
 - ``stop()`` only terminates a process this manager spawned. An
@@ -28,11 +28,11 @@ from typing import Any, Dict, List, Optional
 import requests
 
 from app.tray.single_instance import cross_process_lock
-from src.certs import BIND_STATE_ENV, cert_paths, resolve_webapp_bind
-from src.net import local_ip
 from src.no_window import NEW_GROUP_NO_WINDOW, NO_WINDOW
 from src.remote_bind import DEFAULT_REMOTE_ACCESS, LOOPBACK, Bind
 from src.uvicorn_launch import build_webapp_command, stop_process
+from src.web.certs import BIND_STATE_ENV, cert_paths, resolve_webapp_bind
+from src.web.net import local_ip
 from src.webapp_config import (
     DEFAULT_PORT,
     EMAIL_POLLER_ENV,
@@ -91,7 +91,7 @@ def cert_hostname(project_root: Optional[Path] = None) -> Optional[str]:
 
     ``None`` when there is no cert pair, no ``.ts.net`` name in it, or the
     ``cryptography`` package (the generator's own dependency) is unavailable.
-    Mirrors ``facilitation-suite``'s ``src/certs.py::cert_hostname``.
+    Mirrors ``facilitation-suite``'s ``src/web/certs.py::cert_hostname``.
     """
     pair = cert_paths(project_root or PROJECT_ROOT)
     if pair is None:

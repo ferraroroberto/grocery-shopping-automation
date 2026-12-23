@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 # Single shared profile for every store. It stays at the repo root's
 # gitignored automation/chrome_user_data/, where the logged-in store sessions
 # live, rather than following this package's folder.
-USER_DATA_DIR = Path(__file__).resolve().parents[2] / "automation" / "chrome_user_data"
+USER_DATA_DIR = Path(__file__).resolve().parents[3] / "automation" / "chrome_user_data"
 
 # Chrome launch config — disable the flag that automation-aware sites sniff.
 _LAUNCH_ARGS = [

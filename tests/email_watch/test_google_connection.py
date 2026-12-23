@@ -16,11 +16,11 @@ from types import SimpleNamespace
 import pytest
 
 import app.webapp.routers.google as google_router
-import src.gmail_config as gmail_config
-from src.automation import email_check
-from src.gmail_config import MonitoredSender
+import src.settings.gmail_config as gmail_config
+from src.automation.orders import email_check
 from src.google_connection_routes import connection_payload
 from src.google_oauth import GMAIL_READONLY, build_gmail_client
+from src.settings.gmail_config import MonitoredSender
 
 # Read at import, before the suite's isolation points it at a temp folder.
 _DEFAULT_APP_TOKEN = gmail_config.APP_TOKEN_PATH

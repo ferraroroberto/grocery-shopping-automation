@@ -1,9 +1,9 @@
-"""Unit tests for src.stream_tickets: single use, path and caller binding, expiry, the cap."""
+"""Unit tests for src.web.stream_tickets: single use, path and caller binding, expiry, the cap."""
 
 import pytest
 
-from src import stream_tickets
-from src.stream_tickets import StreamTickets, TicketStoreFull, is_stream_path
+from src.web import stream_tickets
+from src.web.stream_tickets import StreamTickets, TicketStoreFull, is_stream_path
 
 STREAM = "/api/automation/events"
 

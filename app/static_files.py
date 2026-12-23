@@ -7,7 +7,7 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 
 from app.api_common import REPO_ROOT, STATIC_DIR
-from src.static_versioning import BuildInfo
+from src.web.static_versioning import BuildInfo
 
 # Build identity, computed once at import — the app restarts on every code
 # edit, so a fresh process always reflects the deployed code.
@@ -32,7 +32,7 @@ class CachingStaticFiles(StaticFiles):
     every edit.
 
     Local port of the fleet pattern (photo-ocr / voice-transcriber); see
-    ``src/static_versioning.py``.
+    ``src/web/static_versioning.py``.
     """
 
     def __init__(self, *, directory: Any, build_info: BuildInfo) -> None:

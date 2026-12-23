@@ -1,4 +1,4 @@
-"""Unit tests for the pure helpers in src.automation.email_check.
+"""Unit tests for the pure helpers in src.automation.orders.email_check.
 
 The live Gmail fetch + Telegram send path is covered by the manual
 `tests/smoke_email_check.py` script, not here — these tests cover the
@@ -11,9 +11,9 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-import src.data as data
-from src.automation import email_check
-from src.automation.email_check import (
+import src.store.data as data
+from src.automation.orders import email_check
+from src.automation.orders.email_check import (
     STORE_SUBJECTS,
     ProcessedEntry,
     _load_processed_state,
@@ -23,8 +23,8 @@ from src.automation.email_check import (
     has_problem,
     subject_matches,
 )
-from src.automation.item_matching import MatchedItem, MatchResult
-from src.gmail_config import MonitoredSender
+from src.automation.orders.item_matching import MatchedItem, MatchResult
+from src.settings.gmail_config import MonitoredSender
 
 
 def test_subject_matches_exact():
@@ -289,7 +289,7 @@ def test_check_with_every_sender_disabled_reports_no_sender(tmp_path, monkeypatc
 
 
 def test_default_purchase_logs_dir_follows_the_config_knob(tmp_path, monkeypatch):
-    # #293: the cart run writes its logs to src.data.purchase_logs_dir(), which
+    # #293: the cart run writes its logs to src.store.data.purchase_logs_dir(), which
     # honours automation.purchase_logs_dir; the email check (the poller passes no
     # override) read a hard-coded <repo>/purchase_logs, so with the knob set every
     # emailed item came back unmatched.

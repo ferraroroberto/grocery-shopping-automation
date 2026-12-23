@@ -1,6 +1,6 @@
 """One cert lookup and one bind for the tray manager, the manual launcher and the tunnel launcher,
 and one serve command builder they all share; where the app listens is the fleet rule in
-``src/remote_bind.py``, fed by ``src.certs.resolve_webapp_bind``."""
+``src/remote_bind.py``, fed by ``src.web.certs.resolve_webapp_bind``."""
 
 from pathlib import Path
 
@@ -9,8 +9,9 @@ import pytest
 import app.tray.manager as manager
 import scripts.run_named_tunnel as tunnel
 import src.uvicorn_launch as uvicorn_launch
-from src import certs, password, remote_bind
-from src.certs import (
+from src import password, remote_bind
+from src.web import certs
+from src.web.certs import (
     BIND_STATE_ENV,
     cert_dir,
     cert_paths,
@@ -59,7 +60,7 @@ def test_no_certificates_is_not_https(tmp_path):
 
 def test_every_launcher_shares_the_one_bind_and_command_builder():
     # The tray, the manual launcher and the tunnel build their serve command through
-    # one helper and take the bind from src.certs, never from a rule of their own.
+    # one helper and take the bind from src.web.certs, never from a rule of their own.
     assert manager.resolve_webapp_bind is resolve_webapp_bind
     assert uvicorn_launch.resolve_webapp_bind is resolve_webapp_bind
     assert tunnel.loopback_bind is loopback_bind

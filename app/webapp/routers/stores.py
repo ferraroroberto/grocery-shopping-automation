@@ -25,7 +25,7 @@ from app.api_common import (
     mutate_or_error,
 )
 from src import store_links
-from src.automation.product_options import options_for_url
+from src.automation.stores.product_options import options_for_url
 from src.store_links import NoBenchmarkRunError, StoreLinkError
 
 router = APIRouter()

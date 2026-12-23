@@ -1,6 +1,6 @@
 # Household Inventory & Shopping Helper
 
-Mobile-responsive web app for managing household grocery inventory with intelligent shopping list generation and real-time purchase tracking. The primary surface is a **FastAPI + vanilla-JS PWA** served on `:8502` over an Excel-backed `src/data.py` layer.
+Mobile-responsive web app for managing household grocery inventory with intelligent shopping list generation and real-time purchase tracking. The primary surface is a **FastAPI + vanilla-JS PWA** served on `:8502` over an Excel-backed `src/store/data.py` layer.
 
 Audit current stock room-by-room (by hand or by dictating), edit target quantities, track shopping in real time, fill the supermarkets' online carts with browser automation, and compare store prices with a quality-locked benchmark.
 
@@ -30,7 +30,7 @@ Unit + FastAPI `TestClient` + a Playwright e2e that drives the real buttons. The
 
 - **Tailscale HTTPS certificate:** expires after 90 days; re-run `& .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py` (idempotent) and restart the webapp.
 - **Self-signed certificate (remote access):** with no certificate pair in the folder the app makes its own, valid 397 days; the first start within 30 days of expiry replaces it, and a phone taps **Proceed** again. A pair the app did not make is never touched.
-- **Self-signed certificate** (`src\gen_ssl_cert.py`): valid 10 years from generation; regenerate it whenever the PC's IP changes.
+- **Self-signed certificate** (`src\web\gen_ssl_cert.py`): valid 10 years from generation; regenerate it whenever the PC's IP changes.
 - **Supermarket benchmark:** the next price review is due 90 days after the latest run (the app shows *Review due* once it has passed).
 
 ## Documentation index

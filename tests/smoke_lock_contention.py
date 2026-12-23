@@ -15,7 +15,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-import src.data as data  # noqa: E402
+import src.store.data as data  # noqa: E402
 
 fixture = _REPO_ROOT / "tests" / "fixtures" / "list_test_fixture.xlsx"
 df = pd.read_excel(fixture, engine="openpyxl")

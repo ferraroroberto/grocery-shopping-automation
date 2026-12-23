@@ -296,7 +296,7 @@ in-progress run. The subprocess plumbing lives in `app/automation_runner.py`.
 ### Order-confirmation email check
 
 Supermarkets sometimes drop an item from an order (out of stock) and send a
-confirmation email listing what actually shipped. `src.automation.email_check`
+confirmation email listing what actually shipped. `src.automation.orders.email_check`
 reads that email read-only, parses its item list deterministically (no LLM),
 and matches it against the latest purchase log so a dropped item is visible.
 
@@ -307,11 +307,11 @@ and matches it against the latest purchase log so a dropped item is visible.
 - **Sender whitelist**: copy `config/gmail_config.sample.json` to gitignored
   `config/gmail_config.json` and list the sender(s) to read from (today:
   Ametller Origen, `noreply@news.ametllerorigen.cat`, and Carrefour,
-  `clientes_carrefour.es@carrefour.com`). `src/gmail_config.py`
+  `clientes_carrefour.es@carrefour.com`). `src/settings/gmail_config.py`
   wires this whitelist and the token to the vendored component, mirroring
-  `src/notify_config.py`'s shape.
+  `src/settings/notify_config.py`'s shape.
 - **Subject filtering**: the sender whitelist alone would also catch
-  promotional mail from the same address, so `src.automation.email_check`
+  promotional mail from the same address, so `src.automation.orders.email_check`
   additionally requires the subject to be *similar* (not identical — a
   difflib ratio ≥ 0.8 after stripping accents/emoji/punctuation) to the
   store's known "order prepared" subject, configured per store in
@@ -326,7 +326,7 @@ and matches it against the latest purchase log so a dropped item is visible.
   Entregado m`), so a line with `Entregado 0` counts as dropped; the email has
   no per-line prices. The Carrefour confirmation that *"Hemos recibido tu
   pedido"* carries no item list, and its subject does not match.
-- **Matching**: `src.automation.item_matching` resolves each parsed website item
+- **Matching**: `src.automation.orders.item_matching` resolves each parsed website item
   name to a purchase-log `comida` value. The website's full catalogue name
   (e.g. *"American Burger Ametller Origen 150g - 2uds."*) rarely shares
   enough characters with the short internal name (*"burguer ternera"*) for

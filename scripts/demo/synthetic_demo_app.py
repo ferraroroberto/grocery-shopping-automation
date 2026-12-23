@@ -28,8 +28,9 @@ synthetic_demo_guard.install_from_env()
 
 import httpx  # noqa: E402
 
-from src import self_restart, static_versioning  # noqa: E402
+from src import self_restart  # noqa: E402
 from src.automation.search_state import REASON_ERROR, StoreState  # noqa: E402
+from src.web import static_versioning  # noqa: E402
 
 # The startup update check runs `git fetch` (and may pull) on every app start, which is a process
 # launch and a write to the checkout; a demo does neither. The router binds the method when app.api
@@ -42,7 +43,7 @@ static_versioning._git_short_sha = lambda _repo_root: "demo"
 from app import audio_hub, email_poller, login_check_runner, subprocess_plumbing  # noqa: E402
 from app.api import app  # noqa: E402, F401  (re-exported: uvicorn serves this)
 from app.webapp.routers import audio, automation, product_search, system, voice  # noqa: E402
-from src.inventory_extract import ExtractionError, ExtractionResult  # noqa: E402
+from src.voice.inventory_extract import ExtractionError, ExtractionResult  # noqa: E402
 
 DEMO_TRANSCRIPT = "in the fridge there are two butter blocks and one apple juice, in the freezer three salmon portions"
 DEMO_LAN_IP = "192.0.2.10"        # TEST-NET-1: documentation range, never routable

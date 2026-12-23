@@ -31,12 +31,12 @@ _PAGE_LOAD_ALLOWANCE_S = 60
 def _timeout_s() -> int:
     """Profile wait-backoff schedule + one page-load allowance per store.
 
-    Derived from ``src.automation.browser``'s actual backoff schedule, rather than
+    Derived from ``src.automation.stores.browser``'s actual backoff schedule, rather than
     a literal copy of it, so a timeout here can never drift shorter than the
     schedule it is meant to cover.
     """
-    from src.automation import browser
     from src.automation.run_automation import HANDLERS
+    from src.automation.stores import browser
     return sum(browser._PROFILE_WAIT_BACKOFF_S) + _PAGE_LOAD_ALLOWANCE_S * len(HANDLERS)
 
 
