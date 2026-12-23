@@ -53,7 +53,7 @@ if (-not (Test-Path data\list.xlsx)) { Copy-Item data\list.example.xlsx data\lis
 ```
 
 - **Check:** `Test-Path data\list.xlsx` prints `True`.
-- **If it fails:** confirm you are in the repo root. The columns a list of your own needs: [configuration.md](configuration.md#-data-format).
+- **If it fails:** confirm you are in the repo root. The columns a list of your own needs: [configuration.md](running/configuration.md#-data-format).
 
 ## 6. Start the app
 
@@ -75,7 +75,7 @@ curl.exe -s http://127.0.0.1:8502/api/inventory
 Then open `http://127.0.0.1:8502` in a browser.
 
 - **Check:** the reply is JSON that starts with `{"app":` and the page shows the items.
-- **If it fails:** `Inventory file is missing or does not contain the configured columns.` means step 5 did not happen or a column is missing. More symptoms: [troubleshooting.md](troubleshooting.md).
+- **If it fails:** `Inventory file is missing or does not contain the configured columns.` means step 5 did not happen or a column is missing. More symptoms: [troubleshooting.md](running/troubleshooting.md).
 
 ## 8. Optional: log in to the supermarkets (human)
 
@@ -99,18 +99,18 @@ The microphone on a phone needs HTTPS, and the app opens to other devices once a
 Then restart the app with `.\tray.bat --restart` (see the [restart matrix](quick-reference.md#restart-matrix)) and open `https://<host>.ts.net:8502` on the phone.
 
 - **Check:** Settings → Security shows **Remote access: On**, and the phone opens the page (with no certificate warning when the Tailscale certificate is in `certificates\`).
-- **If it fails:** the script names what Tailscale refused. The self-signed alternative, the firewall rule, remote access and the token that protects it: [running-and-access.md](running-and-access.md#https-setup-required-for-microphone-access-on-mobile).
+- **If it fails:** the script names what Tailscale refused. The self-signed alternative, the firewall rule, remote access and the token that protects it: [running-and-access.md](running/running-and-access.md#https-setup-required-for-microphone-access-on-mobile).
 
 ## 10. Optional: Google sign-in for the email check (human)
 
-Needed only to read order-confirmation emails. It uses the fleet's shared Google OAuth client file, which has to be in place first: [configuration.md](configuration.md#connecting-to-google). Run once; it opens Google's sign-in in a browser.
+Needed only to read order-confirmation emails. It uses the fleet's shared Google OAuth client file, which has to be in place first: [configuration.md](running/configuration.md#connecting-to-google). Run once; it opens Google's sign-in in a browser.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m src.google_oauth --token auth\google\gmail_token.json --scope gmail.readonly
 ```
 
 - **Check:** `Test-Path auth\google\gmail_token.json` prints `True`, and **Settings → Google** shows **Gmail** as connected.
-- **If it fails:** read the command's message; a missing client file is the usual cause. Which senders are watched is set up afterwards: [configuration.md](configuration.md#read-only-gmail-order-confirmation-check).
+- **If it fails:** read the command's message; a missing client file is the usual cause. Which senders are watched is set up afterwards: [configuration.md](running/configuration.md#read-only-gmail-order-confirmation-check).
 
 ## For an agent
 

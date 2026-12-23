@@ -323,7 +323,7 @@ def _page(
   <ul class="facts">{_facts(notes.get('caveats', []))}</ul>
 </section>''' if notes.get('caveats') else ''}
 
-<footer class="sub">Method: quality tiers (brand-locked; spec-locked deli, meat, fish and eggs; key-spec pantry; commodity) and pro-rata monthly costs. Re-run with <code>/supermarket-benchmark</code>; the method is in <code>docs/supermarket-benchmark.md</code>.</footer>
+<footer class="sub">Method: quality tiers (brand-locked; spec-locked deli, meat, fish and eggs; key-spec pantry; commodity) and pro-rata monthly costs. Re-run with <code>/supermarket-benchmark</code>; the method is in <code>docs/shopping/supermarket-benchmark.md</code>.</footer>
 </main>
 """
 

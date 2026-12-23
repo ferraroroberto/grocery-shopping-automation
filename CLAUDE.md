@@ -23,24 +23,24 @@ Household grocery inventory + shopping list web app, backed by an Excel file. Pr
 ## CI expectations
 - No hosted workflow. The Mac nightly is the one CI: project-scaffolding's `nightly-mac` run reads `[ci.nightly]` in `.fleet.toml`, builds a fresh `.venv` from `requirements.txt` with only the committed `config/*.sample.*` seeded, then runs the unit tests (without `windows_only`), the e2e suite on WebKit and an iOS Simulator Safari smoke. It runs when `main` has moved since the last green night, and every Sunday.
 - The nightly is **advisory, not a merge gate**, so `/issue-finish` has no CI run to wait on. A red night opens a `main's nightly gate is red` issue here, which the next green night closes.
-- The local gate is the contract, and the only cover for `windows_only` tests, Chromium and the ratchets: `& .\scripts\verify-before-ship.ps1` = `pytest` (unit, then e2e routed by the diff) then the ratchets below and the runtime-write and usage-track checks (every stage: [`docs/testing.md`](docs/testing.md)). Each ratchet is a vendored script with a `.fleet.toml` table and a `.ratchets/<name>.json` baseline, called only through `python -m scripts.<name>_ratchet_gate` unless `docs/testing.md` says otherwise; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`.
-  - `[static_ratchet]`: `docs/static-ratchet.md`. Needs Node and ruff in the `.venv`.
-  - `[comment_ratchet]`: `docs/comment-ratchet.md`.
-  - `[docs_ratchet]`: `docs/docs-ratchet.md`.
-  - `[structure_ratchet]`: `docs/structure-ratchet.md`. Where new code goes: `docs/layout.md`; a new root folder needs a line there plus an `extra_roots` entry.
-  - `[instruction_ratchet]`: `docs/instruction-ratchet.md`.
-  - `[doc_refs_ratchet]`: `docs/doc-refs-ratchet.md`.
-  - `[dead_code_ratchet]`: `docs/dead-code-ratchet.md`.
-  - `[conventions_ratchet]`: `docs/conventions-ratchet.md`. The rule list and the `must_use` helper routing live in the table; `secret-compare` and `git-wrapper` stay off because the repo has no helper to route through.
-  - `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`.
-  - `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
-  - `[ux_surface_ratchet]`: `docs/ux-surface-ratchet.md`.
-  - `[design_lint_ratchet]`: `docs/design-lint-ratchet.md`.
-  - `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`.
-  - `[windows_only_ratchet]`: `docs/windows-only-ratchet.md`.
-  - `[probe_fake_ratchet]`: `docs/probe-fake-ratchet.md`. A `MAC_NIGHTLY: unverified` line goes into the finish report as unverified.
-  - `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`. `LICENSE` is excluded.
-  - `[glossary_ratchet]`: `docs/glossary-ratchet.md`.
+- The local gate is the contract, and the only cover for `windows_only` tests, Chromium and the ratchets: `& .\scripts\verify-before-ship.ps1` = `pytest` (unit, then e2e routed by the diff) then the ratchets below and the runtime-write and usage-track checks (every stage: [`docs/running/testing.md`](docs/running/testing.md)). Each ratchet is a vendored script with a `.fleet.toml` table and a `.ratchets/<name>.json` baseline, called only through `python -m scripts.<name>_ratchet_gate` unless `docs/running/testing.md` says otherwise; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`.
+  - `[static_ratchet]`: `docs/ratchets/code/static-ratchet.md`. Needs Node and ruff in the `.venv`.
+  - `[comment_ratchet]`: `docs/ratchets/code/comment-ratchet.md`.
+  - `[docs_ratchet]`: `docs/ratchets/writing/docs-ratchet.md`.
+  - `[structure_ratchet]`: `docs/ratchets/code/structure-ratchet.md`. Where new code goes: `docs/layout.md`; a new root folder needs a line there plus an `extra_roots` entry.
+  - `[instruction_ratchet]`: `docs/ratchets/writing/instruction-ratchet.md`.
+  - `[doc_refs_ratchet]`: `docs/ratchets/writing/doc-refs-ratchet.md`.
+  - `[dead_code_ratchet]`: `docs/ratchets/code/dead-code-ratchet.md`.
+  - `[conventions_ratchet]`: `docs/ratchets/code/conventions-ratchet.md`. The rule list and the `must_use` helper routing live in the table; `secret-compare` and `git-wrapper` stay off because the repo has no helper to route through.
+  - `[runtime_write_ratchet]`: `docs/ratchets/safety/runtime-write-ratchet.md`.
+  - `[usage_track_ratchet]`: `docs/ratchets/web/usage-track-ratchet.md`.
+  - `[ux_surface_ratchet]`: `docs/ratchets/web/ux-surface-ratchet.md`.
+  - `[design_lint_ratchet]`: `docs/ratchets/web/design-lint-ratchet.md`.
+  - `[request_budget_ratchet]`: `docs/ratchets/web/request-budget-ratchet.md`.
+  - `[windows_only_ratchet]`: `docs/ratchets/testing/windows-only-ratchet.md`.
+  - `[probe_fake_ratchet]`: `docs/ratchets/testing/probe-fake-ratchet.md`. A `MAC_NIGHTLY: unverified` line goes into the finish report as unverified.
+  - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`. `LICENSE` is excluded.
+  - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
 - Tests never read live state (Gmail config, processed state, the real spreadsheet); the `smoke_*.py` / `automation_smoke_*.py` scripts drive real stores and stay out of the gate and the nightly.
 
 ## Naming

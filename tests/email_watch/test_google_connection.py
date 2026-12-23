@@ -208,6 +208,6 @@ def test_old_token_row_goes_once_the_consent_has_been_run(client, tokens, monkey
 
 def test_the_documented_consent_command_is_the_one_settings_shows():
     repo = Path(__file__).resolve().parents[2]
-    assert google_router.CONSENT_COMMAND in (repo / "docs" / "configuration.md").read_text(encoding="utf-8")
+    assert google_router.CONSENT_COMMAND in (repo / "docs" / "running" / "configuration.md").read_text(encoding="utf-8")
     token_arg = google_router.CONSENT_COMMAND.split("--token ")[1].split()[0]
     assert repo.joinpath(*token_arg.split("\\")) == _DEFAULT_APP_TOKEN

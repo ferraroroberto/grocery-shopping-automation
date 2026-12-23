@@ -205,7 +205,7 @@ def _check_google_connection_row(page):
 
 
 def _check_copy_link_falls_back_without_a_secure_context(page):
-    """The documented plain-HTTP LAN access (docs/running-and-access.md)
+    """The documented plain-HTTP LAN access (docs/running/running-and-access.md)
     has no secure context, so `navigator.clipboard` is undefined there and
     "Copy link" used to throw unhandled with nothing on screen, instead of
     falling back to a selected textarea + `execCommand('copy')` the way

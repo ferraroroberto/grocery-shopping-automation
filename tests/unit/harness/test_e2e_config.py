@@ -28,7 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
         ("tests/conftest.py", "full"),
         ("tests/fixtures/list_test_fixture.xlsx", "full"),
         ("tests/api/webapp/test_api.py", "skip"),
-        ("docs/testing.md", "skip"),
+        ("docs/running/testing.md", "skip"),
         ("README.md", "skip"),
         (".fleet.toml", "full"),  # unclassified: the table never judges its own change
         ("requirements.txt", "full"),

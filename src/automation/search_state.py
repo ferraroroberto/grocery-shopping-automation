@@ -12,7 +12,7 @@ only place either is spelled out:
   settles one that never reached an ending once the run is over.
 
 The status route, the PWA and the child process all read these types, so a client
-never compares a state string of its own. ``docs/product-search-state.md`` has the
+never compares a state string of its own. ``docs/shopping/product-search-state.md`` has the
 state tables and the rule for readers.
 """
 

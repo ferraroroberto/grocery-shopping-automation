@@ -16,7 +16,7 @@ How it works once it runs (processes, ports, where state lives, what to restart 
 & .\.venv\Scripts\python.exe -m pytest
 ```
 
-Unit + FastAPI `TestClient` + a Playwright e2e that drives the real buttons. The whole pre-ship gate is `& .\scripts\verify-before-ship.ps1`; every stage is described in [docs/testing.md](docs/testing.md). Where new code goes, and what the structure ratchet holds: [docs/layout.md](docs/layout.md).
+Unit + FastAPI `TestClient` + a Playwright e2e that drives the real buttons. The whole pre-ship gate is `& .\scripts\verify-before-ship.ps1`; every stage is described in [docs/running/testing.md](docs/running/testing.md). Where new code goes, and what the structure ratchet holds: [docs/layout.md](docs/layout.md).
 
 ## Typical workflow
 
@@ -39,20 +39,20 @@ Unit + FastAPI `TestClient` + a Playwright e2e that drives the real buttons. The
 |---|---|
 | Start here: install and first run, step by step | [docs/start-here.md](docs/start-here.md) |
 | Quick reference: processes, ports, state, restart matrix | [docs/quick-reference.md](docs/quick-reference.md) |
-| Launch, icons, Tailscale + Cloudflare access, phone access, HTTPS certificates, the design-review demo instance | [docs/running-and-access.md](docs/running-and-access.md) |
-| The PWA: tabs, header, Settings, item sheet | [docs/pwa-overview.md](docs/pwa-overview.md) |
+| Launch, icons, Tailscale + Cloudflare access, phone access, HTTPS certificates, the design-review demo instance | [docs/running/running-and-access.md](docs/running/running-and-access.md) |
+| The PWA: tabs, header, Settings, item sheet | [docs/running/pwa-overview.md](docs/running/pwa-overview.md) |
 | UX surface map: every tab, view, sheet, dialog, Settings row and state, with a diagram per area; `python -m fleet_ratchets.ux_surface_map` writes it as a readable page (git-ignored) | [docs/ux-surfaces.yaml](docs/ux-surfaces.yaml) |
-| Audit: manual counts and the voice audit | [docs/audit.md](docs/audit.md) |
-| Items: editing, adding, finding a store product | [docs/items.md](docs/items.md) |
-| Prices: choosing each item's store with the benchmark | [docs/prices.md](docs/prices.md) |
-| Shop: the Carts card, fill history, the list | [docs/shopping.md](docs/shopping.md) |
-| The cart-fill run's declared states: stopped, failed, dry run, missing | [docs/cart-fill-run-state.md](docs/cart-fill-run-state.md) |
-| The product search's declared states: run and per-store | [docs/product-search-state.md](docs/product-search-state.md) |
-| Cart automation: logins, cart modes, the cart guard | [docs/browser-automation.md](docs/browser-automation.md), [docs/browser-automation-build.md](docs/browser-automation-build.md), [src/automation/README.md](src/automation/README.md) |
-| Supermarket benchmark, per-store links, the store API, overrides | [docs/benchmark-and-store-links.md](docs/benchmark-and-store-links.md), [docs/supermarket-benchmark.md](docs/supermarket-benchmark.md) |
-| Home Assistant voice commands: the request/response contract, intents, auth, busy and error replies | [docs/voice-commands.md](docs/voice-commands.md) |
-| Config (`src/config.json`), usage log, Telegram, Gmail check, spreadsheet columns | [docs/configuration.md](docs/configuration.md) |
-| Repository layout | [docs/project-structure.md](docs/project-structure.md) |
-| Tests and the gate | [docs/testing.md](docs/testing.md) |
-| Troubleshooting | [docs/troubleshooting.md](docs/troubleshooting.md) |
+| Audit: manual counts and the voice audit | [docs/running/audit.md](docs/running/audit.md) |
+| Items: editing, adding, finding a store product | [docs/shopping/items.md](docs/shopping/items.md) |
+| Prices: choosing each item's store with the benchmark | [docs/shopping/prices.md](docs/shopping/prices.md) |
+| Shop: the Carts card, fill history, the list | [docs/shopping/shopping.md](docs/shopping/shopping.md) |
+| The cart-fill run's declared states: stopped, failed, dry run, missing | [docs/browser/cart-fill-run-state.md](docs/browser/cart-fill-run-state.md) |
+| The product search's declared states: run and per-store | [docs/shopping/product-search-state.md](docs/shopping/product-search-state.md) |
+| Cart automation: logins, cart modes, the cart guard | [docs/browser/browser-automation.md](docs/browser/browser-automation.md), [docs/browser/browser-automation-build.md](docs/browser/browser-automation-build.md), [src/automation/README.md](src/automation/README.md) |
+| Supermarket benchmark, per-store links, the store API, overrides | [docs/shopping/benchmark-and-store-links.md](docs/shopping/benchmark-and-store-links.md), [docs/shopping/supermarket-benchmark.md](docs/shopping/supermarket-benchmark.md) |
+| Home Assistant voice commands: the request/response contract, intents, auth, busy and error replies | [docs/shopping/voice-commands.md](docs/shopping/voice-commands.md) |
+| Config (`src/config.json`), usage log, Telegram, Gmail check, spreadsheet columns | [docs/running/configuration.md](docs/running/configuration.md) |
+| Repository layout | [docs/running/project-structure.md](docs/running/project-structure.md) |
+| Tests and the gate | [docs/running/testing.md](docs/running/testing.md) |
+| Troubleshooting | [docs/running/troubleshooting.md](docs/running/troubleshooting.md) |
 | Architecture diagram | [docs/architecture.mmd](docs/architecture.mmd) |

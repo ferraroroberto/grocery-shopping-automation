@@ -10,7 +10,7 @@ exit code. The exit code alone cannot say which ending it was: a run stopped by
 the user (``Popen.terminate()`` on Windows), an uncaught crash and "some item is
 not in the cart" all leave ``1``.
 
-See ``docs/cart-fill-run-state.md`` for the state table and the rule for readers.
+See ``docs/browser/cart-fill-run-state.md`` for the state table and the rule for readers.
 """
 
 from __future__ import annotations

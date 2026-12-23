@@ -5,7 +5,7 @@ description: 'Re-run the quality-locked supermarket price benchmark (issue #145)
 
 # supermarket-benchmark
 
-Answers: *is our Mercadona + Ametller split still the cheapest way to buy this household's groceries **without dropping quality**, or should we consolidate / re-split?* Methodology and schemas: `docs/supermarket-benchmark.md`. Everything under `benchmark_runs/` is gitignored (the repo is public).
+Answers: *is our Mercadona + Ametller split still the cheapest way to buy this household's groceries **without dropping quality**, or should we consolidate / re-split?* Methodology and schemas: `docs/shopping/supermarket-benchmark.md`. Everything under `benchmark_runs/` is gitignored (the repo is public).
 
 **Roles.** The orchestrator (this session) owns the basket review, the spec decisions, blocked-store recovery, the scoring review and the recommendation. Store research is the one delegated part: each store is an independent, self-contained pricing task with a fixed prompt and a validator-checked output, so it runs as one worker per store at the `easy` tier (`fleet-config`'s `docs/model-tiers.md`), concurrently where the host allows. If the host cannot launch workers, run the stores one after another in this session with the same prompt.
 
