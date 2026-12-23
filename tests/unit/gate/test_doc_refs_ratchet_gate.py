@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import doc_refs_ratchet_gate as gate
+from scripts.gates import doc_refs_ratchet_gate as gate
 from tests.unit.gate._ratchet_gate_contract import (
     assert_exit_code_contract,
     assert_gate_calls_wrapper,

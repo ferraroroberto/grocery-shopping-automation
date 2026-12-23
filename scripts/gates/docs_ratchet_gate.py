@@ -1,6 +1,6 @@
 r"""The gate's docs-ratchet stage: run the vendored script, map its exit code.
 
-    & .\.venv\Scripts\python.exe -m scripts.docs_ratchet_gate
+    & .\.venv\Scripts\python.exe -m scripts.gates.docs_ratchet_gate
 
 `scripts/docs_ratchet.py` (vendored, never edited here) exits 0 on a pass (or
 when `[docs_ratchet]` is not enabled), 1 when a README byte budget or a doc's
@@ -18,7 +18,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from scripts.static_ratchet_gate import (
+from scripts.gates.static_ratchet_gate import (
     EXIT_CONFIG,
     EXIT_NEW,
     EXIT_NOT_CONFIRMED,

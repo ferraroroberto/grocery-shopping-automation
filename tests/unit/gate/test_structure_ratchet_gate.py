@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import structure_ratchet_gate as gate
+from scripts.gates import structure_ratchet_gate as gate
 from tests.unit.gate._ratchet_gate_contract import (
     assert_exit_code_contract,
     fake_ratchet_script,
@@ -46,7 +46,7 @@ def test_the_pre_ship_gate_calls_the_wrapper_not_the_script() -> None:
     stages = [line for line in gate_ps1.splitlines() if line.lstrip().startswith("Invoke-Stage")]
     structure = [line for line in stages if "structure_ratchet" in line]
     assert len(structure) == 1
-    assert "-m scripts.structure_ratchet_gate" in structure[0]
+    assert "-m scripts.gates.structure_ratchet_gate" in structure[0]
     assert "structure_ratchet.py" not in structure[0]
 
 

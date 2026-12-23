@@ -49,10 +49,10 @@ The command writes the PWA files under `app/webapp/static/`, `assets/tray/grocer
 
 ## Design-review demo instance
 
-`scripts/design_review_synthetic.py` boots a throwaway copy of this checkout on **invented data** (a temp workbook and two benchmark runs, made-up products and `demo.invalid` links) so the design review and the redesign can click through every tab, mode and dialog without touching the household's list. It is what fleet-config's `design_review measure grocery-shopping-automation --synthetic` runs (declared in `.fleet.toml` under `[design.review.synthetic]`); to look at it yourself:
+`scripts/demo/design_review_synthetic.py` boots a throwaway copy of this checkout on **invented data** (a temp workbook and two benchmark runs, made-up products and `demo.invalid` links) so the design review and the redesign can click through every tab, mode and dialog without touching the household's list. It is what fleet-config's `design_review measure grocery-shopping-automation --synthetic` runs (declared in `.fleet.toml` under `[design.review.synthetic]`); to look at it yourself:
 
 ```powershell
-& .\.venv\Scripts\python.exe scripts\design_review_synthetic.py   # prints ROOT= and URL=; stops (and deletes its temp tree) when stdin closes
+& .\.venv\Scripts\python.exe scripts\demo\design_review_synthetic.py   # prints ROOT= and URL=; stops (and deletes its temp tree) when stdin closes
 ```
 
 Nothing real is reachable from it: the copy leaves out the gitignored real data, `config` points at the temp tree and at a closed port, the cart automation, product search, store logins, Chrome launch, "open spreadsheet", the email poll, the voice transcriber, whisper and the LLM hub are all replaced by invented answers (`synthetic_demo_app.py`), and a runtime audit-hook guard (`synthetic_demo_guard.py`) refuses any process launch, non-loopback or real-service connection, open of the real data, or write outside the temp tree, logging it to `<root>/guard.log`. It copies the working tree (tracked and untracked-unignored files), so a redesign in progress is what gets walked. `tests/unit/webapp/test_design_review_synthetic.py` boots it and proves all of the above, with a canary file standing in for the real spreadsheet.

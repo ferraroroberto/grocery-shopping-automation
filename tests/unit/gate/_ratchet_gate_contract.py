@@ -43,7 +43,7 @@ def assert_gate_calls_wrapper(repo_root: Path, name: str) -> None:
     stages = [line for line in gate_ps1.splitlines() if line.lstrip().startswith("Invoke-Stage")]
     matching = [line for line in stages if f"{name}_ratchet" in line]
     assert len(matching) == 1
-    assert f"-m scripts.{name}_ratchet_gate" in matching[0]
+    assert f"-m scripts.gates.{name}_ratchet_gate" in matching[0]
     assert f"{name}_ratchet.py" not in matching[0]
 
 

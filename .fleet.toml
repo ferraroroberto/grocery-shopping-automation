@@ -52,7 +52,7 @@ security-settings = { src = "app/webapp/static/_vendored/security-settings", sha
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.static_ratchet through
-# scripts/static_ratchet_gate.py: a duplicate block (jscpd via npx, Python and JS), an
+# scripts/gates/static_ratchet_gate.py: a duplicate block (jscpd via npx, Python and JS), an
 # unused import/variable (ruff F401,F841) or a likely-bug or security pattern (the curated
 # ruff B and S families, S113 included) that is not in .ratchets/static.json
 # fails. Needs Node and ruff in the gate's venv; a detector that cannot run exits 3,
@@ -92,7 +92,7 @@ ruff_rules = ["B002", "B003", "B004", "B005", "B006", "B012", "B015", "B016", "B
 
 # [docs_ratchet] -- the scaffold's baseline-and-ratchet docs stage. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.docs_ratchet through
-# scripts/docs_ratchet_gate.py: README.md past 40 KiB or past its baselined size,
+# scripts/gates/docs_ratchet_gate.py: README.md past 40 KiB or past its baselined size,
 # or a new issue reference, dated heading or changelog heading in README.md or
 # docs/**/*.md beyond .ratchets/docs.json, fails. A scan that cannot
 # complete exits 3, which fails the gate. Docs state the present-tense why;
@@ -106,7 +106,7 @@ include  = ["README.md", "docs/", "src/automation/README.md"]
 
 # [comment_ratchet] -- the scaffold's no-history-comments ratchet (fleet-config
 # issue #340's audit bucket). The gate (scripts/verify-before-ship.ps1) runs
-# fleet_ratchets.comment_ratchet through scripts/comment_ratchet_gate.py: a file
+# fleet_ratchets.comment_ratchet through scripts/gates/comment_ratchet_gate.py: a file
 # whose count of `#NNN` issue references inside comments rises above
 # .ratchets/comment.json fails. Existing debt is baselined so it never
 # blocks; it just cannot grow. A scan that cannot complete exits 3, which
@@ -121,7 +121,7 @@ docstrings = true
 
 # [structure_ratchet] -- the scaffold's baseline-and-ratchet structure stage. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.structure_ratchet through
-# scripts/structure_ratchet_gate.py: a file over 1,000 lines, a Python/JS function over
+# scripts/gates/structure_ratchet_gate.py: a file over 1,000 lines, a Python/JS function over
 # 100 lines, a directory over 40 modules, a `src` module importing `app`, or a root
 # folder outside the declared `shape` + `extra_roots` above fails, beyond
 # .ratchets/structure.json. Existing offenders are baselined at today's size and
@@ -134,7 +134,7 @@ baseline = ".ratchets/structure.json"
 # [instruction_ratchet] -- the scaffold's baseline-and-ratchet instruction stage: the weekly
 # prompt audit's deterministic rules over CLAUDE.md, AGENTS.md and the skill files. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.instruction_ratchet through
-# scripts/instruction_ratchet_gate.py: a rule count above .ratchets/instruction.json,
+# scripts/gates/instruction_ratchet_gate.py: a rule count above .ratchets/instruction.json,
 # or an instruction file past its size cap, fails. Existing hits are baselined and cannot
 # grow. A file that cannot be linted exits 3, which fails the gate. Procedure + limits:
 # project-scaffolding docs/instruction-ratchet.md. ci_expectations, agents_pointer, the 120-line
@@ -149,7 +149,7 @@ repeated_text_words = 12
 
 # [doc_refs_ratchet] -- the scaffold's baseline-and-ratchet doc-references stage. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.doc_refs_ratchet through
-# scripts/doc_refs_ratchet_gate.py: a repo path, `python -m` module, relative link or loopback
+# scripts/gates/doc_refs_ratchet_gate.py: a repo path, `python -m` module, relative link or loopback
 # port named in README.md, CLAUDE.md or docs/**/*.md that does not exist, beyond
 # .ratchets/doc-refs.json, fails. A scan that cannot complete exits 3, which fails the
 # gate. allow_refs lists the other services' ports the docs name on purpose. Procedure +
@@ -164,7 +164,7 @@ allow_refs = [":8000", ":8443"]
 
 # [dead_code_ratchet] -- the scaffold's baseline-and-ratchet dead-code stage. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.dead_code_ratchet through
-# scripts/dead_code_ratchet_gate.py: a Python function, class or method that nothing in the
+# scripts/gates/dead_code_ratchet_gate.py: a Python function, class or method that nothing in the
 # tracked tree references, beyond .ratchets/dead-code.json, fails. Route handlers,
 # tests, dunders and decorated hooks are entry points; the vendored copies above are read
 # for references but never reported. A tree that cannot be parsed exits 3, which fails the
@@ -175,7 +175,7 @@ baseline = ".ratchets/dead-code.json"
 
 # [conventions_ratchet] -- the scaffold's baseline-and-ratchet conventions stage: fleet
 # conventions held as stdlib `ast` rules. The gate (scripts/verify-before-ship.ps1) runs
-# fleet_ratchets.conventions_ratchet through scripts/conventions_ratchet_gate.py: a file whose
+# fleet_ratchets.conventions_ratchet through scripts/gates/conventions_ratchet_gate.py: a file whose
 # hit count for an enabled rule rises above .ratchets/conventions.json fails.
 # Existing hits are baselined and cannot grow. A tree that cannot be parsed exits 3, which
 # fails the gate. Enabled: no-window (a Windows app that spawns subprocesses),
@@ -488,7 +488,7 @@ synthetic = false
 command = ["-m", "pytest", "tests/e2e"]
 
 # --- the synthetic instance (#251) ---------------------------------------
-# scripts/design_review_synthetic.py boots a throwaway copy of this checkout on
+# scripts/demo/design_review_synthetic.py boots a throwaway copy of this checkout on
 # invented data (a temp workbook and benchmark runs), with every store, cart,
 # Chrome, email, whisper and hub side effect stubbed and guarded -- see that
 # script's docstring. Because nothing real is reachable, its no_go lists only
@@ -499,7 +499,7 @@ command = ["-m", "pytest", "tests/e2e"]
 # logins are stubbed and walkable here. Product-search results are not
 # reached: the walk never types, and the search needs text.
 [design.review.synthetic]
-command = ["scripts/design_review_synthetic.py"]
+command = ["scripts/demo/design_review_synthetic.py"]
 startup_timeout_s = 180
 no_go = [
     ".detail-save-btn",                       # every dialog's Save/Apply

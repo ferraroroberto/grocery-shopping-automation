@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from scripts import comment_ratchet_gate as gate
-from scripts.static_ratchet_gate import subprocess as ratchet_subprocess
+from scripts.gates import comment_ratchet_gate as gate
+from scripts.gates.static_ratchet_gate import subprocess as ratchet_subprocess
 from tests.unit.gate._ratchet_gate_contract import (
     assert_exit_code_contract,
     fake_ratchet_script,
@@ -62,7 +62,7 @@ def test_the_pre_ship_gate_calls_the_wrapper_not_the_script() -> None:
     stages = [line for line in gate_ps1.splitlines() if line.lstrip().startswith("Invoke-Stage")]
     comment = [line for line in stages if "comment_ratchet" in line]
     assert len(comment) == 1
-    assert "-m scripts.comment_ratchet_gate" in comment[0]
+    assert "-m scripts.gates.comment_ratchet_gate" in comment[0]
     assert "comment_ratchet.py" not in comment[0]
 
 

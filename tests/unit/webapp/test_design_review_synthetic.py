@@ -1,6 +1,6 @@
 """The design-review demo instance (#251): invented data, no side effect, the real spreadsheet untouched.
 
-Boots ``scripts/design_review_synthetic.py`` as the design-review walk does (a
+Boots ``scripts/demo/design_review_synthetic.py`` as the design-review walk does (a
 subprocess that prints ``URL=`` and exits when its stdin closes) and drives every
 route that could reach the outside world. A canary file stands in for the real
 spreadsheet: it is declared protected, so a read *or* write of it is refused and
@@ -26,12 +26,12 @@ from typing import Any, Callable, Optional
 
 import pytest
 
-from scripts import synthetic_demo_data as demo_data
-from scripts import synthetic_demo_guard as guard
+from scripts.demo import synthetic_demo_data as demo_data
+from scripts.demo import synthetic_demo_guard as guard
 from src.no_window import NO_WINDOW
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SCRIPT = REPO_ROOT / "scripts" / "design_review_synthetic.py"
+SCRIPT = REPO_ROOT / "scripts" / "demo" / "design_review_synthetic.py"
 # Household product names from the real list that must never appear in the demo (checked as substrings).
 REAL_LIST_MARKERS = ("burguer", "ternera", "ametllerorigen", "hacendado", "mercadona.es", "carrefour.es", "niños")
 
@@ -206,7 +206,7 @@ def _in_guarded_child(snippet: str, tmp_path: Path, protected: Path) -> subproce
     root.mkdir(exist_ok=True)
     env = {**os.environ, guard.ENV_ROOT: str(root), guard.ENV_PROTECT: str(protected),
            guard.ENV_LOG: str(root / "guard.log"), "PYTHONPATH": str(REPO_ROOT)}
-    code = ("from scripts import synthetic_demo_guard as g\ng.install_from_env()\n" + snippet)
+    code = ("from scripts.demo import synthetic_demo_guard as g\ng.install_from_env()\n" + snippet)
     return subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60,
                           creationflags=NO_WINDOW)
 
