@@ -3,7 +3,7 @@
 Wires the app's own config layer to the vendored, domain-free
 ``src.google_oauth`` package (one shared OAuth client fleet-wide, one token per
 app; scope ``gmail.readonly``). This app's token is :data:`APP_TOKEN_PATH`,
-minted by the consent command in ``docs/configuration.md``. While that file does
+minted by the consent command in ``docs/running/configuration.md``. While that file does
 not exist the old token (:data:`LEGACY_TOKEN_PATH`, or ``GMAIL_TOKEN_PATH``) is
 read instead, so the email check keeps working until the owner has consented.
 The sender whitelist comes from the gitignored ``config/gmail_config.json``; a

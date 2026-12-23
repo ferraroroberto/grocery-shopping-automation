@@ -154,7 +154,7 @@ a blank store, a value that isn't an `http(s)` URL, or a fallback that is the
 row's own primary all mean "no fallback". One fallback per row; a fallback
 never has its own. The item sheet's **Fallback if short** page edits these
 columns (`app/webapp/static/modules/fallback.js`, `PUT /api/items/{id}/fallback`);
-see `docs/items.md` for how it reads.
+see `docs/shopping/items.md` for how it reads.
 
 When the final cart shows the primary short — partly (a stock cap) or
 completely (out of stock, unavailable, no URL) — the missing units go to the
@@ -303,7 +303,7 @@ and matches it against the latest purchase log so a dropped item is visible.
 - **Gmail access** is the vendored `src/google_oauth/` component (scope
   `gmail.readonly` only: no send or modify capability), on the fleet's shared
   OAuth client with this app's own token. Setup, the consent command and the
-  old-token fallback: [docs/configuration.md](../../docs/configuration.md#connecting-to-google).
+  old-token fallback: [docs/running/configuration.md](../../docs/running/configuration.md#connecting-to-google).
 - **Sender whitelist**: copy `config/gmail_config.sample.json` to gitignored
   `config/gmail_config.json` and list the sender(s) to read from (today:
   Ametller Origen, `noreply@news.ametllerorigen.cat`, and Carrefour,
@@ -388,8 +388,8 @@ send if a match is found):
 | `product_options.py` | `preferred_cut(store, product_id)` — per-product page options from `config/product_options.json`. |
 | `run_automation.py` | CLI runner — reads the list, dispatches to handlers, prints a summary. |
 | `report.py` | `RunReport` — per-run summary with `print_summary()`. |
-| `run_state.py` | `RunState`, the exit-code constants and `derive_run_state` — the one place a cart-fill run's lifecycle is declared (see [cart-fill-run-state](../../docs/cart-fill-run-state.md)). |
-| `search_state.py` | `SearchState`, `StoreState` and their derive functions — the one place the product search's run and per-store lifecycles are declared (see [product-search-state](../../docs/product-search-state.md)). |
+| `run_state.py` | `RunState`, the exit-code constants and `derive_run_state` — the one place a cart-fill run's lifecycle is declared (see [cart-fill-run-state](../../docs/browser/cart-fill-run-state.md)). |
+| `search_state.py` | `SearchState`, `StoreState` and their derive functions — the one place the product search's run and per-store lifecycles are declared (see [product-search-state](../../docs/shopping/product-search-state.md)). |
 | `purchase_log.py` | `write_purchase_logs()` — persists what was ordered, per store, after a live run. |
 | `product_search.py` | `search_all()` — searches Mercadona + Carrefour for a spoken product term, streamed per store, and ranks candidates for display; the engine behind Items → Add item's **Find a store product**. |
 | `email_parsers/__init__.py` | Deterministic (non-LLM) per-store order-confirmation email parsers — package marker. |

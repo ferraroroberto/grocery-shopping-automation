@@ -11,7 +11,7 @@ A household inventory and shopping-list web app backed by one Excel workbook: au
 | Browser-automation helper | The web app, for the length of one job, or you from a terminal | Cart fill, product search and store-login check: Playwright driving the installed Chrome on one shared profile, one job at a time |
 | Store-login window | **Settings → Store logins**, or `src.automation.bootstrap_session` | A plain Chrome window on the same profile, for logging in by hand |
 
-The voice audit calls two sibling apps it does not start: `local-llm-hub` (transcription and extraction) and `voice-transcriber` (recording sessions). Cart behaviour: [browser-automation.md](browser-automation.md).
+The voice audit calls two sibling apps it does not start: `local-llm-hub` (transcription and extraction) and `voice-transcriber` (recording sessions). Cart behaviour: [browser-automation.md](browser/browser-automation.md).
 
 Each request to the hub names its caller as `X-Client-Id: <repo>/<feature>` (`hub_headers` in `src/hub_client.py`), which is what the hub attributes a request by; the audio-health liveness probe sends none.
 
@@ -43,7 +43,7 @@ Everything below except the usage log is inside the repo folder and git-ignored,
 | Voice-audit logs | `audio_audit_logs/` |
 | Usage log | The fleet runtime-data folder, outside the repo |
 
-Every setting and the workbook's columns: [configuration.md](configuration.md).
+Every setting and the workbook's columns: [configuration.md](running/configuration.md).
 
 ## Restart matrix
 
@@ -59,14 +59,14 @@ There is no hot reload. Restart with `.\tray.bat --restart`, which needs the sha
 
 `& .\.venv\Scripts\python.exe -m src.restart_check restart --port 8502` restarts the tray and exits non-zero unless a new process serves the checked-out commit (use the configured port). To look without restarting, compare `git_sha` from `GET /api/version` with `git rev-parse --short HEAD`; the app's footer shows the same build. A healthy `/healthz` alone does not show which code is running.
 
-The app also checks once per start whether its checkout is behind `main`, and offers to pull and restart: [pwa-overview.md](pwa-overview.md).
+The app also checks once per start whether its checkout is behind `main`, and offers to pull and restart: [pwa-overview.md](running/pwa-overview.md).
 
 ## Go deeper
 
-- [running-and-access.md](running-and-access.md): launchers, phone and remote access, HTTPS.
-- [troubleshooting.md](troubleshooting.md): symptoms and fixes.
-- [configuration.md](configuration.md): settings, Telegram, Gmail, spreadsheet columns.
-- [project-structure.md](project-structure.md): what each folder and module does.
+- [running-and-access.md](running/running-and-access.md): launchers, phone and remote access, HTTPS.
+- [troubleshooting.md](running/troubleshooting.md): symptoms and fixes.
+- [configuration.md](running/configuration.md): settings, Telegram, Gmail, spreadsheet columns.
+- [project-structure.md](running/project-structure.md): what each folder and module does.
 - [layout.md](layout.md): where new code goes.
-- [testing.md](testing.md): the tests and the gate.
+- [testing.md](running/testing.md): the tests and the gate.
 - [architecture.mmd](architecture.mmd): the internal structure as a diagram.

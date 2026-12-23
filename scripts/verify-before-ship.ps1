@@ -7,7 +7,7 @@
     Runs, fail-fast: the runtime write probe snapshot, the unit tests, the browser
     suite as far as the diff reaches, the runtime write probe, then the static, docs, comment, structure, instruction, doc-refs, dead-code,
     conventions, runtime write, usage track, UX surface, request budget, windows-only, probe fake and personal data ratchets. Every stage, its baseline and
-    what makes it fail is described in docs/testing.md, the one full description;
+    what makes it fail is described in docs/running/testing.md, the one full description;
     a detector or scan that cannot run (exit 3) fails as NOT CONFIRMED, never a pass.
 
     Anchors to the repo root, so run it from anywhere:  & .\scripts\verify-before-ship.ps1

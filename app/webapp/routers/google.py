@@ -14,7 +14,7 @@ from src import gmail_config
 from src.google_connection_routes import GoogleConnection, connection_payload
 from src.google_oauth import GMAIL_READONLY
 
-# Shown in Settings and given in docs/configuration.md: relative to the app's
+# Shown in Settings and given in docs/running/configuration.md: relative to the app's
 # folder, so it names no user and no machine.
 CONSENT_COMMAND = (
     r".venv\Scripts\python.exe -m src.google_oauth "
