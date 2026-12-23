@@ -158,7 +158,7 @@ def test_no_e2e_file_sets_state_on_a_shared_context_that_the_reset_cannot_undo()
     """Init scripts, offline mode and the like outlive a page, so they belong on the page."""
     offenders = []
     pattern = re.compile(r"\b(?:ctx|context)\.(?:add_init_script|set_offline|set_geolocation|close)\(")
-    for path in sorted(_E2E.glob("test_*.py")):
+    for path in sorted(_E2E.rglob("test_*.py")):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if pattern.search(line):
                 offenders.append(f"{path.name}:{number}: {line.strip()}")
