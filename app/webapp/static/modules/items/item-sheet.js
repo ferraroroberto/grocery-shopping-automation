@@ -10,17 +10,17 @@
 // one persistence boundary, posting the whole row exactly as the old Edit item
 // form did, and Esc or × discards. The two store pages (stores/review.js) keep
 // their per-store saves, which write at once as before.
-import { showToast } from "../_vendored/toast/toast.js";
-import { fetchJson, itemUrl, jsonInit } from "./api.js";
-import { confirmSheet } from "./confirm.js";
-import { c, render, state } from "./core.js";
-import { esc, icon, pickerMarkup, syncPicker, text } from "./dom.js";
-import { rowLink, stepper } from "./rows.js";
+import { showToast } from "../../_vendored/toast/toast.js";
+import { fetchJson, itemUrl, jsonInit } from "../api.js";
+import { confirmSheet } from "../confirm.js";
+import { c, render, state } from "../core.js";
+import { esc, icon, pickerMarkup, syncPicker, text } from "../dom.js";
+import { rowLink, stepper } from "../rows.js";
 import { fallbackSummary, onFallbackClick, onFallbackSubmit, paintFallbackPage } from "./fallback.js";
-import { dialogShell, setDialogStatus } from "./stores/dialog.js";
-import { paintList } from "./stores/list.js";
-import { afterReviewChange, closeReview, onReviewClick, onReviewSubmit, openReview, paintQuantity, reviewSummary } from "./stores/review.js";
-import { itemById, storeName } from "./stores/state.js";
+import { dialogShell, setDialogStatus } from "../stores/dialog.js";
+import { paintList } from "../stores/list.js";
+import { afterReviewChange, closeReview, onReviewClick, onReviewSubmit, openReview, paintQuantity, reviewSummary } from "../stores/review.js";
+import { itemById, storeName } from "../stores/state.js";
 
 const SHEET_ID = "item-sheet";
 

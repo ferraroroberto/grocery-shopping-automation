@@ -84,19 +84,19 @@ def manifest() -> JSONResponse:
             "theme_color": "#ffffff",
             "icons": [
                 {
-                    "src": "/static/icon-192.png",
+                    "src": "/static/icons/icon-192.png",
                     "sizes": "192x192",
                     "type": "image/png",
                     "purpose": "any",
                 },
                 {
-                    "src": "/static/icon-512.png",
+                    "src": "/static/icons/icon-512.png",
                     "sizes": "512x512",
                     "type": "image/png",
                     "purpose": "any",
                 },
                 {
-                    "src": "/static/icon-512-maskable.png",
+                    "src": "/static/icons/icon-512-maskable.png",
                     "sizes": "512x512",
                     "type": "image/png",
                     "purpose": "maskable",

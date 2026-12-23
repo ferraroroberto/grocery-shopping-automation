@@ -1,10 +1,10 @@
 // The two inventory views: the manual Audit, and Items' list — every
 // item, grouped by zone; each row opens the item sheet, and the Add
 // item sheet (add-sheet.js) adds one. Home's search (home.js) shares the row.
-import { emptyStateEl } from "../_vendored/empty-state/empty-state.js";
-import { activePaneBody, c, filteredItems, fold, items, state } from "./core.js";
-import { html, text } from "./dom.js";
-import { buyText, itemList, itemRow, rowValue, stepper } from "./rows.js";
+import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { activePaneBody, c, filteredItems, fold, items, state } from "../core.js";
+import { html, text } from "../dom.js";
+import { buyText, itemList, itemRow, rowValue, stepper } from "../rows.js";
 
 // "buy 2" is the figure at a row meta line's tail while the item is short; a
 // stocked item says nothing (a normal state gets no mark, design.md status chip).

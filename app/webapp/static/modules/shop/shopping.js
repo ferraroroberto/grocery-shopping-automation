@@ -5,11 +5,11 @@
 // options row opening the store sheet (store-sheet.js: the cart offsets, the
 // quick-adds' Remove, Unmark all). All of it is client-side progress
 // (persisted via core's shopping state) over the server's buy list.
-import { emptyStateEl } from "../_vendored/empty-state/empty-state.js";
+import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
 import { storeLabel } from "./automation.js";
-import { activePaneBody, c, items, state } from "./core.js";
-import { esc, html, icon, text } from "./dom.js";
-import { buyText, itemList, itemRow, rowLink } from "./rows.js";
+import { activePaneBody, c, items, state } from "../core.js";
+import { esc, html, icon, text } from "../dom.js";
+import { buyText, itemList, itemRow, rowLink } from "../rows.js";
 
 function shoppingItems() {
   const cols = c();

@@ -32,7 +32,7 @@ A store still `waiting` or `searching` once the run has ended is derived as `fai
 
 - The child process (`src/automation/product_search.py`) emits each store event with a `StoreState` and a failure reason from the module.
 - `GET /api/product-search/status` (and the start and cancel responses) carries `state`, plus `idle`, `running` and `failed` for the run, and `state`, `in_flight`, `waiting` and `failed` for each store row, all from the same reading.
-- The PWA (`app/webapp/static/modules/search.js`) branches on those booleans and never compares a state string.
+- The PWA (`app/webapp/static/modules/items/search.js`) branches on those booleans and never compares a state string.
 
 A new reader calls the derive functions through the status route. It does not re-derive a state from the process handle or the stream.
 

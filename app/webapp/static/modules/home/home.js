@@ -7,15 +7,15 @@
 // The card is painted once with all four rows and then only its values
 // change: a value that arrives late (the last audit, the last fill, the
 // benchmark) fills its row in place, so nothing shifts the layout.
-import { emptyStateEl } from "../_vendored/empty-state/empty-state.js";
-import { lastAudit, lastAuditText, loadLastAudit } from "./audio.js";
-import { fillMissingCount, lastFillValue } from "./automation.js";
-import { activePaneBody, c, filteredItems, state } from "./core.js";
-import { icon } from "./dom.js";
-import { valueRow } from "./inventory.js";
-import { LoadState } from "./load-state.js";
-import { itemList } from "./rows.js";
-import { loadPricesReview, pricesReviewValue } from "./stores/index.js";
+import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { lastAudit, lastAuditText, loadLastAudit } from "../audit/audio.js";
+import { fillMissingCount, lastFillValue } from "../shop/automation.js";
+import { activePaneBody, c, filteredItems, state } from "../core.js";
+import { icon } from "../dom.js";
+import { valueRow } from "../items/inventory.js";
+import { LoadState } from "../load-state.js";
+import { itemList } from "../rows.js";
+import { loadPricesReview, pricesReviewValue } from "../stores/index.js";
 
 // Each row: its value's id, the mode its tap opens, its constant usage id, its glyph and its label.
 const WEEK_ROWS = [

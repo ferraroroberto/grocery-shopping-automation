@@ -11,13 +11,13 @@
 //   - a new term → "Use" pre-fills the sheet's Add by hand form below (name,
 //     store, link, target 1) and the sheet's "Add item" creates the row — the
 //     same POST /api/items shape /select would build.
-import { startPoll } from "../_vendored/poll/poll.js";
-import { formatElapsed } from "../_vendored/rec-wave/rec-wave.js";
-import { fetchJson, jsonInit } from "./api.js";
-import { c, defaultZone, items, state } from "./core.js";
-import { chip, esc, html, icon, setPickerValue, text } from "./dom.js";
-import { pickAudioMime } from "./media.js";
-import { storeName } from "./stores/state.js";
+import { startPoll } from "../../_vendored/poll/poll.js";
+import { formatElapsed } from "../../_vendored/rec-wave/rec-wave.js";
+import { fetchJson, jsonInit } from "../api.js";
+import { c, defaultZone, items, state } from "../core.js";
+import { chip, esc, html, icon, setPickerValue, text } from "../dom.js";
+import { pickAudioMime } from "../media.js";
+import { storeName } from "../stores/state.js";
 
 // Local to this module — `items` holds the merged status entries (one per
 // searched term, each with its candidate cards). `prefilled` is the candidate

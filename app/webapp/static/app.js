@@ -21,7 +21,7 @@ import {
   rememberAudioPick,
   renderAudio,
   toggleRecording,
-} from "./modules/audio.js";
+} from "./modules/audit/audio.js";
 import {
   dismissAutomation,
   fillMissingCount,
@@ -34,7 +34,7 @@ import {
   stopAutomation,
   syncFillCarts,
   unseenFillMisses,
-} from "./modules/automation.js";
+} from "./modules/shop/automation.js";
 import {
   c,
   captureTokenFromURL,
@@ -53,14 +53,14 @@ import {
   TAB_KEY,
   THEME_KEY,
 } from "./modules/core.js";
-import { openAddSheet } from "./modules/add-sheet.js";
-import { openEmailWatch } from "./modules/email.js";
-import { homeContext, loadThisWeek, paintThisWeek, renderHome } from "./modules/home.js";
-import { renderAudit, renderItems } from "./modules/inventory.js";
-import { openItemSheet } from "./modules/item-sheet.js";
-import { copyLink, exportCsv, openSpreadsheet, openStoreLogins, refreshDataStructure, refreshGoogle, refreshRemoteAccess, renderSettings } from "./modules/settings.js";
-import { renderShopping, shoppingMissingLinkCount } from "./modules/shopping.js";
-import { openStoreSheet } from "./modules/store-sheet.js";
+import { openAddSheet } from "./modules/items/add-sheet.js";
+import { openEmailWatch } from "./modules/settings/email.js";
+import { homeContext, loadThisWeek, paintThisWeek, renderHome } from "./modules/home/home.js";
+import { renderAudit, renderItems } from "./modules/items/inventory.js";
+import { openItemSheet } from "./modules/items/item-sheet.js";
+import { copyLink, exportCsv, openSpreadsheet, openStoreLogins, refreshDataStructure, refreshGoogle, refreshRemoteAccess, renderSettings } from "./modules/settings/settings.js";
+import { renderShopping, shoppingMissingLinkCount } from "./modules/shop/shopping.js";
+import { openStoreSheet } from "./modules/shop/store-sheet.js";
 import {
   loadStoresChecks,
   onStoresChange,

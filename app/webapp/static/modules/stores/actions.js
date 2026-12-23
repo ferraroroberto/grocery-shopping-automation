@@ -3,7 +3,7 @@
 // and the Benchmark sheet both reach them through index.js.
 import { showToast } from "../../_vendored/toast/toast.js";
 import { fetchJson } from "../api.js";
-import { copyText } from "../clipboard.js";
+import { copyText } from "../settings/clipboard.js";
 import { render, state } from "../core.js";
 import { closeBenchmarkSheet, paintBenchmarkSheet } from "./benchmark.js";
 import { scheduleSimulate } from "./simulator.js";

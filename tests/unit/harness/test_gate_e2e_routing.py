@@ -109,7 +109,7 @@ def test_a_docs_only_change_runs_no_browser_test(repo: Path) -> None:
 
 
 def test_an_app_change_runs_the_whole_suite(repo: Path) -> None:
-    _touch(repo, "app/webapp/static/styles.css")
+    _touch(repo, "app/webapp/static/styles/styles.css")
     out = _route(repo)
     assert "e2e routing: full" in out
     assert "reason: app/" in out

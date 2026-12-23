@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
     ("path", "tier"),
     [
         ("app/api.py", "full"),
-        ("app/webapp/static/styles.css", "full"),
+        ("app/webapp/static/styles/styles.css", "full"),
         ("src/store/data.py", "full"),
         ("tests/e2e/_helpers.py", "full"),
         ("tests/e2e/webapp/test_home.py", "surface"),  # an edited test module runs only itself

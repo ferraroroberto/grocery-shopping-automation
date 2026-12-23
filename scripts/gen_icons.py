@@ -33,12 +33,12 @@ def main() -> None:
     """Render every external Grocery icon from the canonical Lucide master."""
     render_set(
         master=SCAFFOLDING_ROOT / "brand" / "shopping-basket.svg",
-        out_dir=STATIC_DIR,
+        out_dir=STATIC_DIR / "icons",
         tray_out_dir=PROJECT_ROOT / "assets" / "tray",
         stream_deck_out_dir=PROJECT_ROOT / "assets" / "stream-deck",
         project_slug="grocery-shopping-automation",
     )
-    log.info("✅ wrote canonical icon family to %s", STATIC_DIR)
+    log.info("✅ wrote canonical icon family to %s", STATIC_DIR / "icons")
 
 
 if __name__ == "__main__":
