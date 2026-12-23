@@ -1,7 +1,7 @@
 """The webapp the design-review demo instance serves: the real app with its side effects stubbed.
 
-``uvicorn scripts.synthetic_demo_app:app`` runs from the instance's code copy
-(``scripts/design_review_synthetic.py``), whose ``src/config.json`` already
+``uvicorn scripts.demo.synthetic_demo_app:app`` runs from the instance's code copy
+(``scripts/demo/design_review_synthetic.py``), whose ``src/config.json`` already
 points at a temp workbook and temp benchmark runs. This module does two more
 things before the first request:
 
@@ -22,7 +22,7 @@ import threading
 from datetime import datetime
 from typing import Any, Callable, List
 
-from scripts import synthetic_demo_guard
+from scripts.demo import synthetic_demo_guard
 
 synthetic_demo_guard.install_from_env()
 

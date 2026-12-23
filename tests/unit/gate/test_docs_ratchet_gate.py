@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import docs_ratchet_gate as gate
+from scripts.gates import docs_ratchet_gate as gate
 from tests.unit.gate._ratchet_gate_contract import (
     assert_exit_code_contract,
     fake_ratchet_script,
@@ -55,7 +55,7 @@ def test_a_scan_that_hangs_or_cannot_start_is_not_confirmed(
         def boom(*_a: object, _failure: Exception = failure, **_k: object) -> None:
             raise _failure
 
-        monkeypatch.setattr("scripts.static_ratchet_gate.subprocess.run", boom)
+        monkeypatch.setattr("scripts.gates.static_ratchet_gate.subprocess.run", boom)
         assert gate.run(script) == 1
         assert "NOT CONFIRMED" in capsys.readouterr().out
 
@@ -65,7 +65,7 @@ def test_the_pre_ship_gate_calls_the_wrapper_not_the_script() -> None:
     stages = [line for line in gate_ps1.splitlines() if line.lstrip().startswith("Invoke-Stage")]
     docs = [line for line in stages if "docs_ratchet" in line]
     assert len(docs) == 1
-    assert "-m scripts.docs_ratchet_gate" in docs[0]
+    assert "-m scripts.gates.docs_ratchet_gate" in docs[0]
     assert "docs_ratchet.py" not in docs[0]
     # After the static ratchet stage, so a duplicate-block failure is reported first.
     assert stages.index(docs[0]) > stages.index(

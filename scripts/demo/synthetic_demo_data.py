@@ -4,7 +4,7 @@ Everything here is made up: product names, brands, prices, stores' product ids
 and the ``demo.invalid`` URLs (a TLD that never resolves). Nothing is derived
 from the household's real list, purchases or accounts.
 
-Run from the demo instance's *code copy* (``python -m scripts.synthetic_demo_data
+Run from the demo instance's *code copy* (``python -m scripts.demo.synthetic_demo_data
 <root>``), where ``src/config.json`` already points at ``<root>``: it writes the
 workbook and two benchmark runs, scores them with the app's own
 ``src.benchmark.score``, freezes a Stores baseline, and records a last Fill carts,
@@ -20,7 +20,7 @@ import zlib
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from scripts import synthetic_demo_guard as guard
+from scripts.demo import synthetic_demo_guard as guard
 from src.runtime_files import make_dirs, save_text
 
 # (comida, lugar, categoría, store, cantidad, tenemos, unidades, has product link)
@@ -217,7 +217,7 @@ def seed(root: Path) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 1:
-        print("usage: python -m scripts.synthetic_demo_data <root>", file=sys.stderr)
+        print("usage: python -m scripts.demo.synthetic_demo_data <root>", file=sys.stderr)
         return 2
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]

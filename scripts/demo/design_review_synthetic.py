@@ -18,11 +18,11 @@ What makes it throwaway, and synthetic only:
   ``benchmark_runs/``) is not copied.
 * **Every data path is invented.** ``src/config.json`` in the copy points the
   workbook and benchmark runs at the temp tree and every sibling-service URL at
-  a closed loopback port. ``scripts/synthetic_demo_data.py`` writes the data.
-* **Side effects are stubbed, then guarded.** ``scripts/synthetic_demo_app.py``
+  a closed loopback port. ``scripts/demo/synthetic_demo_data.py`` writes the data.
+* **Side effects are stubbed, then guarded.** ``scripts/demo/synthetic_demo_app.py``
   replaces the cart automation, product search, store logins, Chrome launch,
   email poll, voice transcriber, whisper and LLM hub with invented answers, and
-  ``scripts/synthetic_demo_guard.py`` refuses whatever a stub missed (see
+  ``scripts/demo/synthetic_demo_guard.py`` refuses whatever a stub missed (see
   there).
 
 Stdout carries only ``ROOT=`` and ``URL=``; logging goes to stderr and the
@@ -45,11 +45,11 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts import synthetic_demo_guard as guard  # noqa: E402
+from scripts.demo import synthetic_demo_guard as guard  # noqa: E402
 from src.no_window import NO_WINDOW  # noqa: E402
 from src.runtime_files import copy_file, make_dirs, save_text  # noqa: E402
 
@@ -227,7 +227,7 @@ def run(protect_extra: str = "") -> int:
         port = free_port()
         configure(root, app, port)
         env = instance_env(root, protected_paths(protect_extra))
-        seed = subprocess.run([sys.executable, "-m", "scripts.synthetic_demo_data", str(root)], cwd=app, env=env,
+        seed = subprocess.run([sys.executable, "-m", "scripts.demo.synthetic_demo_data", str(root)], cwd=app, env=env,
                               capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=SEED_TIMEOUT_S, creationflags=NO_WINDOW)
         (root / "seed.log").write_text(seed.stdout + seed.stderr, encoding="utf-8")
@@ -236,7 +236,7 @@ def run(protect_extra: str = "") -> int:
 
         with (root / "server.log").open("w", encoding="utf-8", errors="replace") as log:
             server = subprocess.Popen(
-                [sys.executable, "-m", "app.webapp.serve", "--app", "scripts.synthetic_demo_app:app",
+                [sys.executable, "-m", "app.webapp.serve", "--app", "scripts.demo.synthetic_demo_app:app",
                  "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
                 cwd=app, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                 creationflags=NO_WINDOW)

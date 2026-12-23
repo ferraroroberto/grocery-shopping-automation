@@ -146,14 +146,14 @@ if ($tier -eq "skip") {
 }
 # e2e-routing:end
 Invoke-Stage "runtime write probe" { & $py -m fleet_ratchets.runtime_write_ratchet --probe $runtimeSnapshot }
-Invoke-Stage "static ratchet"  { & $py -m scripts.static_ratchet_gate }
-Invoke-Stage "docs ratchet"    { & $py -m scripts.docs_ratchet_gate }
-Invoke-Stage "comment ratchet" { & $py -m scripts.comment_ratchet_gate }
-Invoke-Stage "structure ratchet" { & $py -m scripts.structure_ratchet_gate }
-Invoke-Stage "instruction ratchet" { & $py -m scripts.instruction_ratchet_gate }
-Invoke-Stage "doc-refs ratchet" { & $py -m scripts.doc_refs_ratchet_gate }
-Invoke-Stage "dead-code ratchet" { & $py -m scripts.dead_code_ratchet_gate }
-Invoke-Stage "conventions ratchet" { & $py -m scripts.conventions_ratchet_gate }
+Invoke-Stage "static ratchet"  { & $py -m scripts.gates.static_ratchet_gate }
+Invoke-Stage "docs ratchet"    { & $py -m scripts.gates.docs_ratchet_gate }
+Invoke-Stage "comment ratchet" { & $py -m scripts.gates.comment_ratchet_gate }
+Invoke-Stage "structure ratchet" { & $py -m scripts.gates.structure_ratchet_gate }
+Invoke-Stage "instruction ratchet" { & $py -m scripts.gates.instruction_ratchet_gate }
+Invoke-Stage "doc-refs ratchet" { & $py -m scripts.gates.doc_refs_ratchet_gate }
+Invoke-Stage "dead-code ratchet" { & $py -m scripts.gates.dead_code_ratchet_gate }
+Invoke-Stage "conventions ratchet" { & $py -m scripts.gates.conventions_ratchet_gate }
 Invoke-Stage "runtime write ratchet" { & $py -m fleet_ratchets.runtime_write_ratchet }
 Invoke-Stage "usage track ratchet" { & $py -m fleet_ratchets.usage_track_ratchet }
 Invoke-Stage "ux surface ratchet" { & $py -m fleet_ratchets.ux_surface_ratchet }
