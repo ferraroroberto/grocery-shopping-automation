@@ -28,8 +28,12 @@ from typing import Optional
 
 from playwright.sync_api import Page
 
-from src.automation.browser import NotLoggedInError, SessionExpiredError, launch_context
 from src.automation.run_automation import HANDLERS
+from src.automation.stores.browser import (
+    NotLoggedInError,
+    SessionExpiredError,
+    launch_context,
+)
 
 logger = logging.getLogger("automation.check_logins")
 

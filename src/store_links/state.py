@@ -8,8 +8,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from src.atomic_json import write_json_atomic
 from src.benchmark.paths import runs_dir
+from src.store.atomic_json import write_json_atomic
 
 logger = logging.getLogger(__name__)
 

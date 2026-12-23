@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import pytest
 
-import src.data as data
+import src.store.data as data
 import src.store_links as store_links
-from src.data import COLUMNS, SpreadsheetLockedError
+from src.store.data import COLUMNS, SpreadsheetLockedError
 from tests.test_store_links import BURGUER, CF_BURGER_600, PAVO, RUNS
 
 

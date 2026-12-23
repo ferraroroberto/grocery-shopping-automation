@@ -30,7 +30,7 @@ def normalize(name: str, *, keep: str = "%") -> str:
     final whitespace collapse — item names keep the default `%` (pack-size
     suffixes like "150g" vs "10%"); callers matching plain email subjects
     (`email_check.subject_matches`) pass `keep=""`. The one copy, shared with
-    ``src.automation.item_matching``, which already imports from ``src/``.
+    ``src.automation.orders.item_matching``, which already imports from ``src/``.
     """
     decomposed = unicodedata.normalize("NFKD", name)
     without_accents = "".join(ch for ch in decomposed if not unicodedata.combining(ch))

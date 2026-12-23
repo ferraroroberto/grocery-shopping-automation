@@ -11,8 +11,8 @@ from fastapi import APIRouter, FastAPI
 
 from app.middleware import require_authenticated
 from src import password, remote_bind
-from src.certs import running_bind_state
 from src.security_routes import security_router
+from src.web.certs import running_bind_state
 from src.webapp_config import load_webapp_config, save_webapp_config
 
 # The bind is fixed when the app starts, so these say what is still missing for it to open to a phone.

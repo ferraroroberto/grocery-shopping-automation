@@ -9,7 +9,7 @@ import json
 import pytest
 
 import app.webapp.routers.product_search as search_api
-from src.voice_command import VoiceItem, VoiceParseResult
+from src.voice.voice_command import VoiceItem, VoiceParseResult
 
 
 class FakeProc:
@@ -326,7 +326,7 @@ def test_status_crashed_run_marks_unfinished_stores_failed(client):
 
 
 def test_start_bounds_the_parse_and_falls_back_to_raw_text(client, monkeypatch):
-    from src.inventory_extract import ExtractionError
+    from src.voice.inventory_extract import ExtractionError
     seen = {}
 
     def slow_parse(*a, **k):

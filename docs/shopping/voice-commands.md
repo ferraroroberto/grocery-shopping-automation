@@ -1,6 +1,6 @@
 # Voice commands (Home Assistant)
 
-`POST /api/voice/command` is the bridge for the Home Assistant Voice PE pucks: Home Assistant relays a spoken Spanish fragment, the app changes the shopping list, and the reply is one short Spanish sentence the puck speaks back. The route is `app/webapp/routers/voice.py`; parsing, applying and the spoken replies are `src/voice_command.py`.
+`POST /api/voice/command` is the bridge for the Home Assistant Voice PE pucks: Home Assistant relays a spoken Spanish fragment, the app changes the shopping list, and the reply is one short Spanish sentence the puck speaks back. The route is `app/webapp/routers/voice.py`; parsing, applying and the spoken replies are `src/voice/voice_command.py`.
 
 ## Who decides what
 

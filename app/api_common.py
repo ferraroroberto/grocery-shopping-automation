@@ -1,6 +1,6 @@
 """Shared HTTP plumbing for the API routers.
 
-One home for the translation between `src/data.py`'s pandas/Excel data layer
+One home for the translation between `src/store/data.py`'s pandas/Excel data layer
 and the HTTP surface: the data layer's lock/missing-file exceptions become
 status codes, and a loaded frame becomes the `/api/inventory` payload that
 every mutating route echoes back.
@@ -17,7 +17,7 @@ import pandas as pd
 from fastapi import HTTPException
 
 from src.benchmark.build_basket import item_key
-from src.data import (
+from src.store.data import (
     COLUMNS,
     CONFIG,
     FALLBACK_SUPER_COLUMN,
@@ -76,7 +76,7 @@ def save_or_error(df: pd.DataFrame) -> None:
 def mutate_or_error(fn: Any, *args: Any, **kwargs: Any) -> Any:
     """Call a data-layer mutator, translating its lock/file errors to HTTP.
 
-    Shared by every endpoint that calls into `src/data.py`'s mutators —
+    Shared by every endpoint that calls into `src/store/data.py`'s mutators —
     `SpreadsheetLockedError` -> 423, `InventoryFileError` -> 500 — so that
     translation lives in one place instead of being re-typed per call site.
     """
@@ -124,7 +124,7 @@ def _records_from_frame(df: pd.DataFrame) -> list[dict[str, Any]]:
             if (kind := link_kind(store, url)) != "product"
         }
         # The fallback the cart run would use: the shared rule in
-        # src.data, so the sheet never shows one the run would ignore.
+        # src.store.data, so the sheet never shows one the run would ignore.
         pair = fallback_pair(
             record.get(FALLBACK_SUPER_COLUMN), record.get(FALLBACK_URL_COLUMN),
             cell_text(record.get(COLUMNS["super"])), record.get(COLUMNS["buscador"]),

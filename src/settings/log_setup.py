@@ -1,7 +1,7 @@
 """Process-wide logging setup for the app entry points.
 
 Importing a library module must not configure the root logger, or any script that
-imports `src.data` loses control of its own logging. Only an entry point
+imports `src.store.data` loses control of its own logging. Only an entry point
 (`app/api.py`) calls `configure_logging()`.
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from src.data import CONFIG
+from src.store.data import CONFIG
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Third-party log noise suppression

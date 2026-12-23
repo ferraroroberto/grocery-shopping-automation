@@ -19,7 +19,7 @@ from typing import IO, Any, Union
 
 PathLike = Union[str, "os.PathLike[str]"]
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 #: The folders `[runtime_write_ratchet] code_folders` guards (its default set).
 CODE_FOLDERS = ("src", "app", "scripts", "hooks", "skills")

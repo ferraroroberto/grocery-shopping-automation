@@ -147,11 +147,11 @@ def _vendored_dests() -> set[str]:
 def test_library_modules_never_configure_root_logging():
     """`src/` is imported by scripts and CLIs that set up their own logging; a
     `basicConfig` there wins the race at import and turns theirs into a no-op.
-    Only entry points call `src.log_setup.configure_logging()`."""
+    Only entry points call `src.settings.log_setup.configure_logging()`."""
     offenses: list[str] = []
     for path in sorted((REPO_ROOT / "src").rglob("*.py")):
         relpath = path.relative_to(REPO_ROOT).as_posix()
-        if relpath == "src/log_setup.py":
+        if relpath == "src/settings/log_setup.py":
             continue  # the one place an entry point's setup call lands
         if relpath in _vendored_dests():
             continue  # byte-for-byte scaffold copies, fixed upstream, never edited here

@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from src import data, store_links
+from src import store_links
 from src.benchmark import results, score
+from src.store import data
 
 
 def _item(key: str, store: str, packs: float, size: float, price: float, unit: str = "kg") -> dict:

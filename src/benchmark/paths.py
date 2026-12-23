@@ -17,7 +17,7 @@ DEFAULT_RUNS_DIR = REPO_ROOT / "benchmark_runs"
 def runs_dir() -> Path:
     """``benchmark.runs_dir`` from config (relative to the repo), else ``<repo>/benchmark_runs``."""
     # Lazy: read at call time, so a patched CONFIG is honoured.
-    from src.data import CONFIG
+    from src.store.data import CONFIG
 
     raw = (CONFIG.get("benchmark") or {}).get("runs_dir")
     if not raw:

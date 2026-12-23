@@ -25,10 +25,10 @@ import httpx
 from fastapi import UploadFile
 
 from app.api_common import inventory_error
-from src.data import CONFIG
 from src.remote_bind import is_loopback
 from src.request_timing import TimedExecutor
-from src.transcribe_client import (
+from src.store.data import CONFIG
+from src.voice.transcribe_client import (
     TRANSCRIBE_TIMEOUT_S,
     FfmpegMissingError,
     TranscriptionError,

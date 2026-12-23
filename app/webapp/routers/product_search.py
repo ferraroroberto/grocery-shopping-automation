@@ -32,9 +32,9 @@ from src.automation.search_state import (
     derive_store_state,
 )
 from src.benchmark.build_basket import normalize
-from src.data import COLUMNS, CONFIG, apply_item_edit, build_new_item_row
-from src.inventory_extract import ExtractionError
-from src.voice_command import VoiceItem, parse_voice_items
+from src.store.data import COLUMNS, CONFIG, apply_item_edit, build_new_item_row
+from src.voice.inventory_extract import ExtractionError
+from src.voice.voice_command import VoiceItem, parse_voice_items
 
 router = APIRouter()
 logger = logging.getLogger(__name__)

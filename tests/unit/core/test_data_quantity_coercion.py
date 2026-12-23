@@ -13,8 +13,8 @@ data-layer error.
 import pandas as pd
 import pytest
 
-import src.data as data
-from src.data import (
+import src.store.data as data
+from src.store.data import (
     COLUMNS,
     InventoryFileError,
     SpreadsheetLockedError,

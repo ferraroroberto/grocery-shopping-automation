@@ -3,7 +3,7 @@
 Every `src/` module is reached as `import src.<module>` or `python -m src.<module>`,
 and both forms already need the repo root importable, so a `sys.path.insert` bootstrap
 cannot change behaviour -- it only forces `# noqa: E402` on the imports below it.
-`src/gen_ssl_cert.py` is the one module the docs run as a plain script
+`src/web/gen_ssl_cert.py` is the one module the docs run as a plain script
 (`python src\\gen_ssl_cert.py`), where the bootstrap is what makes `src` importable.
 """
 
@@ -13,7 +13,7 @@ import ast
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-ALLOWED = frozenset({"src/gen_ssl_cert.py"})
+ALLOWED = frozenset({"src/web/gen_ssl_cert.py"})
 _PATH_MUTATORS = frozenset({"insert", "append", "extend"})
 
 

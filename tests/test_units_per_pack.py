@@ -8,9 +8,9 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-import src.data as data
-from src.automation.grocery_reader import read_cart_items
-from src.data import COLUMNS, UNITS_PER_PACK_COLUMN, packs_for, units_per_pack_of
+import src.store.data as data
+from src.automation.orders.grocery_reader import read_cart_items
+from src.store.data import COLUMNS, UNITS_PER_PACK_COLUMN, packs_for, units_per_pack_of
 from tests.test_store_links import PAVO
 
 

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from src.atomic_json import write_json_atomic
+from src.store.atomic_json import write_json_atomic
 from src.webapp_config import WebappConfig, load_webapp_config, save_webapp_config
 
 

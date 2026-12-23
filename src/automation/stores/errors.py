@@ -1,7 +1,7 @@
 """Shared exception types raised by the store handlers.
 
 `SessionExpiredError` and `ProfileNotInitializedError` live in
-:mod:`src.automation.browser` (they are about the browser session, not a cart
+:mod:`src.automation.stores.browser` (they are about the browser session, not a cart
 item). The exceptions here are about a specific :class:`CartItem` failing to
 make it into the cart.
 """

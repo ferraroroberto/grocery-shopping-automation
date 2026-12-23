@@ -19,9 +19,9 @@ from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 import pandas as pd
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = Path(__file__).resolve().parent / "config.json"
-CONFIG_EXAMPLE_PATH = Path(__file__).resolve().parents[1] / "config" / "config.example.json"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = Path(__file__).resolve().parents[1] / "config.json"
+CONFIG_EXAMPLE_PATH = Path(__file__).resolve().parents[2] / "config" / "config.example.json"
 
 # `config.json` is gitignored — seed it from `config.example.json` (committed)
 # the first time the app runs in a fresh checkout.

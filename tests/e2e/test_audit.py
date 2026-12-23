@@ -7,7 +7,7 @@ import threading
 import pytest
 
 import app.webapp.routers.audio as audio_router
-from src.inventory_extract import ExtractionResult
+from src.voice.inventory_extract import ExtractionResult
 from tests.e2e._helpers import (
     LIVE,
     UNMATCHED_PHRASE,

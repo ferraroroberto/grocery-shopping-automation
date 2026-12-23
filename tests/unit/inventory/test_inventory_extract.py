@@ -3,8 +3,8 @@
 import pandas as pd
 import pytest
 
-import src.hub_client as hub_client
-from src.inventory_extract import ExtractionError, _parse_strict_json, extract
+import src.voice.hub_client as hub_client
+from src.voice.inventory_extract import ExtractionError, _parse_strict_json, extract
 
 
 def test_parse_strict_json_plain():

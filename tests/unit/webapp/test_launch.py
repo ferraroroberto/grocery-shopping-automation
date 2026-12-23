@@ -11,10 +11,10 @@ import pytest
 
 from app.tray.manager import WebappManager, WebappManagerConfig
 from scripts import launcher
-from src.certs import BIND_STATE_ENV
 from src.no_window import NO_WINDOW
 from src.remote_bind import STATE_NO_PASSWORD, STATE_SELF_SIGNED, Bind
 from src.uvicorn_launch import build_webapp_command
+from src.web.certs import BIND_STATE_ENV
 
 LOOPBACK_BIND = Bind("127.0.0.1", 18502, STATE_NO_PASSWORD)
 HTTPS_BIND = Bind("0.0.0.0", 18502, STATE_SELF_SIGNED, Path("c.pem"), Path("k.pem"))

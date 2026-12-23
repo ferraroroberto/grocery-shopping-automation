@@ -9,7 +9,7 @@ import pytest
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from src.automation import product_search
-from src.automation.browser import NavigationTimeoutError, SessionExpiredError
+from src.automation.stores.browser import NavigationTimeoutError, SessionExpiredError
 
 
 class FakeResp:

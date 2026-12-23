@@ -3,7 +3,7 @@
 ``cert_hostname()`` / ``WebappManager.public_url`` read the ``.ts.net`` DNS SAN
 off whatever cert is actually served, so the tray opens/copies a URL the
 served cert is valid for — no hardcoded host, mirrors
-``facilitation-suite``'s ``src/certs.py::cert_hostname`` (#see CLAUDE.md "no
+``facilitation-suite``'s ``src/web/certs.py::cert_hostname`` (#see CLAUDE.md "no
 hardcoded hosts").
 """
 

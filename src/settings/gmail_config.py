@@ -22,12 +22,12 @@ from typing import Optional
 
 from dotenv import load_dotenv
 
-from src.atomic_json import write_json_atomic
 from src.google_oauth import GmailMailbox, build_gmail_client
+from src.store.atomic_json import write_json_atomic
 
 logger = logging.getLogger("gmail_config")
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 APP_TOKEN_PATH = _REPO_ROOT / "auth" / "google" / "gmail_token.json"
 LEGACY_TOKEN_PATH = _REPO_ROOT / "auth" / "gmail" / "token.json"
 DEFAULT_WHITELIST_PATH = _REPO_ROOT / "config" / "gmail_config.json"

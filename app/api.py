@@ -32,12 +32,12 @@ from app.webapp.routers import (
     voice,
 )
 from src.compression import StreamSafeGZipMiddleware
-from src.data import CONFIG
-from src.log_setup import configure_logging
 from src.login_alert import build_login_alert
 from src.login_lockout import LoginLockout
-from src.notify_config import build_alert_notifier
 from src.request_timing import RequestTimingMiddleware
+from src.settings.log_setup import configure_logging
+from src.settings.notify_config import build_alert_notifier
+from src.store.data import CONFIG
 from src.webapp_config import EMAIL_POLLER_ENV, load_webapp_config
 
 configure_logging()

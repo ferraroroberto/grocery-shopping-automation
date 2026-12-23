@@ -10,7 +10,7 @@ import pandas as pd
 from pandas.api.types import is_object_dtype, is_string_dtype
 
 from src.benchmark.paths import runs_dir
-from src.data import (
+from src.store.data import (
     COLUMNS,
     FALLBACK_SUPER_COLUMN,
     FALLBACK_URL_COLUMN,

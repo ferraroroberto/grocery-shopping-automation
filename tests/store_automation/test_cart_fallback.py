@@ -10,17 +10,18 @@ import math
 import pandas as pd
 import pytest
 
-from src.automation import grocery_reader, product_search, run_automation
-from src.automation.errors import OutOfStockError, PartialStockError
+from src.automation import product_search, run_automation
 from src.automation.models import CartItem, Fallback
-from src.automation.report import (
+from src.automation.orders import grocery_reader
+from src.automation.orders.report import (
     ADDED_UNVERIFIED,
     ADDED_VERIFIED,
     NOT_TRIED,
     OUT_OF_STOCK,
     PARTIAL_IN_CART,
 )
-from src.data import COLUMNS, FALLBACK_SUPER_COLUMN, FALLBACK_URL_COLUMN
+from src.automation.stores.errors import OutOfStockError, PartialStockError
+from src.store.data import COLUMNS, FALLBACK_SUPER_COLUMN, FALLBACK_URL_COLUMN
 
 
 class CappedStore:

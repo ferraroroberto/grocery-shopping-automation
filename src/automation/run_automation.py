@@ -5,7 +5,7 @@ Usage:
                                         [--cart-mode {keep,clean}]
                                         [--limit N] [--headless] [--keep-open]
 
-Reads the inventory via :func:`src.automation.grocery_reader.read_cart_items`,
+Reads the inventory via :func:`src.automation.orders.grocery_reader.read_cart_items`,
 groups the items by store, and dispatches each one to its store handler over a
 single shared Chrome context per store. ``--cart-mode keep`` (default) adds the
 list on top of the existing cart; ``clean`` empties the cart first. Snapshots
@@ -38,27 +38,11 @@ from pathlib import Path
 from types import ModuleType
 from typing import Callable, Optional
 
-from src.automation import ametller, carrefour, mercadona, product_search
-from src.automation.browser import (
-    NavigationTimeoutError,
-    NotLoggedInError,
-    ProfileBusyError,
-    ProfileNotInitializedError,
-    SessionExpiredError,
-    StoreAccessError,
-    human_delay,
-    launch_context,
-)
-from src.automation.errors import (
-    AddToCartFailed,
-    OutOfStockError,
-    PartialStockError,
-    ProductUnavailableError,
-)
-from src.automation.grocery_reader import read_cart_items
+from src.automation import product_search
 from src.automation.models import CartItem
-from src.automation.purchase_log import write_purchase_logs, write_run_records
-from src.automation.report import (
+from src.automation.orders.grocery_reader import read_cart_items
+from src.automation.orders.purchase_log import write_purchase_logs, write_run_records
+from src.automation.orders.report import (
     ADDED_NOT_IN_CART,
     ADDED_UNVERIFIED,
     ADDED_VERIFIED,
@@ -81,9 +65,26 @@ from src.automation.run_state import (
     EXIT_PROFILE_NOT_INITIALISED,
     EXIT_UNCONFIRMED,
 )
-from src.data import purchase_logs_dir
+from src.automation.stores import ametller, carrefour, mercadona
+from src.automation.stores.browser import (
+    NavigationTimeoutError,
+    NotLoggedInError,
+    ProfileBusyError,
+    ProfileNotInitializedError,
+    SessionExpiredError,
+    StoreAccessError,
+    human_delay,
+    launch_context,
+)
+from src.automation.stores.errors import (
+    AddToCartFailed,
+    OutOfStockError,
+    PartialStockError,
+    ProductUnavailableError,
+)
 from src.notify import NotifierError
-from src.notify_config import build_notify_notifier
+from src.settings.notify_config import build_notify_notifier
+from src.store.data import purchase_logs_dir
 
 logger = logging.getLogger("automation.run_automation")
 

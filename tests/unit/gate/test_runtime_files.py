@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src import runtime_files
+from src.store import runtime_files
 
 
 def test_writes_outside_the_code_folders(tmp_path):

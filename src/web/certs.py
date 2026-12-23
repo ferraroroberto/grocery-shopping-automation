@@ -26,7 +26,7 @@ from src.webapp_config import WebappConfig, load_webapp_config
 
 logger = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 # The launcher hands the server the state it resolved: the server cannot re-derive it (that would make a
 # certificate as an import side effect), and a process started any other way has none to report.
 BIND_STATE_ENV = "GROCERY_REMOTE_STATE"

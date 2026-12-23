@@ -10,7 +10,7 @@ from typing import Any, Mapping, Optional, Union
 import pandas as pd
 
 from src.benchmark.build_basket import item_key
-from src.data import COLUMNS, cell_text, comprar_for
+from src.store.data import COLUMNS, cell_text, comprar_for
 
 from .context import (
     _candidate,

@@ -26,8 +26,8 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 import app.webapp.routers.audio as audio_router
-import src.automation.product_options as product_options
-import src.data as data
+import src.automation.stores.product_options as product_options
+import src.store.data as data
 import src.webapp_config as webapp_config
 from app.api import app
 from tests.e2e._helpers import LIVE, LOADED_JS, stub_extract

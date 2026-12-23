@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from scripts.demo import synthetic_demo_guard as guard
-from src.runtime_files import make_dirs, save_text
+from src.store.runtime_files import make_dirs, save_text
 
 # (comida, lugar, categoría, store, cantidad, tenemos, unidades, has product link)
 ROWS: List[Tuple[str, str, str, str, int, int, Optional[int], bool]] = [
@@ -200,8 +200,9 @@ def write_last_audit(logs: Path) -> None:
 
 def seed(root: Path) -> None:
     """Write the workbook and benchmark state under ``root`` (the config already points there)."""
-    from src import data, store_links
+    from src import store_links
     from src.benchmark import score
+    from src.store import data
 
     workbook_frame().to_excel(data.resolve_xlsx_path(), index=False, engine="openpyxl")
     runs = root / "benchmark_runs"

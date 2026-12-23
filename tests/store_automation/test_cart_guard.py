@@ -6,20 +6,21 @@ the notifier is a recorder (the autouse conftest fixture keeps the real one off)
 
 import pytest
 
-from src.automation import mercadona, product_search, run_automation
-from src.automation.errors import (
-    AddToCartFailed,
-    OutOfStockError,
-    ProductUnavailableError,
-)
+from src.automation import product_search, run_automation
 from src.automation.models import CartItem
-from src.automation.product_search import Candidate
-from src.automation.report import (
+from src.automation.orders.report import (
     ADDED_NOT_IN_CART,
     ADDED_UNVERIFIED,
     ADDED_VERIFIED,
     OUT_OF_STOCK,
     UNAVAILABLE,
+)
+from src.automation.product_search import Candidate
+from src.automation.stores import mercadona
+from src.automation.stores.errors import (
+    AddToCartFailed,
+    OutOfStockError,
+    ProductUnavailableError,
 )
 
 URL = "https://shop.test/p/{}"

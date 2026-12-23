@@ -33,11 +33,11 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OPTIONS_PATH = _REPO_ROOT / "config" / "product_options.json"
 # Store → the handler module whose ``product_id_from_url`` names its products.
 # Imported lazily: the handlers import this module.
-_PRODUCT_ID_MODULES = {"carrefour": "src.automation.carrefour"}
+_PRODUCT_ID_MODULES = {"carrefour": "src.automation.stores.carrefour"}
 
 
 def load_product_options(path: Optional[Path] = None) -> dict[str, dict[str, dict]]:

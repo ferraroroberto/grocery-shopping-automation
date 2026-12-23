@@ -51,7 +51,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from scripts.demo import synthetic_demo_guard as guard  # noqa: E402
 from src.no_window import NO_WINDOW  # noqa: E402
-from src.runtime_files import copy_file, make_dirs, save_text  # noqa: E402
+from src.store.runtime_files import copy_file, make_dirs, save_text  # noqa: E402
 
 logger = logging.getLogger("design_review_synthetic")
 

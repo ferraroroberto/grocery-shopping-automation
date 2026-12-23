@@ -15,9 +15,9 @@ from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
 from anthropic import APIError
 
-from src.data import COLUMNS, build_new_item_row, recompute_comprar
-from src.hub_client import call_hub_llm
-from src.inventory_extract import ExtractionError, _parse_strict_json
+from src.store.data import COLUMNS, build_new_item_row, recompute_comprar
+from src.voice.hub_client import call_hub_llm
+from src.voice.inventory_extract import ExtractionError, _parse_strict_json
 
 logger = logging.getLogger(__name__)
 

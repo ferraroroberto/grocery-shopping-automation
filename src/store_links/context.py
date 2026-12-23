@@ -10,7 +10,7 @@ import pandas as pd
 
 from src.benchmark import score as bscore
 from src.benchmark.build_basket import item_key
-from src.data import COLUMNS, cell_text
+from src.store.data import COLUMNS, cell_text
 
 from .registry import StoreLinkError, _same_url
 from .state import load_overrides

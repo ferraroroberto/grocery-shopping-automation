@@ -13,8 +13,8 @@ import logging
 import socket
 from urllib.parse import urlparse
 
-from src.hub_client import hub_headers
 from src.safe_outbound import OutboundRefused, fetch
+from src.voice.hub_client import hub_headers
 
 # What a hub probe can raise besides a refusal: a refused or reset connection, a timeout, a malformed reply.
 _PROBE_ERRORS = (OSError, http.client.HTTPException)

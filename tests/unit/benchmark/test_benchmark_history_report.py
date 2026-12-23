@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from src import data
 from src.benchmark import history, report, score
+from src.store import data
 from tests.unit.benchmark.test_benchmark_score import run_dir  # noqa: F401  (fixture)
 
 

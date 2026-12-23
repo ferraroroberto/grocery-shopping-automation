@@ -16,9 +16,9 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.certs import loopback_bind  # noqa: E402
 from src.no_window import NEW_GROUP_NO_WINDOW  # noqa: E402
 from src.uvicorn_launch import build_webapp_command, stop_process  # noqa: E402
+from src.web.certs import loopback_bind  # noqa: E402
 from src.webapp_config import append_auth_token, load_webapp_config  # noqa: E402
 
 logger = logging.getLogger("run_named_tunnel")

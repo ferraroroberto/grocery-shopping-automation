@@ -14,9 +14,9 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-import src.data as data  # noqa: E402
-from src.inventory_extract import extract  # noqa: E402
-from src.net import whisper_route_ok  # noqa: E402
+import src.store.data as data  # noqa: E402
+from src.voice.inventory_extract import extract  # noqa: E402
+from src.web.net import whisper_route_ok  # noqa: E402
 
 cfg = data.CONFIG["audio_audit"]
 

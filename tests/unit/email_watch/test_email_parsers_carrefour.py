@@ -13,19 +13,19 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from src.automation import email_check
-from src.automation.email_check import (
-    STORE_PARSERS,
-    STORE_SUBJECTS,
-    check_latest_confirmation,
-    subject_matches,
-)
 from src.automation.email_parsers.carrefour import (
     ConfirmedLine,
     parse_confirmed_items,
     parse_confirmed_lines,
 )
-from src.gmail_config import MonitoredSender
+from src.automation.orders import email_check
+from src.automation.orders.email_check import (
+    STORE_PARSERS,
+    STORE_SUBJECTS,
+    check_latest_confirmation,
+    subject_matches,
+)
+from src.settings.gmail_config import MonitoredSender
 
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "carrefour_order_prepared.txt"
 

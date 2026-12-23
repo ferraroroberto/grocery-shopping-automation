@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from src.automation import check_logins
-from src.automation.browser import (
+from src.automation.stores.browser import (
     BotChallengeError,
     NotLoggedInError,
     SessionExpiredError,

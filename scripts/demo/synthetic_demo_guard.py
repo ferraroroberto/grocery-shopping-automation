@@ -1,4 +1,4 @@
-"""Runtime guard for the design-review demo instance: stdlib only, plus ``src.runtime_files``.
+"""Runtime guard for the design-review demo instance: stdlib only, plus ``src.store.runtime_files``.
 
 The demo's stubs (``synthetic_demo_app``) replace every route that would
 launch a process, reach a store, mail, the LLM hub or whisper. This guard is
@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Optional, Tuple
 
-from src.runtime_files import open_for_write
+from src.store.runtime_files import open_for_write
 
 ENV_ROOT = "SYNTHETIC_ROOT"
 ENV_PROTECT = "SYNTHETIC_PROTECT"       # os.pathsep-joined real paths that must never be opened

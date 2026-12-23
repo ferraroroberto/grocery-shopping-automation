@@ -11,7 +11,7 @@ own (``build_offers`` / ``price_assignment``), never re-implemented here.
 Inventory rows are joined to benchmark items by
 :func:`src.benchmark.build_basket.item_key` of ``comida``.
 
-Every mutator persists through :func:`src.data.save_inventory_data` and rolls
+Every mutator persists through :func:`src.store.data.save_inventory_data` and rolls
 the in-memory frame back when the save fails (e.g. the sheet is locked).
 
 **Overrides and review state** live in

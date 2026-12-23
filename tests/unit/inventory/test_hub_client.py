@@ -6,8 +6,8 @@ import logging
 import pytest
 from anthropic import APIStatusError, DefaultHttpxClient
 
-import src.hub_client as hub_client
-import src.log_setup as log_setup
+import src.settings.log_setup as log_setup
+import src.voice.hub_client as hub_client
 
 # The SDK rejects any HTTP package but its own (`httpx` or `httpx2`, by release).
 sdk_httpx = importlib.import_module(DefaultHttpxClient.__mro__[1].__module__.partition(".")[0])
@@ -50,9 +50,9 @@ def test_refused_model_is_logged_with_the_feature(monkeypatch, caplog):
     def handler(request):
         return sdk_httpx.Response(400, json={"type": "error", "error": {"type": "invalid_request_error", "message": "no"}})
 
-    with caplog.at_level(logging.WARNING, logger="src.hub_client"), pytest.raises(APIStatusError):
+    with caplog.at_level(logging.WARNING, logger="src.voice.hub_client"), pytest.raises(APIStatusError):
         _call(monkeypatch, handler)
-    assert [r.getMessage() for r in caplog.records if r.name == "src.hub_client"] == [
+    assert [r.getMessage() for r in caplog.records if r.name == "src.voice.hub_client"] == [
         "⚠️ hub refused voice-command: model=some-model, HTTP 400"
     ]
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.audio_audit_core import (
+from src.voice.audio_audit_core import (
     clean_transcript,
     read_last_audit,
     write_audit_log,

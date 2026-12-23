@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from src import data, store_links
+from src import store_links
 from src.benchmark import paths
+from src.store import data
 
 
 def test_default_is_benchmark_runs_in_the_repo(monkeypatch: pytest.MonkeyPatch) -> None:

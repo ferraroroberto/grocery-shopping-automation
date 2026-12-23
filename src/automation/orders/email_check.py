@@ -20,24 +20,24 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from src.atomic_json import write_json_atomic
 from src.automation.email_parsers import ametller as ametller_parser
 from src.automation.email_parsers import carrefour as carrefour_parser
-from src.automation.item_matching import (
+from src.automation.orders.item_matching import (
     MatchResult,
     load_alias_table,
     load_latest_purchase_log,
     match_items,
 )
-from src.automation.item_matching import normalize as _normalize_text
-from src.data import purchase_logs_dir as default_purchase_logs_dir
-from src.gmail_config import build_gmail_mailbox, load_monitored_senders
+from src.automation.orders.item_matching import normalize as _normalize_text
 from src.google_oauth import GmailSender, NormalizedEmail
-from src.notify_config import build_notify_notifier
+from src.settings.gmail_config import build_gmail_mailbox, load_monitored_senders
+from src.settings.notify_config import build_notify_notifier
+from src.store.atomic_json import write_json_atomic
+from src.store.data import purchase_logs_dir as default_purchase_logs_dir
 
 logger = logging.getLogger("email_check")
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_PROCESSED_STATE_PATH = _REPO_ROOT / "config" / "gmail_processed_state.json"
 
 # Gmail search window: wide enough that a confirmation email arriving a few

@@ -7,7 +7,7 @@ import pytest
 import app.webapp.routers.system as system_router
 from app.api import app
 from src import password, remote_bind
-from src.certs import BIND_STATE_ENV
+from src.web.certs import BIND_STATE_ENV
 from tests.e2e._helpers import (
     LOADED_JS,
     RECORD_COPY,

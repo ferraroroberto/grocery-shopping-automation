@@ -200,8 +200,8 @@ paths  = ["app/", "src/"]
 # A raw replace skips the temp-file swap and its cleanup on failure.
 [[conventions_ratchet.must_use]]
 call   = "os.replace"
-helper = ["src/atomic_json.py"]
-why    = "src/atomic_json.py is the one atomic-write helper (temp file + replace)"
+helper = ["src/store/atomic_json.py"]
+why    = "src/store/atomic_json.py is the one atomic-write helper (temp file + replace)"
 
 # [runtime_write_ratchet] -- fleet_ratchets.runtime_write_ratchet fails when a tracked
 # Python file gains a write target (open for writing, Path.write_*, mkdir, a log
@@ -213,7 +213,7 @@ why    = "src/atomic_json.py is the one atomic-write helper (temp file + replace
 [runtime_write_ratchet]
 enabled  = true
 baseline = ".ratchets/runtime-write.json"
-# src/data.py seeds the gitignored src/config.json from config/config.example.json on first
+# src/store/data.py seeds the gitignored src/config.json from config/config.example.json on first
 # import, so every fresh checkout writes it; the call carries a runtime-write-exempt
 # marker until the config moves out of src/.
 exclude  = ["src/config.json"]
@@ -257,7 +257,7 @@ enabled = true
 # "not confirmed", never clean. Mechanism: project-scaffolding docs/ratchets/testing/probe-fake-ratchet.md.
 [probe_fake_ratchet]
 enabled = true
-probes  = ["app/tray/manager.py", "src/net.py", "scripts/run_named_tunnel.py"]
+probes  = ["app/tray/manager.py", "src/web/net.py", "scripts/run_named_tunnel.py"]
 
 # [request_budget_ratchet] -- fleet_ratchets.request_budget_ratchet (with its reader
 # fleet_ratchets.request_budget_scan) fails when a fixed-rate browser poll that reaches the server,
@@ -291,13 +291,13 @@ interval_s = 0.75
 why        = "SSE stream to an open page during a cart run; ends with the run or when the page disconnects"
 
 [[request_budget.loops]]
-path       = "src/automation/browser.py"
+path       = "src/automation/stores/browser.py"
 function   = "launch_context"
 interval_s = 60
 why        = "busy shared Chrome profile backoff (60, 120, 240, 480 s); never kills the live holder, gives up after the schedule"
 
 [[request_budget.loops]]
-path       = "src/automation/mercadona.py"
+path       = "src/automation/stores/mercadona.py"
 function   = "_click_until"
 interval_s = 0.4
 why        = "browser wait on the store page for a picker click to register; bounded by the per-click timeout and attempt count"
