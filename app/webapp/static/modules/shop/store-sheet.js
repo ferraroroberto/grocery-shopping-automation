@@ -14,10 +14,10 @@
 // The sheet lives at <body> level, outside .app, so it carries its own
 // listeners and re-renders Shop through core's render().
 import { storeLabel } from "./automation.js";
-import { c, items, render, saveShoppingState, state } from "./core.js";
-import { esc, icon } from "./dom.js";
-import { metaLine } from "./rows.js";
-import { dialogShell } from "./stores/dialog.js";
+import { c, items, render, saveShoppingState, state } from "../core.js";
+import { esc, icon } from "../dom.js";
+import { metaLine } from "../rows.js";
+import { dialogShell } from "../stores/dialog.js";
 
 const SHEET_ID = "store-sheet";
 

@@ -15,17 +15,17 @@
 // ten fill days, and Mark purchase done, which clears the latest fill's red
 // state everywhere at once. The mark lives server-side next to the run records
 // (GET /api/automation/fills says `cleared`), so every device sees it.
-import { emptyStateEl } from "../_vendored/empty-state/empty-state.js";
-import { formatElapsed } from "../_vendored/rec-wave/rec-wave.js";
-import { setSwitch } from "../_vendored/switch/switch.js";
-import { showToast } from "../_vendored/toast/toast.js";
-import { fetchJson, jsonInit, streamUrl } from "./api.js";
-import { c, items, state, updateHeaders } from "./core.js";
-import { chip, esc, html, icon, shortDate, switchMarkup } from "./dom.js";
-import { LoadState, deriveLoadState } from "./load-state.js";
-import { metaLine } from "./rows.js";
-import { dialogShell } from "./stores/dialog.js";
-import { local, storeName } from "./stores/state.js";
+import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { formatElapsed } from "../../_vendored/rec-wave/rec-wave.js";
+import { setSwitch } from "../../_vendored/switch/switch.js";
+import { showToast } from "../../_vendored/toast/toast.js";
+import { fetchJson, jsonInit, streamUrl } from "../api.js";
+import { c, items, state, updateHeaders } from "../core.js";
+import { chip, esc, html, icon, shortDate, switchMarkup } from "../dom.js";
+import { LoadState, deriveLoadState } from "../load-state.js";
+import { metaLine } from "../rows.js";
+import { dialogShell } from "../stores/dialog.js";
+import { local, storeName } from "../stores/state.js";
 
 const OPTIONS_ID = "fill-carts-options";
 const HISTORY_ID = "fill-history";

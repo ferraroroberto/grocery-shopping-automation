@@ -30,7 +30,7 @@ The state is held in memory with the rest of the run, so a tray restart forgets 
 ## Who reads it
 
 - `GET /api/automation/status` and the `GET /api/automation/events` stream carry `state` and `reason`. `running` and `returncode` stay for older clients and are computed from the same single reading of the process.
-- The PWA (`app/webapp/static/modules/automation.js`) words each ending and sets the Fill carts, Stop and Dismiss buttons from `state`; it never maps an exit code to text.
+- The PWA (`app/webapp/static/modules/shop/automation.js`) words each ending and sets the Fill carts, Stop and Dismiss buttons from `state`; it never maps an exit code to text.
 - The router reads it through `automation_runner.run_state`, which polls the process once and calls `derive_run_state`.
 
 A new reader calls the derive function (through `automation_runner.run_state`). It does not re-derive a mode from the process handle or the exit code; a fact the state lacks joins the observation and the derive function.

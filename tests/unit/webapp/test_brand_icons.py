@@ -16,14 +16,14 @@ def test_generated_pngs_are_opaque_rgb_at_expected_sizes() -> None:
     }
 
     for filename, size in expected.items():
-        with Image.open(STATIC_DIR / filename) as image:
+        with Image.open(STATIC_DIR / "icons" / filename) as image:
             assert image.size == size
             assert image.mode == "RGB"
 
 
 def test_external_surface_assets_exist() -> None:
     expected = (
-        STATIC_DIR / "favicon.ico",
+        STATIC_DIR / "icons" / "favicon.ico",
         PROJECT_ROOT / "assets" / "tray" / "grocery-shopping-automation.ico",
         PROJECT_ROOT
         / "assets"

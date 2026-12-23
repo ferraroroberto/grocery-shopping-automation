@@ -7,10 +7,10 @@
 // The sheet lives at <body> level like the item sheet, outside .app, so it
 // carries its own listeners for the search and the form instead of app.js's
 // delegation.
-import { showToast } from "../_vendored/toast/toast.js";
-import { fetchJson, jsonInit } from "./api.js";
-import { defaultZone, render, state } from "./core.js";
-import { icon, pickerMarkup, syncPicker } from "./dom.js";
+import { showToast } from "../../_vendored/toast/toast.js";
+import { fetchJson, jsonInit } from "../api.js";
+import { defaultZone, render, state } from "../core.js";
+import { icon, pickerMarkup, syncPicker } from "../dom.js";
 import {
   addCandidateAsNew,
   cancelProductSearch,
@@ -23,7 +23,7 @@ import {
   useCandidate,
   useCandidateClick,
 } from "./search.js";
-import { dialogShell, setDialogStatus } from "./stores/dialog.js";
+import { dialogShell, setDialogStatus } from "../stores/dialog.js";
 
 const SHEET_ID = "add-sheet";
 

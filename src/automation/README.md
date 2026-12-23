@@ -153,7 +153,7 @@ product URL). Neither is required — a sheet without them loads unchanged — a
 a blank store, a value that isn't an `http(s)` URL, or a fallback that is the
 row's own primary all mean "no fallback". One fallback per row; a fallback
 never has its own. The item sheet's **Fallback if short** page edits these
-columns (`app/webapp/static/modules/fallback.js`, `PUT /api/items/{id}/fallback`);
+columns (`app/webapp/static/modules/items/fallback.js`, `PUT /api/items/{id}/fallback`);
 see `docs/shopping/items.md` for how it reads.
 
 When the final cart shows the primary short — partly (a stock cap) or
@@ -231,7 +231,7 @@ top of its **🛒 Shop** tab: tap **Fill carts**, and its **Options**
 sheet picks a
 store (or "All stores"), a cart mode, and *Dry run*. The automation endpoints in `app/webapp/routers/automation.py` spawn
 this same CLI as a subprocess and stream its output live to the page
-(`app/webapp/static/modules/automation.js`); a **🛑 Stop** control terminates an
+(`app/webapp/static/modules/shop/automation.js`); a **🛑 Stop** control terminates an
 in-progress run. The subprocess plumbing lives in `app/automation_runner.py`.
 
 ### Store-specific notes

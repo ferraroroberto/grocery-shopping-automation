@@ -14,15 +14,15 @@
 // archived to disk by the voice-transcriber app the moment it arrives, so the
 // take survives a dying phone. Rolling partials flow back over SSE; Stop yields
 // the canonical transcript. grocery only proxies — VT owns the audio.
-import { emptyStateEl } from "../_vendored/empty-state/empty-state.js";
-import { attachRecWave, createLevelSource, formatElapsed } from "../_vendored/rec-wave/rec-wave.js";
-import { authFetch, fetchJson, jsonInit, streamUrl } from "./api.js";
-import { confirmSheet } from "./confirm.js";
-import { activePaneBody, c, items, render, state, updateHeaders } from "./core.js";
-import { esc, formatBytes, html, icon, shortDate, switchMarkup, text } from "./dom.js";
-import { pickAudioMime } from "./media.js";
+import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { attachRecWave, createLevelSource, formatElapsed } from "../../_vendored/rec-wave/rec-wave.js";
+import { authFetch, fetchJson, jsonInit, streamUrl } from "../api.js";
+import { confirmSheet } from "../confirm.js";
+import { activePaneBody, c, items, render, state, updateHeaders } from "../core.js";
+import { esc, formatBytes, html, icon, shortDate, switchMarkup, text } from "../dom.js";
+import { pickAudioMime } from "../media.js";
 import { group, reviewMarkup } from "./audio-review.js";
-import { dialogShell } from "./stores/dialog.js";
+import { dialogShell } from "../stores/dialog.js";
 
 const MENU_ID = "transcript-sheet";
 
