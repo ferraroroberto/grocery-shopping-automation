@@ -25,7 +25,7 @@ PLACED = {
     for store, subject in {
         "ametller": "Comanda confirmada!",
         "carrefour": "Hemos recibido tu pedido 12345",
-        "mercadona": "Confirmación de tu pedido",
+        "mercadona": "Confirmed order in Mercadona",
     }.items()
 }
 
@@ -103,6 +103,17 @@ def test_order_state(tmp_path, minutes, facts, state):
     ("Hemos recibido tu pedido", True),
     ("Tu pedido 12345 está confirmado", True),
     ("Confirmación de tu pedido", True),
+    ("Confirmed order in Mercadona", True),
+    ("Your order is confirmed", True),
+    ("We have received your order", True),
+    ("We've received your order", True),
+    ("Your order is not confirmed", False),
+    ("Your order isn't confirmed yet", False),
+    ("Order pending, not yet confirmed", False),
+    ("Confirmed order cancelled", False),
+    ("Confirm your order before it sells out", False),
+    ("Your order has been delivered", False),
+    ("Your order is being prepared", False),
     ("La comanda està preparada! 🛍️", False),
     ("La comanda ha sigut entregada!", False),
     ("Aviso de pedido 12345 preparado. Carrefour.", False),

@@ -69,8 +69,10 @@ _PLACED = re.compile(
     r"\b(pedido|comanda|compra)\b.*\b(confirmad[oa]|confirmat)\b"
     r"|\b(confirmacion|confirmacio)\b.*\b(pedido|comanda|compra)\b"
     r"|\b(hemos recibido|hem rebut)\b.*\b(pedido|comanda|compra)\b"
+    # English, which Mercadona writes in. An apostrophe normalises to a space.
+    r"|\bconfirmed order\b|\border\b.*\bconfirmed\b|\b(we have|we ve) received your order\b"
 )
-_NOT_PLACED = re.compile(r"\b(no|falta|pendiente|pendent|cancel\w*|anulad[oa])\b")
+_NOT_PLACED = re.compile(r"\b(no|not|isn t|hasn t|falta|pending|pendiente|pendent|cancel\w*|anulad[oa])\b")
 
 
 class OrderState(str, Enum):
