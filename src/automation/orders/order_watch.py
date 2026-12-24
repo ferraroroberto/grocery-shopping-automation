@@ -53,6 +53,10 @@ _LATE_WINDOW = timedelta(hours=24)
 # alerting that the mailbox cannot be read.
 _UNREADABLE_GRACE = timedelta(minutes=5)
 
+# Newest first, headers only: far above what a store sends in the days an order is
+# watched, so promotions cannot push its confirmation out of the read.
+_MAX_MESSAGES = 200
+
 # The domains each store sends its order emails from; a subdomain counts too.
 STORE_DOMAINS: dict[str, tuple[str, ...]] = {
     "ametller": ("ametllerorigen.cat", "ametllerorigen.com"),
@@ -205,7 +209,7 @@ def find_confirmation(mailbox, store: str, after: datetime, *, now: datetime) ->
     search = GmailSearch(query=f"from:({' OR '.join(STORE_DOMAINS[store])})", lookback_days=(now - after).days + 2)
     arrived = [
         mail.timestamp
-        for mail in mailbox.metadata(search, limit=50)
+        for mail in mailbox.metadata(search, limit=_MAX_MESSAGES)
         if _time(mail.timestamp) > after
         and _from_store(mail.sender_address, store)
         and is_order_confirmation(mail.subject or "")
