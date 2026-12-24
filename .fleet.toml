@@ -580,6 +580,13 @@ module = "src/automation/run_state.py"
 type   = "RunState"
 derive = "derive_run_state"
 
+# Whether the order for a filled cart was placed, declared once (docs/shopping/order-watch.md).
+[[state_machines]]
+name   = "cart-order"
+module = "src/automation/orders/order_watch.py"
+type   = "OrderState"
+derive = "order_state"
+
 # The spoken product search's run and per-store lifecycles, declared once (docs/shopping/product-search-state.md).
 [[state_machines]]
 name   = "product-search-run"

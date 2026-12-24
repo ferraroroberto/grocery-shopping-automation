@@ -29,6 +29,8 @@ logger = logging.getLogger("gmail_config")
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 APP_TOKEN_PATH = _REPO_ROOT / "auth" / "google" / "gmail_token.json"
+# The mailbox the orders are placed from, which may be another person's: its own token.
+ORDERS_TOKEN_PATH = _REPO_ROOT / "auth" / "google" / "orders_gmail_token.json"
 LEGACY_TOKEN_PATH = _REPO_ROOT / "auth" / "gmail" / "token.json"
 DEFAULT_WHITELIST_PATH = _REPO_ROOT / "config" / "gmail_config.json"
 
@@ -38,6 +40,12 @@ DEFAULT_POLLER_INTERVAL_MINUTES = 60
 # typo'd interval can't silently park the watch.
 MIN_POLL_INTERVAL_MINUTES = 5
 MAX_POLL_INTERVAL_MINUTES = 1440
+
+# How long after a cart is filled its order must be confirmed. The floor leaves time to
+# review and pay; past a day the alert would come too late to be one.
+DEFAULT_ORDER_WAIT_MINUTES = 60
+MIN_ORDER_WAIT_MINUTES = 15
+MAX_ORDER_WAIT_MINUTES = 1440
 
 
 @dataclass
@@ -52,10 +60,11 @@ class MonitoredSender:
 
 @dataclass
 class PollerSettings:
-    """Background email-poller switch + cadence (Auto tab)."""
+    """Background email-poller switch + cadence, and the wait before an order alert."""
 
     enabled: bool = False
     interval_minutes: int = DEFAULT_POLLER_INTERVAL_MINUTES
+    order_wait_minutes: int = DEFAULT_ORDER_WAIT_MINUTES
 
 
 def _read_config(target: Path) -> dict:
@@ -89,6 +98,15 @@ def load_monitored_senders(path: Optional[Path] = None) -> list[MonitoredSender]
     ]
 
 
+def _clamped(value: object, default: int, low: int, high: int) -> int:
+    """``value`` as minutes within ``low``..``high``; ``default`` when it is not a number."""
+    try:
+        minutes = int(value)  # type: ignore[call-overload]
+    except (TypeError, ValueError):
+        minutes = default
+    return max(low, min(high, minutes))
+
+
 def load_poller_settings(path: Optional[Path] = None) -> PollerSettings:
     """Return the poller switch + cadence; defaults to off / hourly."""
 
@@ -96,13 +114,12 @@ def load_poller_settings(path: Optional[Path] = None) -> PollerSettings:
     raw = _read_config(target).get("poller") or {}
     if not isinstance(raw, dict):
         raw = {}
-    try:
-        interval = int(raw.get("interval_minutes", DEFAULT_POLLER_INTERVAL_MINUTES))
-    except (TypeError, ValueError):
-        interval = DEFAULT_POLLER_INTERVAL_MINUTES
     return PollerSettings(
         enabled=bool(raw.get("enabled", False)),
-        interval_minutes=max(MIN_POLL_INTERVAL_MINUTES, min(MAX_POLL_INTERVAL_MINUTES, interval)),
+        interval_minutes=_clamped(raw.get("interval_minutes"), DEFAULT_POLLER_INTERVAL_MINUTES,
+                                  MIN_POLL_INTERVAL_MINUTES, MAX_POLL_INTERVAL_MINUTES),
+        order_wait_minutes=_clamped(raw.get("order_wait_minutes"), DEFAULT_ORDER_WAIT_MINUTES,
+                                    MIN_ORDER_WAIT_MINUTES, MAX_ORDER_WAIT_MINUTES),
     )
 
 
@@ -119,7 +136,11 @@ def save_gmail_monitor_config(
             {"address": s.address, "name": s.name, "store": s.store, "enabled": s.enabled}
             for s in senders
         ],
-        "poller": {"enabled": settings.enabled, "interval_minutes": settings.interval_minutes},
+        "poller": {
+            "enabled": settings.enabled,
+            "interval_minutes": settings.interval_minutes,
+            "order_wait_minutes": settings.order_wait_minutes,
+        },
     }
     write_json_atomic(target, payload)
     return target
@@ -169,3 +190,13 @@ def build_gmail_mailbox() -> GmailMailbox:
     """Return a ready-to-use read-only :class:`GmailMailbox` over the current token."""
 
     return GmailMailbox(build_gmail_client(token_path()))
+
+
+def build_orders_mailbox() -> GmailMailbox:
+    """Return the read-only mailbox the orders are placed from, over its own token.
+
+    Never falls back to :func:`build_gmail_mailbox`: a mailbox the orders do not reach
+    would read as "no confirmation", when nobody could look.
+    """
+
+    return GmailMailbox(build_gmail_client(ORDERS_TOKEN_PATH))

@@ -21,7 +21,7 @@ flowchart TB
     PSRUNNER["app/product_search_runner.py\nspawns src.automation.product_search, captures its JSON stdout"]
     LCRUNNER["app/login_check_runner.py\nruns src.automation.check_logins, returns per-store login states"]
     SUBPROC["app/subprocess_plumbing.py\nshared spawn/drain/stop plumbing"]
-    POLLER["app/email_poller.py\nbackground confirmation-email poll loop + check log"]
+    POLLER["app/email_poller.py\nbackground confirmation-email poll loop + check log\n+ one pending-order pass per wake"]
     VERSIONING["src/web/static_versioning.py\nBuildInfo: fleet asset hash, JS/HTML import stamping, git SHA"]
     APPJS --> JSMODULES
     STATIC --> APPJS
@@ -125,6 +125,7 @@ the product search's declared run + per-store states
     REPORT["report.py / models.py / errors.py\nrun summary, CartItem, typed exceptions"]
     PURCHASELOG["purchase_log.py\nper-store purchase_logs/ JSON after a live run\n+ per-run records in purchase_logs/runs/\n+ fill history reader + done marker in purchase_logs/state/"]
     EMAILCHECK["email_check.py\nconfirmation-email check seam:\nsubject similarity, processed-state idempotency"]
+    ORDERWATCH["orders/order_watch.py + order_alert.py\none pending order per filled cart in purchase_logs/state/orders/:\nconfirmed by the store's email, else one alert"]
     EMAILPARSERS["email_parsers/ametller.py, carrefour.py\ndeterministic per-store item-list parsers"]
     ITEMMATCH["item_matching.py\nalias/exact/contains/fuzzy matching vs latest purchase log"]
     PRODSEARCH["product_search.py\nstore product search (Mercadona Algolia +\nCarrefour DOM read),\nper-store streamed results, reuses browser.py"]
@@ -137,6 +138,7 @@ the product search's declared run + per-store states
     RUNAUTO --> REPORT
     RUNAUTO --> PURCHASELOG
     EMAILCHECK --> EMAILPARSERS
+    RUNAUTO -->|records a pending order| ORDERWATCH
     EMAILCHECK --> ITEMMATCH
     PRODSEARCH --> BROWSER
     PRODSEARCH -.->|reuses SCAPI auth + Carrefour product-id parsing| STOREMODS

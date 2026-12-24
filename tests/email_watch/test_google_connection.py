@@ -24,6 +24,7 @@ from src.settings.gmail_config import MonitoredSender
 
 # Read at import, before the suite's isolation points it at a temp folder.
 _DEFAULT_APP_TOKEN = gmail_config.APP_TOKEN_PATH
+_DEFAULT_ORDERS_TOKEN = gmail_config.ORDERS_TOKEN_PATH
 
 
 def _write_token(path: Path) -> Path:
@@ -35,10 +36,12 @@ def _write_token(path: Path) -> Path:
 
 @pytest.fixture()
 def tokens(tmp_path, monkeypatch):
-    """Both token paths in a temp folder, neither file written yet."""
-    paths = SimpleNamespace(app=tmp_path / "google" / "gmail_token.json", old=tmp_path / "gmail" / "token.json")
+    """The token paths in a temp folder, no file written yet."""
+    paths = SimpleNamespace(app=tmp_path / "google" / "gmail_token.json", old=tmp_path / "gmail" / "token.json",
+                            orders=tmp_path / "google" / "orders_gmail_token.json")
     monkeypatch.setattr(gmail_config, "APP_TOKEN_PATH", paths.app)
     monkeypatch.setattr(gmail_config, "LEGACY_TOKEN_PATH", paths.old)
+    monkeypatch.setattr(gmail_config, "ORDERS_TOKEN_PATH", paths.orders)
     return paths
 
 
@@ -178,17 +181,19 @@ def _rows(client):
     return response.json()["connections"]
 
 
-def test_no_token_is_one_missing_row_with_the_consent_command(client, tokens):
-    [row] = _rows(client)
+def test_no_token_is_a_missing_row_per_mailbox_with_its_consent_command(client, tokens):
+    row, orders = _rows(client)
     assert (row["id"], row["state"], row["account"]) == ("gmail", "missing", None)
     assert row["consent_command"] == google_router.CONSENT_COMMAND
+    assert (orders["id"], orders["state"]) == ("gmail-orders", "missing")
+    assert orders["consent_command"] == google_router.ORDERS_CONSENT_COMMAND
 
 
 def test_old_token_in_use_shows_beside_the_missing_own_one(client, tokens, monkeypatch):
     _write_token(tokens.old)
     monkeypatch.setattr(google_router, "connection_payload", partial(connection_payload, **_fakes()))
 
-    own, old = _rows(client)
+    own, old, _orders = _rows(client)
 
     assert (own["label"], own["state"]) == ("Gmail", "missing")
     assert (old["label"], old["state"]) == ("Gmail (old token)", "connected")
@@ -201,13 +206,24 @@ def test_old_token_row_goes_once_the_consent_has_been_run(client, tokens, monkey
     _write_token(tokens.app)
     monkeypatch.setattr(google_router, "connection_payload", partial(connection_payload, **_fakes()))
 
-    [row] = _rows(client)
+    row, _orders = _rows(client)
 
     assert (row["id"], row["state"]) == ("gmail", "connected")
 
 
-def test_the_documented_consent_command_is_the_one_settings_shows():
+@pytest.mark.parametrize(("command", "token"), [
+    (google_router.CONSENT_COMMAND, _DEFAULT_APP_TOKEN),
+    (google_router.ORDERS_CONSENT_COMMAND, _DEFAULT_ORDERS_TOKEN),
+])
+def test_the_documented_consent_commands_are_the_ones_settings_shows(command, token):
     repo = Path(__file__).resolve().parents[2]
-    assert google_router.CONSENT_COMMAND in (repo / "docs" / "running" / "configuration.md").read_text(encoding="utf-8")
-    token_arg = google_router.CONSENT_COMMAND.split("--token ")[1].split()[0]
-    assert repo.joinpath(*token_arg.split("\\")) == _DEFAULT_APP_TOKEN
+    assert command in (repo / "docs" / "running" / "configuration.md").read_text(encoding="utf-8")
+    token_arg = command.split("--token ")[1].split()[0]
+    assert repo.joinpath(*token_arg.split("\\")) == token
+
+
+def test_the_orders_mailbox_never_falls_back_to_the_apps_own(tokens):
+    _write_token(tokens.app)
+    _write_token(tokens.old)
+    with pytest.raises(RuntimeError, match="no Google token yet"):
+        gmail_config.build_orders_mailbox()

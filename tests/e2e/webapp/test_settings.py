@@ -62,6 +62,7 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     page.click("#open-email-watch")
     email = page.locator("#email-watch-sheet")
     email.locator("#email-check-now, .panel-status.error").first.wait_for()
+    assert email.locator("#order-wait option").count() >= 6
     surface(page, "settings.email-watch")
     page.keyboard.press("Escape")
     email.wait_for(state="hidden")
@@ -189,9 +190,11 @@ def _check_new_password_signs_in(browser, server):
 
 def _check_google_connection_row(page):
     """The Google group, with no token on this machine (tests/conftest.py): one
-    Missing row, whose sheet gives the consent command."""
-    row = page.locator("#googleConnection .google-connection-row[data-state='missing']")
+    Missing row per mailbox, whose sheet gives the consent command."""
+    rows = page.locator("#googleConnection .google-connection-row[data-state='missing']")
+    row = rows.first
     row.wait_for()
+    assert rows.locator(".settings-row-label").all_inner_texts() == ["Gmail", "Gmail (orders)"]
     assert row.locator(".settings-row-label").inner_text() == "Gmail"
     assert row.locator(".google-connection-chip").inner_text() == "Missing"
     surface(page, "settings.google")

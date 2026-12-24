@@ -98,9 +98,21 @@ working. Only a missing `auth/google/gmail_token.json` falls back: an expired or
 unreadable one is shown as it is. Once the new token is there the old one is
 never read, and `auth/gmail/` can be deleted.
 
+**The orders mailbox.** The [order watch](../shopping/order-watch.md) reads the mailbox the
+supermarket orders are placed from, which can belong to someone else in the
+household, so it has a token of its own. Run this once, signing in to that account:
+
+```powershell
+.venv\Scripts\python.exe -m src.google_oauth --token auth\google\orders_gmail_token.json --scope gmail.readonly
+```
+
+Until then an order cannot be checked: it is reported as unknown and alerts, never
+as confirmed.
+
 **Settings → Google** shows the state, asked each time Settings opens: **Gmail**
 is this app's own connection (`Missing` until the consent), and **Gmail (old
-token)** appears under it while the old token stands in. A row opens the masked
+token)** appears under it while the old token stands in, and **Gmail (orders)** is
+the orders mailbox. A row opens the masked
 account, the permission, the last use and, when not connected, the command
 above.
 

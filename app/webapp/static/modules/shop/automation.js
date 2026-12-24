@@ -26,6 +26,7 @@ import { LoadState, deriveLoadState } from "../load-state.js";
 import { metaLine } from "../rows.js";
 import { dialogShell } from "../stores/dialog.js";
 import { local, storeName } from "../stores/state.js";
+import { ordersMarkup } from "./orders.js";
 
 const OPTIONS_ID = "fill-carts-options";
 const HISTORY_ID = "fill-history";
@@ -78,7 +79,8 @@ function dropStaleStore() {
 // cart-handler flags come from the shared Stores registry (stores/state.js),
 // not a second copy of the same server-side directory.
 // `cleared`: the owner marked that fill done — its misses stop showing.
-const fills = { last: null, cleared: false, loaded: false };
+// `orders`: each store's latest order, pending, confirmed, overdue or unknown.
+const fills = { last: null, cleared: false, orders: [], loaded: false };
 
 // The History sheet's days, read each time it opens; its status is deriveLoadState(history).
 const history = { days: [], pending: true, failed: false };
@@ -171,6 +173,7 @@ export async function loadFills() {
     const body = await fetchJson("/api/automation/fills");
     fills.last = body.last_fill;
     fills.cleared = !!body.cleared;
+    fills.orders = body.orders || [];
     fills.loaded = true;
   } catch (_) {
     return; // keep what we had; the glance still runs a fill without it
@@ -200,6 +203,7 @@ export function renderFillCarts({ force = false } = {}) {
         <span class="card-head-meta" id="carts-last-fill"></span>
       </div>
       <ul id="carts-stores" class="action-rows carts-stores"></ul>
+      <ul id="carts-orders" class="action-rows carts-stores" aria-label="Orders" hidden></ul>
       <div id="automation-elapsed" class="panel-status" role="status"></div>
       <pre id="automation-summary" class="log" hidden></pre>
       <div class="carts-actions">
@@ -311,6 +315,9 @@ export function paintCarts() {
   list.innerHTML = stores.length
     ? stores.map(storeRow).join("")
     : `<li class="carts-empty">${emptyStateEl("circle-check", "Nothing on the list to fill.").outerHTML}</li>`;
+  const orders = document.querySelector("#carts-orders");
+  orders.innerHTML = ordersMarkup(fills.orders, storeLabel);
+  orders.hidden = !fills.orders.length;
   document.querySelector("#carts-last-fill").textContent = fillDateText();
   const start = document.querySelector("#automation-start");
   start.innerHTML = `${icon("play")}${picks.dryRun ? "Start dry run" : "Fill carts"}`;

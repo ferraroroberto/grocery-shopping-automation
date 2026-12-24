@@ -364,6 +364,10 @@ and matches it against the latest purchase log so a dropped item is visible.
   never re-notifies. A confirmation older than the last processed one gets
   its own line, `Stale email ignored: …`, rather than the routine "no new
   email" one.
+- **Order watch**: `orders/order_watch.py` answers a different question, whether
+  the order was placed at all. A live run records a pending order per store it
+  filled; the same poller clears it on the store's confirmation or alerts
+  (`orders/order_alert.py`). See [order-watch.md](../../docs/shopping/order-watch.md).
 
 Manual smoke check (runs the real pipeline once, including a real Telegram
 send if a match is found):

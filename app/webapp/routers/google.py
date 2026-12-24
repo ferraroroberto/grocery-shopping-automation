@@ -16,22 +16,26 @@ from src.settings import gmail_config
 
 # Shown in Settings and given in docs/running/configuration.md: relative to the app's
 # folder, so it names no user and no machine.
-CONSENT_COMMAND = (
+_CONSENT = (
     r".venv\Scripts\python.exe -m src.google_oauth "
-    r"--token auth\google\gmail_token.json --scope gmail.readonly"
+    r"--token auth\google\{token} --scope gmail.readonly"
 )
+CONSENT_COMMAND = _CONSENT.format(token="gmail_token.json")
+# Signed in to with the account the orders are placed from.
+ORDERS_CONSENT_COMMAND = _CONSENT.format(token="orders_gmail_token.json")
 
 router = APIRouter(dependencies=[Depends(require_authenticated)])
 
 
 def _connections() -> list[GoogleConnection]:
-    def gmail(connection_id: str, label: str, token_path) -> GoogleConnection:
-        return GoogleConnection(connection_id, label, token_path, (GMAIL_READONLY,), CONSENT_COMMAND)
+    def gmail(connection_id: str, label: str, token_path, command: str = CONSENT_COMMAND) -> GoogleConnection:
+        return GoogleConnection(connection_id, label, token_path, (GMAIL_READONLY,), command)
 
     rows = [gmail("gmail", "Gmail", gmail_config.APP_TOKEN_PATH)]
     old = gmail_config.fallback_token_path()
     if old is not None:
         rows.append(gmail("gmail-old", "Gmail (old token)", old))
+    rows.append(gmail("gmail-orders", "Gmail (orders)", gmail_config.ORDERS_TOKEN_PATH, ORDERS_CONSENT_COMMAND))
     return rows
 
 

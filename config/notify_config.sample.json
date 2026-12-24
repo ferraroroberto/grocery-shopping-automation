@@ -1,5 +1,6 @@
 {
   "bot_token": "",
   "chat_id": "",
-  "alert_chat_id": ""
+  "alert_chat_id": "",
+  "home_announce_url": "https://127.0.0.1:8447"
 }

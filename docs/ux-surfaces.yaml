@@ -316,6 +316,7 @@ surfaces:
       - the top of Shop
     holds:
       - one row per store with something to buy, its item count and the last fill's outcome chip
+      - one Orders row per store filled in the last three days, with when its cart was filled and when a confirmation is due or came
       - Fill carts, Stop, Dismiss and Mark purchase done
       - an Options row and a History row
       - the Run log
@@ -326,6 +327,8 @@ surfaces:
     states:
       - idle, running with a timer, then a finished run worded by its outcome (verified, missing, unconfirmed, failed, stopped)
       - the outcome chips are Filling, Manual order, N not in cart and N not confirmed
+      - the order chips are Pending, Confirmed, Overdue and Unknown (the orders mailbox could not be read)
+      - an alert that did not reach the home speakers or Telegram is named under its order
       - Mark purchase done shows only while the last fill has misses and no run is in flight
       - Clean cart without the OK in Options disables Fill carts and says why
       - nothing on the list shows the empty state Nothing on the list to fill
@@ -936,6 +939,7 @@ surfaces:
     holds:
       - Senders, one switch per monitored sender with its store
       - Polling, a Poll automatically switch and a Frequency select
+      - Orders, how long a filled cart may wait for its order confirmation before the alert
       - Check now and Test last email
       - Last checks, the log of recent passes
     does:
@@ -954,6 +958,7 @@ surfaces:
     holds:
       - the Gmail row, this app's own connection
       - the Gmail (old token) row while the token from before the shared client stands in for a missing one
+      - the Gmail (orders) row, the mailbox the orders are placed from
     does:
       - asks Google once each time Settings opens, never on a poll
       - a row opens the Google connection sheet

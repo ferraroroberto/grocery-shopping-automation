@@ -34,6 +34,7 @@ Everything below except the usage log is inside the repo folder and git-ignored,
 | Port, remote access, access token | `config/webapp_config.json` |
 | App password hash | `config/app_password.json` |
 | Telegram and Gmail settings, check log | `config/notify_config.json`, `config/gmail_config.json`, `config/gmail_processed_state.json`, `config/email_check_log.json` |
+| Pending orders (one file per filled cart) | `purchase_logs/state/orders/` |
 | Optional environment overrides | `.env` |
 | Google token | `auth/google/` |
 | HTTPS certificate | `certificates/` (or `webapp/certificates/`, which wins) |

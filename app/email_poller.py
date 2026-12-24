@@ -20,18 +20,22 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Optional
 
+from src.automation.orders import order_alert, order_watch
 from src.automation.orders.email_check import (
     ConfirmationCheckResult,
     check_latest_confirmation,
 )
 from src.settings.gmail_config import (
+    MAX_ORDER_WAIT_MINUTES,
     MAX_POLL_INTERVAL_MINUTES,
+    MIN_ORDER_WAIT_MINUTES,
     MIN_POLL_INTERVAL_MINUTES,
     PollerSettings,
     load_monitored_senders,
     load_poller_settings,
     save_gmail_monitor_config,
 )
+from src.store.data import purchase_logs_dir
 from src.store.runtime_files import make_dirs, save_text
 
 logger = logging.getLogger("email_poller")
@@ -153,16 +157,22 @@ def run_checks(*, force: bool = False, trigger: str = "manual") -> list[dict[str
 
 
 def update_config(
-    *, enabled: bool, interval_minutes: int, sender_flags: dict[str, bool]
+    *, enabled: bool, interval_minutes: int, sender_flags: dict[str, bool], order_wait_minutes: Optional[int] = None
 ) -> None:
-    """Persist poller settings + per-sender enable flags (by address)."""
+    """Persist poller settings + per-sender enable flags (by address).
+
+    Without ``order_wait_minutes`` the saved wait is kept.
+    """
 
     senders = load_monitored_senders()
     for sender in senders:
         if sender.address in sender_flags:
             sender.enabled = bool(sender_flags[sender.address])
+    wait = load_poller_settings().order_wait_minutes if order_wait_minutes is None else int(order_wait_minutes)
     settings = PollerSettings(
-        enabled=bool(enabled), interval_minutes=max(MIN_POLL_INTERVAL_MINUTES, min(MAX_POLL_INTERVAL_MINUTES, int(interval_minutes)))
+        enabled=bool(enabled),
+        interval_minutes=max(MIN_POLL_INTERVAL_MINUTES, min(MAX_POLL_INTERVAL_MINUTES, int(interval_minutes))),
+        order_wait_minutes=max(MIN_ORDER_WAIT_MINUTES, min(MAX_ORDER_WAIT_MINUTES, wait)),
     )
     save_gmail_monitor_config(senders, settings)
 
@@ -178,7 +188,11 @@ def status() -> dict[str, Any]:
         eta = base + timedelta(minutes=settings.interval_minutes) if _last_run_at else base
         next_check = eta.isoformat(timespec="seconds")
     return {
-        "poller": {"enabled": settings.enabled, "interval_minutes": settings.interval_minutes},
+        "poller": {
+            "enabled": settings.enabled,
+            "interval_minutes": settings.interval_minutes,
+            "order_wait_minutes": settings.order_wait_minutes,
+        },
         "senders": [
             {"address": s.address, "name": s.name, "store": s.store, "enabled": s.enabled}
             for s in senders
@@ -189,8 +203,19 @@ def status() -> dict[str, Any]:
     }
 
 
+def _watch_orders() -> None:
+    """One pass over the pending orders; a failure is logged and never stops the loop."""
+    try:
+        order_watch.tick(purchase_logs_dir(), order_alert.CHANNELS)
+    except Exception:
+        logger.exception("❌ Pending-order check failed")
+
+
 def _poll_loop() -> None:
     while not _stop.wait(_WAKE_SECONDS):
+        # Not behind the polling switch: that one is about dropped items, and an order
+        # nobody is watching would be missed in silence.
+        _watch_orders()
         try:
             settings = load_poller_settings()
             if not settings.enabled:

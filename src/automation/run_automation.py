@@ -41,6 +41,7 @@ from typing import Callable, Optional
 from src.automation import product_search
 from src.automation.models import CartItem
 from src.automation.orders.grocery_reader import read_cart_items
+from src.automation.orders.order_watch import record_pending_orders
 from src.automation.orders.purchase_log import write_purchase_logs, write_run_records
 from src.automation.orders.report import (
     ADDED_NOT_IN_CART,
@@ -83,6 +84,7 @@ from src.automation.stores.errors import (
     ProductUnavailableError,
 )
 from src.notify import NotifierError
+from src.settings.gmail_config import load_poller_settings
 from src.settings.notify_config import build_notify_notifier
 from src.store.data import purchase_logs_dir
 
@@ -742,10 +744,13 @@ def _notify(report: RunReport) -> None:
 
 
 def _write_purchase_log_if_live(report: RunReport, dry_run: bool, console_text: str = "") -> list[Path]:
-    """Persist the purchase log and this run's record, skipping dry runs entirely."""
+    """Persist the purchase log, this run's record and its pending orders; a dry run writes nothing."""
     if dry_run:
         return []
     logs_dir = purchase_logs_dir()
+    record_pending_orders(
+        (item.super_name for item in report.purchased), logs_dir, load_poller_settings().order_wait_minutes
+    )
     return write_purchase_logs(report.purchased, logs_dir) + write_run_records(report, logs_dir, console_text)
 
 
