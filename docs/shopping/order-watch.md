@@ -29,9 +29,9 @@ Shop's **Carts** card shows each store's latest order for three days.
 
 ## What counts as a confirmation
 
-An email from the store's own domain (`STORE_DOMAINS`) whose subject says an order was confirmed or received, in Spanish or Catalan. "Prepared" and "delivered" do not count, because they can be about an earlier order. Only headers are read, never a body, and nothing in the mailbox is changed.
+An email from the store's own domain (`STORE_DOMAINS`) whose subject says an order was confirmed or received, in Spanish, Catalan or English. "Prepared" and "delivered" do not count, because they can be about an earlier order. Only headers are read, never a body, and nothing in the mailbox is changed.
 
-The rule errs toward a false alarm: a confirmation it does not recognise leaves the order overdue. The wordings checked against real emails are Ametller's *"Comanda confirmada!"* and Carrefour's *"Hemos recibido tu pedido"*. Mercadona's is not checked yet. If a placed Mercadona order still alerts, extend `_PLACED`.
+The rule errs toward a false alarm: a confirmation it does not recognise leaves the order overdue. The wordings checked against real emails are Ametller's *"Comanda confirmada!"*, Carrefour's *"Hemos recibido tu pedido"* and Mercadona's *"Confirmed order in Mercadona"*. If a placed order still alerts, extend `_PLACED`.
 
 ## The orders mailbox
 
