@@ -2,7 +2,6 @@
 row, and export the sheet as CSV. Every mutating route echoes back the full
 inventory payload, so the PWA re-renders from one authoritative response."""
 
-import csv
 from io import StringIO
 from typing import Any, Optional
 
