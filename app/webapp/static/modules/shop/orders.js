@@ -30,7 +30,7 @@ function note(order) {
 }
 
 function when(order) {
-  if (order.state === "confirmed") return `at ${clock(order.confirmed_at)}`;
+  if (order.state === "confirmed") return `email ${clock(order.confirmed_at)}`;
   return `due ${clock(order.deadline)}`;
 }
 
