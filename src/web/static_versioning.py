@@ -58,7 +58,7 @@ _SKIP_DIRS = ("vendor",)
 
 # Static ES-module imports inside the JS graph: ``from './x.js'`` and the
 # bare ``import './x.js'`` side-effect form. The path may descend into
-# subdirectories (``./_vendored/nav/nav-tabs.js``) or climb out of one
+# subdirectories (``./_vendored/shell/nav/nav-tabs.js``) or climb out of one
 # (``../icons/icons.js`` inside a vendored module). Any existing ``?v=…``
 # is captured too, so re-stamping an already-stamped body is idempotent.
 _JS_IMPORT_RE = re.compile(
@@ -95,7 +95,7 @@ def compute_asset_hashes(static_dir: Path) -> Dict[str, str]:
     Every value is the same fleet hash (see the module docstring); the
     dict is keyed by the slash-separated path relative to static/ — a root
     file's key is its plain filename, a vendored file's key carries its
-    subdirectory (``_vendored/nav/nav-tabs.css``) — so the rewriters can
+    subdirectory (``_vendored/shell/nav/nav-tabs.css``) — so the rewriters can
     confirm a referenced file actually exists before stamping it. Falls
     back to an empty dict when the static dir or its files can't be read —
     a partial deploy then degrades to unstamped URLs rather than crashing

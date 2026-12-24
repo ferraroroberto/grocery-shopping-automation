@@ -6,7 +6,7 @@
 // The sheet lives at <body> level like the item sheet, outside .app, so it
 // carries its own click listener and hands its data-stores-action buttons to
 // the view's one dispatcher.
-import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { chip, esc, icon } from "../dom.js";
 import { dialogShell, setDialogStatus } from "./dialog.js";
 import { runStoresAction } from "./index.js";

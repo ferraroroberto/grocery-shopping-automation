@@ -1,6 +1,6 @@
 // Stores: the item list — review badges, per-item rows, the status and store filters, and the
 // repaint helpers the rest of the view calls after a change.
-import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { c, filteredItems, state } from "../core.js";
 import { esc, icon } from "../dom.js";
 import { itemRow } from "../rows.js";

@@ -1,8 +1,8 @@
 // The HTTP seam: bearer-token fetch, the mandatory login handshake, and the
 // two calls that refresh app-wide state (inventory payload, build identity).
-import { emptyStateEl } from "../_vendored/empty-state/empty-state.js";
-import { requestSignIn } from "../_vendored/sign-in/sign-in.js";
-import { showToast } from "../_vendored/toast/toast.js";
+import { emptyStateEl } from "../_vendored/surfaces/empty-state/empty-state.js";
+import { requestSignIn } from "../_vendored/access/sign-in/sign-in.js";
+import { showToast } from "../_vendored/surfaces/toast/toast.js";
 import {
   activePaneBody,
   defaultZone,
@@ -13,7 +13,7 @@ import {
   storedToken,
   TOKEN_KEY,
 } from "./core.js";
-import { buildReadoutText } from "../_vendored/page-foot/page-foot.js";
+import { buildReadoutText } from "../_vendored/shell/page-foot/page-foot.js";
 
 // A JSON request init; `extra` carries fetch options such as an abort `signal`.
 export function jsonInit(method, body, extra = {}) {

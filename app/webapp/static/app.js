@@ -1,15 +1,15 @@
 // Orchestrator: owns render() (mode → feature renderer), the delegated event
 // listeners on .app, the top-bar controls, and boot. Every view lives in its
 // own module under ./modules/ — add features there, not here.
-import { initNavTabs } from "./_vendored/nav/nav-tabs.js";
-import { setSwitch } from "./_vendored/switch/switch.js";
-import { bindTextSize } from "./_vendored/text-size/text-size.js";
-import { initUsageLog } from "./_vendored/usage-log/usage-log.js";
+import { initNavTabs } from "./_vendored/shell/nav/nav-tabs.js";
+import { setSwitch } from "./_vendored/controls/switch/switch.js";
+import { bindTextSize } from "./_vendored/shell/text-size/text-size.js";
+import { initUsageLog } from "./_vendored/data/usage-log/usage-log.js";
 import { fetchJson, fetchVersion, itemUrl, loadInventory, mutate, postRestart } from "./modules/api.js";
-import { bindAutoUpdate } from "./_vendored/auto-update/auto-update.js";
-import { bindSecuritySettings } from "./_vendored/security-settings/security-settings.js";
-import { initRestartSheet, openRestartSheet } from "./_vendored/page-foot/restart-sheet.js";
-import { initStartupUpdate } from "./_vendored/page-foot/startup-update.js";
+import { bindAutoUpdate } from "./_vendored/shell/auto-update/auto-update.js";
+import { bindSecuritySettings } from "./_vendored/access/security-settings/security-settings.js";
+import { initRestartSheet, openRestartSheet } from "./_vendored/shell/page-foot/restart-sheet.js";
+import { initStartupUpdate } from "./_vendored/shell/page-foot/startup-update.js";
 import {
   applyAudio,
   audioUnmatchedCount,
@@ -71,7 +71,7 @@ import {
 } from "./modules/stores/index.js";
 import { loadMeta } from "./modules/stores/simulator.js";
 import { itemById } from "./modules/stores/state.js";
-import { initBuildWatch } from "./_vendored/build-watch/build-watch.js";
+import { initBuildWatch } from "./_vendored/shell/build-watch/build-watch.js";
 
 // Page-header context lines (design.md "page header"): the exception
 // that needs you, in its tone, else the plain fact — never the mode name the

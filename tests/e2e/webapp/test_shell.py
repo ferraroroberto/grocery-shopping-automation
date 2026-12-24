@@ -113,7 +113,7 @@ def _check_items_and_audit_segments(page):
 
 
 def _check_standalone_page_head_meta(page):
-    """The vendored nav's page head: `black-translucent` + viewport-fit=auto (_vendored/nav
+    """The vendored nav's page head: `black-translucent` + viewport-fit=auto (_vendored/shell/nav
     README step 4), or the installed app's pill lands on the screen's bottom edge.
     Desktop browsers can't reproduce that, so assert the pair on the served page."""
     status_bar = page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')

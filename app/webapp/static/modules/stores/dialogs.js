@@ -1,6 +1,6 @@
 // Prices: the "Review & apply" dialog and the baseline confirm/reset.
-import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
-import { showToast } from "../../_vendored/toast/toast.js";
+import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
+import { showToast } from "../../_vendored/surfaces/toast/toast.js";
 import { fetchJson, jsonInit } from "../api.js";
 import { render, state } from "../core.js";
 import { esc, icon } from "../dom.js";

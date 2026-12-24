@@ -3,7 +3,7 @@
 // plan? The monthly cost and its delta, the ordering frequency, the one
 // action, and a footer row to the Benchmark sheet (benchmark.js), which holds
 // the breakdown behind the figure.
-import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { fetchJson, jsonInit } from "../api.js";
 import { render, state, updateHeaders } from "../core.js";
 import { esc, icon } from "../dom.js";
