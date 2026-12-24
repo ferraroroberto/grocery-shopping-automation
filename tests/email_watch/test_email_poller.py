@@ -228,7 +228,7 @@ def test_api_status_config_and_check(client, config_path, monkeypatch):
         },
     )
     assert updated.status_code == 200
-    assert updated.json()["poller"] == {"enabled": True, "interval_minutes": 30}
+    assert updated.json()["poller"] == {"enabled": True, "interval_minutes": 30, "order_wait_minutes": 60}
 
     checked = client.post("/api/email-monitor/check", json={"force": False})
     assert checked.status_code == 200
@@ -243,3 +243,14 @@ def test_api_config_rejects_out_of_range_interval(client, config_path):
         json={"enabled": True, "interval_minutes": 1, "senders": []},
     )
     assert resp.status_code == 422
+
+
+def test_api_order_wait_is_saved_kept_when_left_out_and_bounded(client, config_path):
+    def put(**extra):
+        return client.put("/api/email-monitor/config",
+                          json={"enabled": True, "interval_minutes": 60, "senders": [], **extra})
+
+    assert put(order_wait_minutes=120).json()["poller"]["order_wait_minutes"] == 120
+    assert put().json()["poller"]["order_wait_minutes"] == 120
+    assert put(order_wait_minutes=1).status_code == 422
+    assert load_poller_settings().order_wait_minutes == 120

@@ -46,6 +46,7 @@ Unit + FastAPI `TestClient` + a Playwright e2e that drives the real buttons. The
 | Items: editing, adding, finding a store product | [docs/shopping/items.md](docs/shopping/items.md) |
 | Prices: choosing each item's store with the benchmark | [docs/shopping/prices.md](docs/shopping/prices.md) |
 | Shop: the Carts card, fill history, the list | [docs/shopping/shopping.md](docs/shopping/shopping.md) |
+| Order watch: was the order for a filled cart placed, and the alert when not | [docs/shopping/order-watch.md](docs/shopping/order-watch.md) |
 | The cart-fill run's declared states: stopped, failed, dry run, missing | [docs/browser/cart-fill-run-state.md](docs/browser/cart-fill-run-state.md) |
 | The product search's declared states: run and per-store | [docs/shopping/product-search-state.md](docs/shopping/product-search-state.md) |
 | Cart automation: logins, cart modes, the cart guard | [docs/browser/browser-automation.md](docs/browser/browser-automation.md), [docs/browser/browser-automation-build.md](docs/browser/browser-automation-build.md), [src/automation/README.md](src/automation/README.md) |

@@ -15,6 +15,7 @@
   ],
   "poller": {
     "enabled": false,
-    "interval_minutes": 60
+    "interval_minutes": 60,
+    "order_wait_minutes": 60
   }
 }

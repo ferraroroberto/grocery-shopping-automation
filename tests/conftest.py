@@ -121,6 +121,7 @@ def no_live_google_token(monkeypatch):
     monkeypatch.setattr(gmail_config, "load_dotenv", lambda **_: False)
     monkeypatch.delenv("GMAIL_TOKEN_PATH", raising=False)
     monkeypatch.setattr(gmail_config, "APP_TOKEN_PATH", _NO_GOOGLE_TOKENS / "gmail_token.json")
+    monkeypatch.setattr(gmail_config, "ORDERS_TOKEN_PATH", _NO_GOOGLE_TOKENS / "orders_gmail_token.json")
     monkeypatch.setattr(gmail_config, "LEGACY_TOKEN_PATH", _NO_GOOGLE_TOKENS / "token.json")
 
 
@@ -128,6 +129,8 @@ def no_live_google_token(monkeypatch):
 def no_cart_run_notifications(monkeypatch):
     """The cart run never messages anyone from a test — its notifier is always off."""
     monkeypatch.setattr("src.automation.run_automation.build_notify_notifier", lambda: None, raising=False)
+    # Its order wait comes from the live Gmail config, which no test reads.
+    monkeypatch.setattr("src.automation.run_automation.load_poller_settings", gmail_config.PollerSettings)
 
 
 @pytest.fixture()

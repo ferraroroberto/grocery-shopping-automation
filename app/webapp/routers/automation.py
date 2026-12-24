@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from app import automation_runner
 from app.api_common import inventory_error
 from app.webapp.routers.stores import store_directory
+from src.automation.orders.order_watch import orders_status
 from src.automation.orders.purchase_log import (
     read_fill_cleared,
     read_fill_history,
@@ -91,11 +92,16 @@ def automation_reset() -> dict[str, Any]:
 @router.get("/api/automation/fills")
 def automation_fills() -> dict[str, Any]:
     """Shop's carts glance: the stores Fill carts knows, the last fill's outcome per store,
-    and whether the owner marked that fill done."""
+    whether the owner marked that fill done, and whether each store's order was placed."""
     logs_dir = purchase_logs_dir()
     last = read_last_fill(logs_dir)
     cleared = last is not None and last["run"] in read_fill_cleared(logs_dir)
-    return {"stores": store_directory(), "last_fill": last, "cleared": cleared}
+    return {
+        "stores": store_directory(),
+        "last_fill": last,
+        "cleared": cleared,
+        "orders": orders_status(logs_dir),
+    }
 
 
 @router.get("/api/automation/fills/history")

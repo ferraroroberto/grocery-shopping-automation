@@ -13,6 +13,7 @@ import pytest
 from src.automation import product_search, run_automation
 from src.automation.models import CartItem, Fallback
 from src.automation.orders import grocery_reader
+from src.automation.orders.order_watch import load_orders
 from src.automation.orders.report import (
     ADDED_UNVERIFIED,
     ADDED_VERIFIED,
@@ -293,3 +294,11 @@ def test_the_fallback_columns_are_optional_and_validated(monkeypatch):
 
     monkeypatch.setattr(grocery_reader, "load_inventory_data", lambda: pd.DataFrame(rows))
     assert all(i.fallback is None for i in grocery_reader.read_cart_items())
+
+
+@pytest.mark.parametrize(("argv", "stores"), [((), ["alpha", "beta"]), (("--dry-run",), [])])
+def test_a_live_run_records_one_pending_order_per_store_with_something_in_its_cart(run, tmp_path, argv, stores):
+    items = [_item("alpha", "rice", 1, "a1"), _item("alpha", "soup", 1, "a2"), _item("beta", "oats", 1, "b1"),
+             _item("empty", "figs", 1, "e1")]
+    run(items, {"alpha": CappedStore(), "beta": CappedStore(), "empty": CappedStore(stock={"e1": 0})}, argv=argv)
+    assert [order.store for order in load_orders(tmp_path)] == stores

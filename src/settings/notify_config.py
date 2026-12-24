@@ -30,6 +30,8 @@ from src.notify import Notifier, TelegramConfig, build_notifier
 
 logger = logging.getLogger("notify_config")
 
+# Where the home app listens on this PC; its announce API owns the home speakers.
+DEFAULT_HOME_ANNOUNCE_URL = "https://127.0.0.1:8447"
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / "config" / "notify_config.json"
 
 
@@ -60,6 +62,15 @@ def load_notify_config(path: Optional[Path] = None) -> TelegramConfig:
     bot_token = (os.getenv("TELEGRAM_BOT_TOKEN") or str(file_values.get("bot_token") or "")).strip()
     chat_id = (os.getenv("TELEGRAM_CHAT_ID") or str(file_values.get("chat_id") or "")).strip()
     return TelegramConfig(bot_token=bot_token, chat_id=chat_id)
+
+
+def home_announce_url(path: Optional[Path] = None) -> str:
+    """The home app's base URL: ``HOME_ANNOUNCE_URL``, the config file, else the default."""
+
+    load_dotenv(override=True)
+    file_values = _read_file(Path(path) if path is not None else DEFAULT_PATH)
+    url = os.getenv("HOME_ANNOUNCE_URL") or str(file_values.get("home_announce_url") or "")
+    return (url.strip() or DEFAULT_HOME_ANNOUNCE_URL).rstrip("/")
 
 
 def is_notify_configured(path: Optional[Path] = None) -> bool:

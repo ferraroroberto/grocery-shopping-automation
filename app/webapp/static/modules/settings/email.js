@@ -18,6 +18,8 @@ const EMAIL_INTERVALS = [
   [180, "Every 3 h"], [360, "Every 6 h"], [720, "Every 12 h"], [1440, "Daily"],
 ];
 
+const ORDER_WAITS = [[15, "15 min"], [30, "30 min"], [60, "1 hour"], [120, "2 hours"], [180, "3 hours"], [360, "6 hours"]];
+
 let status = null; // the last /api/email-monitor/status read
 let readError = ""; // why the last read failed, if it did
 
@@ -59,7 +61,7 @@ function sheet() {
     done.addEventListener("click", () => shell.close());
     shell.addEventListener("click", onClick);
     shell.addEventListener("change", (event) => {
-      if (event.target.id === "email-poller-interval") pushEmailMonitorConfig();
+      if (["email-poller-interval", "order-wait"].includes(event.target.id)) pushEmailMonitorConfig();
     });
     shell.addEventListener("close", () => document.querySelector("#open-email-watch")?.focus());
   });
@@ -90,6 +92,11 @@ function paintSheet() {
     : `<div class="panel-status">No senders configured — see config/gmail_config.sample.json.</div>`;
   const intervalOptions = () => EMAIL_INTERVALS.map(([mins, label]) =>
     `<option value="${mins}"${mins === s.poller.interval_minutes ? " selected" : ""}>${label}</option>`).join("");
+  // A wait set by hand in the config file is kept: it joins the list as it is.
+  const wait = s.poller.order_wait_minutes;
+  const waits = ORDER_WAITS.some(([mins]) => mins === wait) ? ORDER_WAITS : [...ORDER_WAITS, [wait, `${wait} min`]];
+  const waitOptions = () => waits.map(([mins, label]) =>
+    `<option value="${mins}"${mins === wait ? " selected" : ""}>${label}</option>`).join("");
   const checkRows = () => s.checks.map((entry) => `<div class="zone-item">
       <span>${html(entry.outcome)}<div class="meta">${fmtBuildTime(entry.ts)} · ${html(entry.store || "-")} · ${html(entry.trigger)}${entry.notified ? " · notified" : ""}</div></span>
     </div>`).join("");
@@ -110,6 +117,13 @@ function paintSheet() {
         <select id="email-poller-interval" class="select-native" data-track="email.frequency">${intervalOptions()}</select>
       </label>
       <div id="email-monitor-status" class="panel-status">${emailNextCheckText(s)}</div>
+    </section>
+    <section class="sheet-section" aria-labelledby="email-orders">
+      <h3 class="overline" id="email-orders">Orders</h3>
+      <label class="field-label">Alert when not confirmed after
+        <select id="order-wait" class="select-native" data-track="email.order-wait">${waitOptions()}</select>
+      </label>
+      <p class="hint">After a cart is filled, its order must be confirmed by the store's email in time, or an alert goes to Telegram and the home speakers. Applies from the next fill, also with polling off.</p>
     </section>
     <div class="email-actions">
       <button id="email-check-now" data-track="email.check-now" class="button-surface btn-block" type="button">${icon("refresh-cw")}Check now</button>
@@ -147,6 +161,7 @@ async function pushEmailMonitorConfig() {
   const payload = {
     enabled: switchOn("#email-poller-enabled"),
     interval_minutes: Number(document.querySelector("#email-poller-interval")?.value || 60),
+    order_wait_minutes: Number(document.querySelector("#order-wait")?.value || 60),
     senders,
   };
   try {

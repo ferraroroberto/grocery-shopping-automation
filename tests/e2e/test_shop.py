@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
 import src.store.data as data
+from src.automation.orders.order_watch import record_pending_orders
 from tests.e2e._geometry import (
     assert_min_target,
     assert_no_horizontal_overflow,
@@ -220,6 +222,25 @@ def _assert_history_lists_every_item(phone, sheet) -> None:
 
 
 @pytest.mark.e2e
+def _record_orders(logs):
+    """Three invented orders: one in time, one confirmed, one past its deadline."""
+    now = datetime.now(timezone.utc)
+    record_pending_orders(["mercadona"], logs, 60, now=now)
+    confirmed, overdue = record_pending_orders(["ametller", "carrefour"], logs, 60, now=now - timedelta(hours=2))
+    confirmed.confirmed_at = (now - timedelta(hours=1)).isoformat()
+    confirmed.save()
+    overdue.checked_at, overdue.check_ok = now.isoformat(), True
+    overdue.alert = {"home": {"ok": False, "detail": "invented"}, "telegram": {"ok": True, "detail": ""}}
+    overdue.save()
+
+
+def _check_orders(fill):
+    """The Orders rows: a chip per state, and an alert that did not go out named under its order."""
+    orders = fill.locator("#carts-orders .action-row")
+    assert orders.locator(".status-chip").all_inner_texts() == ["Confirmed", "Overdue", "Pending"]
+    assert orders.nth(1).locator(".panel-status").inner_text() == "Alert not delivered: home speakers."
+
+
 def test_fill_history_and_mark_done_on_a_phone(pw, server, tmp_path, monkeypatch):
     """Shop's History row opens the last fill days, and Mark purchase done
     clears the red state everywhere at once while History keeps the fill. Runs on
@@ -238,6 +259,7 @@ def test_fill_history_and_mark_done_on_a_phone(pw, server, tmp_path, monkeypatch
     record("2026-10-14T191701", "mercadona", [("invented soup", "added_verified"), ("invented broth", "out_of_stock")])
     record("2026-10-14T191701", "carrefour",
            [("invented rice", "added_verified"), ("invented oats", "added_unverified")], mode="clean")
+    _record_orders(tmp_path / "purchase_logs")
     monkeypatch.setitem(data.CONFIG["automation"], "purchase_logs_dir", str(tmp_path / "purchase_logs"))
 
     webkit = pw.webkit.launch()
@@ -255,6 +277,7 @@ def test_fill_history_and_mark_done_on_a_phone(pw, server, tmp_path, monkeypatch
         assert mark.inner_text().strip() == "Mark purchase done"
         assert phone.locator("#shop-context").inner_text().startswith("1 not in cart")
         assert fill.locator("#automation-history-value").inner_text() == "Wed 14 Oct"
+        _check_orders(fill)
 
         sheet = open_fill_history(phone)
         _assert_history_lists_every_item(phone, sheet)
