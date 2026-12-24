@@ -5,6 +5,7 @@ import { c, filteredItems, state } from "../core.js";
 import { esc, icon } from "../dom.js";
 import { itemRow } from "../rows.js";
 import { FILTERS, STORE_FILTER_KEY, currentStore, eur, itemById, local, pickFor, plural, storeName, writeStored } from "./state.js";
+import { safeUrl } from "../../_vendored/data/safe-link/safe-link.js";
 
 // Review flags (src/store_links.CHECK_FLAGS): badge wording + the longer reason.
 export const FLAG_LABELS = {
@@ -104,7 +105,7 @@ function rowMarkup(item, inUse = storesInUse()) {
     const cls = `store-chip${picked ? " is-picked" : ""}${kind ? ` is-${kind}` : ""}`;
     const body = `${lead}<span>${esc(storeName(key))}</span>${price !== undefined ? `<span class="store-chip-price">${eur(price)}/mo</span>` : ""}`;
     return url
-      ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}"${kind ? ` title="${esc(LINK_NOTE[kind])}"` : ""}>${body}</a>`
+      ? `<a class="${cls}" href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}"${kind ? ` title="${esc(LINK_NOTE[kind])}"` : ""}>${body}</a>`
       : `<span class="${cls}"${kind ? ` title="${esc(LINK_NOTE[kind])}"` : ""}>${body}</span>`;
   }).join("");
   return itemRow({

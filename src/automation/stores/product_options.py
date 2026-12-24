@@ -86,6 +86,7 @@ def options_for_url(store: str, url: str, *, path: Optional[Path] = None) -> dic
     module = _PRODUCT_ID_MODULES.get(store.lower())
     if not module or not url:
         return {}
+    # security-exempt: the module name comes from the constant _PRODUCT_ID_MODULES
     product_id = importlib.import_module(module).product_id_from_url(url)
     if not product_id:
         return {}

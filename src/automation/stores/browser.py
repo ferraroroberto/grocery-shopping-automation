@@ -303,6 +303,7 @@ def goto_with_login_check(
     logger.debug("➡️ [%s] navigating to %s", store, url)
     started = time.monotonic()
     try:
+        # security-exempt: a store page from the owner's own inventory or the store's own search
         page.goto(url, timeout=timeout_ms, wait_until="domcontentloaded")
     except PlaywrightTimeoutError as err:
         raise NavigationTimeoutError(store, url, time.monotonic() - started) from err

@@ -71,6 +71,7 @@ def _this_pc_tls(url: str) -> Optional[ssl.SSLContext]:
         return None
     context = ssl.create_default_context()
     context.check_hostname = False
+    # security-exempt: loopback only, checked above; the certificate names the tailnet host
     context.verify_mode = ssl.CERT_NONE
     return context
 

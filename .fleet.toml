@@ -12,7 +12,7 @@ shape        = "webapp-tray"
 depends_on   = ["local-llm-hub", "voice-transcriber"]
 
 [vendored]
-security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/security-ratchet.md" }
+security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "docs/ratchets/safety/security-ratchet.md" }
 design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/design-lint-ratchet.md" }
 single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
 home-head = { src = "app/webapp/static/_vendored/shell/home-head", sha = "1d30f1d68b80920362182823b108a59ee73fe12e", dest = "app/webapp/static/_vendored/shell/home-head" }
@@ -40,6 +40,7 @@ auto-update = { src = "app/webapp/static/_vendored/shell/auto-update", sha = "f6
 icons = { src = "app/webapp/static/_vendored/shell/icons", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/icons" }
 rec-wave = { src = "app/webapp/static/_vendored/controls/rec-wave", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/rec-wave" }
 usage-log = { src = "app/webapp/static/_vendored/data/usage-log", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/usage-log" }
+safe-link = { src = "app/webapp/static/_vendored/data/safe-link", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "app/webapp/static/_vendored/data/safe-link" }
 data-structure = { src = "app/webapp/static/_vendored/data/data-structure", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/data-structure" }
 box_lock_gate = { src = "scripts/box_lock_gate.ps1", sha = "de5b351ecbc58f0908bc1cbdcdf76fd41f36005d", dest = "scripts/box_lock_gate.ps1" }
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
@@ -679,18 +680,18 @@ enabled = true
 
 # ---------------------------------------------------------------------------
 # Security ratchet. fleet_ratchets.security_ratchet runs maintained scanners (ruff's
-# bandit codes, Semgrep with the registry packs and the package's security_rules.yaml,
-# pip-audit), keys their findings into one list and fails on a new High finding
+# bandit codes, Semgrep with the registry packs and the package's security_rules/,
+# pip-audit and gitleaks), keys their findings into one list and fails on a new High finding
 # or a new finding in a file the change touches, beyond .ratchets/security.json.
-# A listed tool that is not installed is exit 3 (not run), never a pass. semgrep
-# and pip-audit are isolated tools on PATH, not packages of this venv.
+# A listed tool that is not installed is exit 3 (not run), never a pass. semgrep,
+# pip-audit and gitleaks are isolated tools on PATH, not packages of this venv.
 # Mechanism + limits: docs/ratchets/safety/security-ratchet.md.
 # CVE-2026-137940 (pillow) is accepted in the baseline by the owner: the affected
 # ImageMath module is not used here. Remove the entry once Pillow ships a fixed release.
 [security_ratchet]
 enabled  = true
 baseline = ".ratchets/security.json"
-tools    = ["ruff", "semgrep", "pip-audit"]
+tools    = ["ruff", "semgrep", "pip-audit", "gitleaks"]
 require_contract = true
 
 # fleet-ratchets update bot (project-scaffolding docs/ratchets/general/ratchets-package.md, "Update bot"):

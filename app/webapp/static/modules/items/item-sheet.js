@@ -21,6 +21,7 @@ import { dialogShell, setDialogStatus } from "../stores/dialog.js";
 import { paintList } from "../stores/list.js";
 import { afterReviewChange, closeReview, onReviewClick, onReviewSubmit, openReview, paintQuantity, reviewSummary } from "../stores/review.js";
 import { itemById, storeName } from "../stores/state.js";
+import { safeUrl } from "../../_vendored/data/safe-link/safe-link.js";
 
 const SHEET_ID = "item-sheet";
 
@@ -184,7 +185,7 @@ function paintOpenLink(d) {
     ? rowLink(url, `Open buy link for ${name}`).replace("<a ", "<a data-open-link-row ")
     : "<span data-open-link-row></span>";
   d.querySelector("[data-open-link-page]").outerHTML = url
-    ? `<a class="button-tint" data-open-link-page href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon("external-link")}Open link</a>`
+    ? `<a class="button-tint" data-open-link-page href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${icon("external-link")}Open link</a>`
     : "<span data-open-link-page></span>";
 }
 

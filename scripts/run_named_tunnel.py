@@ -92,7 +92,7 @@ def _persist_tunnel_url(hostname: str) -> None:
     TUNNEL_URL_FILE.parent.mkdir(parents=True, exist_ok=True)
     TUNNEL_URL_FILE.write_text(url + "\n", encoding="utf-8")
     logger.info("Tunnel URL written to %s", TUNNEL_URL_FILE)
-    logger.info(url)
+    logger.info("https://%s", hostname)
 
 
 def _stream(proc: subprocess.Popen) -> None:

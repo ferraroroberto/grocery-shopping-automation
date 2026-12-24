@@ -13,6 +13,7 @@ import { setDialogStatus } from "./dialog.js";
 import { FLAG_LABELS, LINK_NOTE, flagLabel } from "./list.js";
 import { loadChecks, loadMeta, scheduleSimulate } from "./simulator.js";
 import { eur, local, num, plural, storeName } from "./state.js";
+import { safeUrl } from "../../_vendored/data/safe-link/safe-link.js";
 
 const STATUS_TEXT = {
   baseline: "Current product",
@@ -268,7 +269,7 @@ function storeRowMarkup(d, s) {
 }
 
 function reviewLink(url, label) {
-  return `<a class="review-url" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(url)}">${icon("external-link")}<span>${esc(label)}</span></a>`;
+  return `<a class="review-url" href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer" title="${esc(url)}">${icon("external-link")}<span>${esc(label)}</span></a>`;
 }
 
 // A page option the cart automation picks for this product, e.g. the

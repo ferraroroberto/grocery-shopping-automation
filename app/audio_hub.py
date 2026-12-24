@@ -27,6 +27,7 @@ from fastapi import UploadFile
 from app.api_common import inventory_error
 from src.remote_bind import is_loopback
 from src.request_timing import TimedExecutor
+from src.safe_files.safe_body import limited_upload
 from src.store.data import CONFIG
 from src.voice.transcribe_client import (
     TRANSCRIBE_TIMEOUT_S,
@@ -35,6 +36,9 @@ from src.voice.transcribe_client import (
     transcode_to_wav,
     transcribe,
 )
+
+#: The largest recording or chunk a caller may send; a voice note is far below it.
+MAX_AUDIO_BYTES = 64 * 1024 * 1024
 
 # Transcoding and transcription block a thread for up to minutes, so they get
 # their own small pool instead of starving the event loop's shared default one.
@@ -88,7 +92,7 @@ async def transcode_and_transcribe(file: UploadFile, *, feature: str, prompt: st
     sites differ on.
     """
     cfg = CONFIG["audio_audit"]
-    audio_bytes = await file.read()
+    audio_bytes = await limited_upload(file, MAX_AUDIO_BYTES)
     if not audio_bytes:
         raise inventory_error(400, "empty audio file")
     # whisper-server only decodes WAV/PCM and 400s on the webm/mp4 that browser

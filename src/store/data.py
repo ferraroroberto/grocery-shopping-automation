@@ -237,6 +237,7 @@ def save_inventory_data(df: pd.DataFrame, xlsx_path: Optional[str] = None) -> No
     """
     target = resolve_xlsx_path(xlsx_path)
     try:
+        # security-exempt: the inventory workbook is the app's own store and is read back, so a cell keeps its exact text
         df.to_excel(target, index=False, engine="openpyxl")
         invalidate_inventory_cache()
         logger.info(f"✅ Inventory data saved to {target}")
