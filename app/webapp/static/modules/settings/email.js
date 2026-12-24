@@ -123,7 +123,7 @@ function paintSheet() {
       <label class="field-label">Alert when not confirmed after
         <select id="order-wait" class="select-native" data-track="email.order-wait">${waitOptions()}</select>
       </label>
-      <p class="hint">After a cart is filled, its order must be confirmed by the store's email in time, or an alert goes to Telegram and the home speakers. Applies from the next fill, also with polling off.</p>
+      <p class="hint">After a cart is filled, its order must be confirmed by the store's email in time, or an alert goes to Telegram and the home speakers. It covers Ametller Origen, Carrefour and Mercadona, whatever the senders and polling above say, and applies from the next fill.</p>
     </section>
     <div class="email-actions">
       <button id="email-check-now" data-track="email.check-now" class="button-surface btn-block" type="button">${icon("refresh-cw")}Check now</button>
