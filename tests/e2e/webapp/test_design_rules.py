@@ -256,7 +256,7 @@ def _open_sign_in_sheet(page):
     # off, so ask for it directly and answer its login route with a stub.
     page.route("**/api/login", lambda route: route.fulfill(
         status=200, content_type="application/json", body='{"token": "e2e-token"}'))
-    page.evaluate("""import('/static/_vendored/sign-in/sign-in.js').then((m) => {
+    page.evaluate("""import('/static/_vendored/access/sign-in/sign-in.js').then((m) => {
       m.requestSignIn({ endpoint: '/api/login', hint: 'Enter the password.', onToken: () => {} });
       document.querySelector('dialog.sign-in').id = 'sign-in-sheet';
     })""")

@@ -7,7 +7,7 @@
 // The sheet lives at <body> level like the item sheet, outside .app, so it
 // carries its own listeners for the search and the form instead of app.js's
 // delegation.
-import { showToast } from "../../_vendored/toast/toast.js";
+import { showToast } from "../../_vendored/surfaces/toast/toast.js";
 import { fetchJson, jsonInit } from "../api.js";
 import { defaultZone, render, state } from "../core.js";
 import { icon, pickerMarkup, syncPicker } from "../dom.js";

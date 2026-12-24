@@ -10,7 +10,7 @@
 // one persistence boundary, posting the whole row exactly as the old Edit item
 // form did, and Esc or × discards. The two store pages (stores/review.js) keep
 // their per-store saves, which write at once as before.
-import { showToast } from "../../_vendored/toast/toast.js";
+import { showToast } from "../../_vendored/surfaces/toast/toast.js";
 import { fetchJson, itemUrl, jsonInit } from "../api.js";
 import { confirmSheet } from "../confirm.js";
 import { c, render, state } from "../core.js";

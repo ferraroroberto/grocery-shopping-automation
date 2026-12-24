@@ -4,8 +4,8 @@
 // pack / price with your overrides, and the link / override editors.
 // item-sheet.js owns the <dialog>, the pages and the staged Save: a suggested
 // figure lands in its draft, while the store edits here save as they always did.
-import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
-import { setSwitch } from "../../_vendored/switch/switch.js";
+import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
+import { setSwitch } from "../../_vendored/controls/switch/switch.js";
 import { fetchJson, itemUrl, jsonInit } from "../api.js";
 import { state } from "../core.js";
 import { chip, esc, icon, switchMarkup } from "../dom.js";

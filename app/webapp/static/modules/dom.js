@@ -2,10 +2,10 @@
 // fragments every view builds strings out of. Nothing here reads app state,
 // so this module sits at the bottom of the graph and imports only vendored
 // components.
-import { switchEl } from "../_vendored/switch/switch.js";
+import { switchEl } from "../_vendored/controls/switch/switch.js";
 
 // The fleet's one icon helper (vendored); re-exported so view modules keep a single import site.
-export { icon } from "../_vendored/icons/icons.js";
+export { icon } from "../_vendored/shell/icons/icons.js";
 
 export function text(value) {
   return value === null || value === undefined || value === "" ? "-" : String(value);

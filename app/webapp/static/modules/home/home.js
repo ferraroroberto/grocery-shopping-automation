@@ -7,7 +7,7 @@
 // The card is painted once with all four rows and then only its values
 // change: a value that arrives late (the last audit, the last fill, the
 // benchmark) fills its row in place, so nothing shifts the layout.
-import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { lastAudit, lastAuditText, loadLastAudit } from "../audit/audio.js";
 import { fillMissingCount, lastFillValue } from "../shop/automation.js";
 import { activePaneBody, c, filteredItems, state } from "../core.js";

@@ -31,37 +31,37 @@
         root.dataset.textsize = size === 'small' || size === 'large' ? size : 'default';
       })();
     </script>
-    <link rel="stylesheet" href="/static/_vendored/color-scheme/color-scheme.css" />
-    <link rel="stylesheet" href="/static/_vendored/nav/nav-tabs.css" />
-    <link rel="stylesheet" href="/static/_vendored/card/card.css" />
-    <link rel="stylesheet" href="/static/_vendored/disclosure/disclosure.css" />
-    <link rel="stylesheet" href="/static/_vendored/select-native/select-native.css" />
-    <link rel="stylesheet" href="/static/_vendored/button/button.css" />
-    <link rel="stylesheet" href="/static/_vendored/icon-button/icon-button.css" />
-    <link rel="stylesheet" href="/static/_vendored/action-row/action-row.css" />
-    <link rel="stylesheet" href="/static/_vendored/segmented/segmented.css" />
-    <link rel="stylesheet" href="/static/_vendored/chip/chip.css" />
-    <link rel="stylesheet" href="/static/_vendored/modal/modal.css" />
-    <link rel="stylesheet" href="/static/_vendored/sign-in/sign-in.css" />
-    <link rel="stylesheet" href="/static/_vendored/switch/switch.css" />
-    <link rel="stylesheet" href="/static/_vendored/empty-state/empty-state.css" />
-    <link rel="stylesheet" href="/static/_vendored/home-head/home-head.css" />
-    <link rel="stylesheet" href="/static/_vendored/text-size/text-size.css" />
-    <link rel="stylesheet" href="/static/_vendored/settings-group/settings-group.css" />
-    <link rel="stylesheet" href="/static/_vendored/google-connection/google-connection.css" />
-    <link rel="stylesheet" href="/static/_vendored/security-settings/security-settings.css" />
-    <link rel="stylesheet" href="/static/_vendored/data-structure/data-structure.css" />
-    <link rel="stylesheet" href="/static/_vendored/toast/toast.css" />
-    <link rel="stylesheet" href="/static/_vendored/build-watch/build-watch.css" />
-    <link rel="stylesheet" href="/static/_vendored/rec-wave/rec-wave.css" />
-    <link rel="stylesheet" href="/static/_vendored/page-foot/page-foot.css" />
-    <link rel="stylesheet" href="/static/_vendored/page-foot/restart-sheet.css" />
-    <link rel="stylesheet" href="/static/_vendored/auto-update/auto-update.css" />
+    <link rel="stylesheet" href="/static/_vendored/shell/color-scheme/color-scheme.css" />
+    <link rel="stylesheet" href="/static/_vendored/shell/nav/nav-tabs.css" />
+    <link rel="stylesheet" href="/static/_vendored/surfaces/card/card.css" />
+    <link rel="stylesheet" href="/static/_vendored/surfaces/disclosure/disclosure.css" />
+    <link rel="stylesheet" href="/static/_vendored/controls/select-native/select-native.css" />
+    <link rel="stylesheet" href="/static/_vendored/controls/button/button.css" />
+    <link rel="stylesheet" href="/static/_vendored/controls/icon-button/icon-button.css" />
+    <link rel="stylesheet" href="/static/_vendored/controls/action-row/action-row.css" />
+    <link rel="stylesheet" href="/static/_vendored/controls/segmented/segmented.css" />
+    <link rel="stylesheet" href="/static/_vendored/controls/chip/chip.css" />
+    <link rel="stylesheet" href="/static/_vendored/surfaces/modal/modal.css" />
+    <link rel="stylesheet" href="/static/_vendored/access/sign-in/sign-in.css" />
+    <link rel="stylesheet" href="/static/_vendored/controls/switch/switch.css" />
+    <link rel="stylesheet" href="/static/_vendored/surfaces/empty-state/empty-state.css" />
+    <link rel="stylesheet" href="/static/_vendored/shell/home-head/home-head.css" />
+    <link rel="stylesheet" href="/static/_vendored/shell/text-size/text-size.css" />
+    <link rel="stylesheet" href="/static/_vendored/surfaces/settings-group/settings-group.css" />
+    <link rel="stylesheet" href="/static/_vendored/access/google-connection/google-connection.css" />
+    <link rel="stylesheet" href="/static/_vendored/access/security-settings/security-settings.css" />
+    <link rel="stylesheet" href="/static/_vendored/data/data-structure/data-structure.css" />
+    <link rel="stylesheet" href="/static/_vendored/surfaces/toast/toast.css" />
+    <link rel="stylesheet" href="/static/_vendored/shell/build-watch/build-watch.css" />
+    <link rel="stylesheet" href="/static/_vendored/controls/rec-wave/rec-wave.css" />
+    <link rel="stylesheet" href="/static/_vendored/shell/page-foot/page-foot.css" />
+    <link rel="stylesheet" href="/static/_vendored/shell/page-foot/restart-sheet.css" />
+    <link rel="stylesheet" href="/static/_vendored/shell/auto-update/auto-update.css" />
     <link rel="stylesheet" href="/static/styles/tokens.css" />
     <link rel="stylesheet" href="/static/styles/styles.css" />
   </head>
   <body>
-    <!-- Lucide icon sprite — trimmed/extended copy of _vendored/icons/icons-sprite.html
+    <!-- Lucide icon sprite — trimmed/extended copy of _vendored/shell/icons/icons-sprite.html
          (glyphs from lucide-static v1.21.0, ISC). Inline + 0-size idiom is
          load-bearing: iOS Safari silently drops external <use> references. -->
     <svg width="0" height="0" aria-hidden="true" focusable="false"
@@ -276,7 +276,7 @@
     </svg>
 
     <!-- Fleet bottom-tab nav — direct <body> child, sibling to <main class="app">
-         (load-bearing for iOS PWA pinning; see _vendored/nav/README.md). -->
+         (load-bearing for iOS PWA pinning; see _vendored/shell/nav/README.md). -->
     <nav class="tabs" role="tablist" aria-label="Sections" data-active-tab="inventory" data-surface="app.nav">
       <button id="tabInventory" type="button" class="tab active" data-tab="inventory"
               role="tab" aria-selected="true" aria-controls="pane-inventory">

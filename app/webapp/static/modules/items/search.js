@@ -11,8 +11,8 @@
 //   - a new term → "Use" pre-fills the sheet's Add by hand form below (name,
 //     store, link, target 1) and the sheet's "Add item" creates the row — the
 //     same POST /api/items shape /select would build.
-import { startPoll } from "../../_vendored/poll/poll.js";
-import { formatElapsed } from "../../_vendored/rec-wave/rec-wave.js";
+import { startPoll } from "../../_vendored/data/poll/poll.js";
+import { formatElapsed } from "../../_vendored/controls/rec-wave/rec-wave.js";
 import { fetchJson, jsonInit } from "../api.js";
 import { c, defaultZone, items, state } from "../core.js";
 import { chip, esc, html, icon, setPickerValue, text } from "../dom.js";

@@ -8,9 +8,9 @@
 // error toast: a logged-out store is an exception (an attention chip), not a
 // failure of the command (COLOR-02). The last result is kept on the device, so
 // the row's value survives a reload.
-import { initDataStructure } from "../../_vendored/data-structure/data-structure.js";
-import { initGoogleConnection } from "../../_vendored/google-connection/google-connection.js";
-import { showToast } from "../../_vendored/toast/toast.js";
+import { initDataStructure } from "../../_vendored/data/data-structure/data-structure.js";
+import { initGoogleConnection } from "../../_vendored/access/google-connection/google-connection.js";
+import { showToast } from "../../_vendored/surfaces/toast/toast.js";
 import { fetchBlob, fetchJson } from "../api.js";
 import { storeLabel } from "../shop/automation.js";
 import { copyText } from "./clipboard.js";

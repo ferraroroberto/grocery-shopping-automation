@@ -265,7 +265,7 @@ def test_index_shell_is_no_cache_and_hash_stamped(client):
     # app.js and the vendored component CSS alike.
     expected = api.BUILD_INFO.asset_hashes["app.js"]
     assert f"/static/app.js?v={expected}" in resp.text
-    assert f"/static/_vendored/nav/nav-tabs.css?v={expected}" in resp.text
+    assert f"/static/_vendored/shell/nav/nav-tabs.css?v={expected}" in resp.text
 
 
 def test_version_reports_build_identity(client):

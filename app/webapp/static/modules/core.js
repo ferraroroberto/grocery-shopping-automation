@@ -5,7 +5,7 @@
 // modules each own theirs. What is left is genuinely app-wide: the loaded
 // inventory payload, the active mode/zone/query, and the shopping progress
 // (read by both the shopping view and its store sheet).
-import { renderHeadStatus } from "../_vendored/home-head/home-head.js";
+import { renderHeadStatus } from "../_vendored/shell/home-head/home-head.js";
 import { icon, text } from "./dom.js";
 
 export const TOKEN_KEY = "grocery.authToken";

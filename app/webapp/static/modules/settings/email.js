@@ -6,9 +6,9 @@
 // newest confirmation even if already seen — the end-to-end dry run. Every
 // change saves as it happens (design.md "settings group"); Done closes. The
 // sheet lives at <body> level, outside .app, so it carries its own listeners.
-import { setSwitch } from "../../_vendored/switch/switch.js";
+import { setSwitch } from "../../_vendored/controls/switch/switch.js";
 import { fetchJson, jsonInit } from "../api.js";
-import { fmtBuildTime } from "../../_vendored/page-foot/page-foot.js";
+import { fmtBuildTime } from "../../_vendored/shell/page-foot/page-foot.js";
 import { html, icon, switchMarkup, switchOn, text } from "../dom.js";
 import { dialogShell } from "../stores/dialog.js";
 

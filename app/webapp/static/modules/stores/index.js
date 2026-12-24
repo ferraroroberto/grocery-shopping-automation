@@ -17,7 +17,7 @@
 // (loading + the glance card), benchmark (the Benchmark sheet), list (rows + filters), actions
 // (import / plan / copy), dialog + dialogs (apply / baseline), review (the item sheet's two store
 // pages). This file is the facade app.js imports and owns the pane render + event delegation.
-import { emptyStateEl } from "../../_vendored/empty-state/empty-state.js";
+import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { activePaneBody, render, state } from "../core.js";
 import { icon, switchMarkup } from "../dom.js";
 import { copySteps, importLatest, loadRecommended, resetPicks } from "./actions.js";
