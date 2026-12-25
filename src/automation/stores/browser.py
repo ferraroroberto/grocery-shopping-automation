@@ -183,7 +183,7 @@ def human_delay(min_s: float = 0.5, max_s: float = 2.0) -> None:
 # Wait-with-backoff schedule (seconds) when the shared profile is busy — a live
 # sibling job (cart automation ↔ product search) holds it. The fleet rule is
 # *wait, never kill the holder*: 60→120→240→480s, a >15-min holder treated as
-# genuinely hung (fleet-config docs/recurring-gotchas.md, "Shared Chrome
+# genuinely hung (fleet-config docs/standards/recurring-gotchas.md, "Shared Chrome
 # profiles: serialize access, never kill a live holder").
 _PROFILE_WAIT_BACKOFF_S = (60, 120, 240, 480)
 
