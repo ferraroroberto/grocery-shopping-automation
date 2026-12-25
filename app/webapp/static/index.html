@@ -370,132 +370,101 @@
         </div>
         <div class="pane-body"></div>
       </section>
-      <!-- Settings is never a tab (design.md "Navigation", #200): this pane is
-           opened by the gear in every pane's header (app.js openSettings), not
-           by the nav, so it has no tabpanel role and no nav button. -->
-      <section id="pane-settings" class="pane" aria-label="Settings" data-surface="settings.main" hidden>
-        <!-- Inset groups under overline headers (#261, design.md "settings
-             group"): every row shows its value. The text size, changed in
-             place, stays inline; Store logins and Email watch open sheets
-             (modules/settings/settings.js, modules/settings/email.js); Copy link and the Data rows
-             act on tap.
-             No title above the groups — the page header names this pane
-             (#153 J-04). -->
-        <section class="settings-group" aria-labelledby="settings-display">
-          <h2 class="overline item-group-head" id="settings-display">Display</h2>
-          <div class="card settings-text-size">
-            <span class="settings-text-size-label" id="text-size-title">
-              <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-type"></use></svg>
-              Text size
-            </span>
-            <!-- Vendored text-size control (text-size/text-size.html); bound in
-                 app.js with the grocery storage prefix. The raised segment is
-                 the value. -->
-            <div class="segmented" id="textSizeControl" role="group" aria-labelledby="text-size-title">
-              <button type="button" class="segmented-item" aria-pressed="false" data-textsize="small" data-track="settings.text-small">Small</button>
-              <button type="button" class="segmented-item" aria-pressed="true" data-textsize="default" data-track="settings.text-default">Default</button>
-              <button type="button" class="segmented-item" aria-pressed="false" data-textsize="large" data-track="settings.text-large">Large</button>
+      <!-- Settings (vendored settings-group): the full page every header gear
+           opens with showModal() over the current tab; its close button or
+           Escape returns to it. It stays inside .app so app.js's delegated
+           row clicks still reach it. -->
+      <dialog id="settingsPage" class="settings-page" aria-labelledby="settingsTitle" data-surface="settings.main" data-track-view="settings">
+        <header class="settings-page-head">
+          <h2 class="settings-page-title" id="settingsTitle" tabindex="-1" autofocus>Settings</h2>
+          <button type="button" class="icon-button settings-page-close" aria-label="Close settings" data-track="settings.close">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>
+          </button>
+        </header>
+        <div class="settings-page-body">
+          <h3 class="settings-group-label" id="settings-display">Display</h3>
+          <section class="card settings-group" aria-labelledby="settings-display">
+            <div class="settings-row">
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-type"></use></svg>
+              <span class="settings-row-label" id="text-size-title">Text size</span>
+              <!-- Vendored text-size control (text-size/text-size.html); bound in
+                   app.js with the grocery storage prefix. The raised segment is
+                   the value. -->
+              <div class="segmented" id="textSizeControl" role="group" aria-labelledby="text-size-title">
+                <button type="button" class="segmented-item" aria-pressed="false" data-textsize="small" data-track="settings.text-small">Small</button>
+                <button type="button" class="segmented-item" aria-pressed="true" data-textsize="default" data-track="settings.text-default">Default</button>
+                <button type="button" class="segmented-item" aria-pressed="false" data-textsize="large" data-track="settings.text-large">Large</button>
+              </div>
             </div>
-          </div>
-        </section>
-        <section class="settings-group" aria-labelledby="settings-stores">
-          <h2 class="overline item-group-head" id="settings-stores">Stores</h2>
-          <div class="card action-list">
-            <ul class="action-rows">
-              <li class="action-row">
-                <button id="open-store-logins" data-track="settings.store-logins" type="button" class="action-row-main sheet-link" aria-haspopup="dialog">
-                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-log-in"></use></svg>
-                  <span class="action-row-title">Store logins</span>
-                  <span class="sheet-link-value" id="store-logins-value"></span>
-                  <svg class="icon sheet-link-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
-                </button>
-              </li>
-              <li class="action-row">
-                <button id="open-email-watch" data-track="settings.email-watch" type="button" class="action-row-main sheet-link" aria-haspopup="dialog">
-                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg>
-                  <span class="action-row-title">Email watch</span>
-                  <span class="sheet-link-value" id="email-watch-value"></span>
-                  <svg class="icon sheet-link-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </section>
-        <!-- Vendored google-connection group: the component builds its rows and
-             sheet, and asks each time Settings opens. -->
-        <section class="settings-group" aria-labelledby="settings-google">
-          <h2 class="overline item-group-head" id="settings-google">Google</h2>
-          <div class="card action-list" id="googleConnection" data-surface="settings.google"></div>
-        </section>
-        <!-- Security group (security-settings/security-settings.html, in this app's
-             row style): security-settings.js fills the Password value and builds
-             its sheet. Copy link sits here because the link can carry the token. -->
-        <section class="settings-group" aria-labelledby="settings-security">
-          <h2 class="overline item-group-head" id="settings-security">Security</h2>
-          <div class="card action-list" data-surface="shared.security">
-            <ul class="action-rows">
-              <li class="action-row">
-                <button id="securityPasswordRow" data-track="security.password" type="button" class="action-row-main sheet-link" aria-haspopup="dialog">
-                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-lock"></use></svg>
-                  <span class="action-row-title">Password</span>
-                  <span class="sheet-link-value" data-security-password-state></span>
-                  <svg class="icon sheet-link-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
-                </button>
-              </li>
-              <!-- Read-only: whether other devices can open the app and, when they cannot, why.
-                   Hidden until the server names a bind (a launcher started it). -->
-              <li class="action-row remote-access-row" id="securityRemoteRow" hidden>
-                <div class="action-row-main sheet-link">
-                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>
-                  <span class="action-row-title">Remote access</span>
-                  <span class="sheet-link-value" data-remote-access-state></span>
-                </div>
-                <p class="hint remote-access-hint" aria-live="polite" data-remote-access-hint></p>
-              </li>
-              <li class="action-row">
-                <button id="copy-link" data-track="settings.copy-link" type="button" class="action-row-main sheet-link">
-                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>
-                  <span class="action-row-title">Copy link</span>
-                  <span class="sheet-link-value" id="copy-link-value"></span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </section>
-        <section class="settings-group" aria-labelledby="settings-data">
-          <h2 class="overline item-group-head" id="settings-data">Data</h2>
-          <div class="card action-list">
-            <ul class="action-rows">
-              <li class="action-row">
-                <button id="open-sheet" data-track="settings.open-spreadsheet" type="button" class="action-row-main sheet-link">
-                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-external-link"></use></svg>
-                  <span class="action-row-title">Open spreadsheet</span>
-                  <span class="sheet-link-value">On the computer</span>
-                </button>
-              </li>
-              <li class="action-row">
-                <button id="export-csv" data-track="settings.export-csv" type="button" class="action-row-main sheet-link">
-                  <svg class="icon sheet-link-icon" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg>
-                  <span class="action-row-title">Export CSV</span>
-                  <span class="sheet-link-value" id="export-csv-value"></span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </section>
-        <!-- Vendored data-structure group: the component builds one row per
-             SQLite file and its sheet, and asks each time Settings opens. -->
-        <section class="settings-group" aria-labelledby="settings-data-structure">
-          <h2 class="overline item-group-head" id="settings-data-structure">Data structure</h2>
-          <div class="card action-list" id="dataStructure" data-surface="settings.data-structure"></div>
-        </section>
-        <!-- Vendored auto-update row (auto-update/auto-update.html): the binder
-             shows it once the server answers, and owns the switch's state. -->
-        <section class="settings-group" aria-labelledby="settings-updates">
-          <h2 class="overline item-group-head" id="settings-updates">Updates</h2>
-          <div class="card action-list" data-surface="settings.auto-update">
+          </section>
+          <h3 class="settings-group-label" id="settings-stores">Stores</h3>
+          <section class="card settings-group" aria-labelledby="settings-stores">
+            <button id="open-store-logins" data-track="settings.store-logins" type="button" class="settings-row" aria-haspopup="dialog">
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-log-in"></use></svg>
+              <span class="settings-row-label">Store logins</span>
+              <span class="settings-row-value" id="store-logins-value"></span>
+              <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
+            </button>
+            <button id="open-email-watch" data-track="settings.email-watch" type="button" class="settings-row" aria-haspopup="dialog">
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg>
+              <span class="settings-row-label">Email watch</span>
+              <span class="settings-row-value" id="email-watch-value"></span>
+              <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
+            </button>
+          </section>
+          <!-- Vendored google-connection group: the component builds its rows and
+               sheet, and asks each time Settings opens. -->
+          <h3 class="settings-group-label" id="settings-google">Google</h3>
+          <section class="card settings-group" aria-labelledby="settings-google" id="googleConnection" data-surface="settings.google"></section>
+          <!-- security-settings.js fills the Password value and builds its sheet.
+               Copy link sits here because the link can carry the token. -->
+          <h3 class="settings-group-label" id="settings-security">Security</h3>
+          <section class="card settings-group" aria-labelledby="settings-security" data-surface="shared.security">
+            <button id="securityPasswordRow" data-track="security.password" type="button" class="settings-row" aria-haspopup="dialog">
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-lock"></use></svg>
+              <span class="settings-row-label">Password</span>
+              <span class="settings-row-value" data-security-password-state></span>
+              <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
+            </button>
+            <!-- Read-only: whether other devices can open the app and, when they cannot, why.
+                 Hidden until the server names a bind (a launcher started it). -->
+            <div class="settings-row" id="securityRemoteRow" hidden>
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>
+              <span class="settings-row-text">
+                <span class="settings-row-label">Remote access</span>
+                <span class="settings-row-hint" aria-live="polite" data-remote-access-hint></span>
+              </span>
+              <span class="settings-row-value" data-remote-access-state></span>
+            </div>
+            <button id="copy-link" data-track="settings.copy-link" type="button" class="settings-row">
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>
+              <span class="settings-row-label">Copy link</span>
+              <span class="settings-row-value" id="copy-link-value"></span>
+            </button>
+          </section>
+          <h3 class="settings-group-label" id="settings-data">Data</h3>
+          <section class="card settings-group" aria-labelledby="settings-data">
+            <button id="open-sheet" data-track="settings.open-spreadsheet" type="button" class="settings-row">
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-external-link"></use></svg>
+              <span class="settings-row-label">Open spreadsheet</span>
+              <span class="settings-row-value">On the computer</span>
+            </button>
+            <button id="export-csv" data-track="settings.export-csv" type="button" class="settings-row">
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg>
+              <span class="settings-row-label">Export CSV</span>
+              <span class="settings-row-value" id="export-csv-value"></span>
+            </button>
+          </section>
+          <!-- Vendored data-structure group: the component builds one row per
+               SQLite file and its sheet, and asks each time Settings opens. -->
+          <h3 class="settings-group-label" id="settings-data-structure">Data structure</h3>
+          <section class="card settings-group" aria-labelledby="settings-data-structure" id="dataStructure" data-surface="settings.data-structure"></section>
+          <!-- Vendored auto-update row (auto-update/auto-update.html): the binder
+               shows it once the server answers, and owns the switch's state. -->
+          <h3 class="settings-group-label" id="settings-updates">Updates</h3>
+          <section class="card settings-group" aria-labelledby="settings-updates" data-surface="settings.auto-update">
             <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
-              <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
+              <svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-refresh-cw"></use></svg>
               <span class="settings-row-text">
                 <span class="settings-row-label">Update automatically</span>
                 <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls when the app starts</span>
@@ -504,15 +473,17 @@
                 <span class="knob"></span><span class="toggle-label">OFF</span>
               </button>
             </label>
-          </div>
-        </section>
-      </section>
+          </section>
+        </div>
+      </dialog>
 
       <!-- Build identity: which build the PWA is running, filled by fetchVersion. -->
       <footer class="page-foot" data-surface="app.page-foot">
         <p id="buildReadout"></p>
       </footer>
     </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
     <script type="module" src="/static/app.js"></script>
   </body>

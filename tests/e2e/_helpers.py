@@ -29,8 +29,11 @@ LOADED_JS = "document.querySelector('#this-week')?.dataset.state === 'ready'"
 def goto_mode(page, mode: str) -> None:
     """Navigate to a mode: click its nav tab, then its segment when grouped.
     Settings has no tab -- it opens from the gear in the visible page header."""
+    settings = page.locator("#settingsPage")
+    if mode != "settings" and settings.is_visible():
+        settings.locator(".settings-page-close").click()
     if mode == "settings":
-        if not page.locator("#pane-settings").is_visible():
+        if not settings.is_visible():
             page.locator(".home-settings:visible").click()
         page.wait_for_timeout(100)
         return

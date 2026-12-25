@@ -19,7 +19,7 @@ notes: |
 
   ## Ground rules
 
-  **Four tabs, one gear.** The nav is Home · Shop · Audit · Items. Settings is the gear in every page header, not a tab: it opens over whichever tab is showing, and the gear again (or any tab) leaves it. Audit and Items each hold two peer views behind a segmented control (Voice or Manual, Items or Prices); the last view per tab is remembered on the device.
+  **Four tabs, one gear.** The nav is Home · Shop · Audit · Items. Settings is the gear in every page header, not a tab: it opens a full page over whichever tab is showing, and its close button (or Esc) returns there. Audit and Items each hold two peer views behind a segmented control (Voice or Manual, Items or Prices); the last view per tab is remembered on the device.
 
   **Layout bands** (the same markup, three placements):
 
@@ -116,7 +116,7 @@ surfaces:
       - the theme toggle and the Settings gear
     does:
       - the toggle flips light and dark and remembers the choice
-      - the gear opens Settings over the current tab, and closes it again
+      - the gear opens the Settings page over the current tab
     states:
       - Home reads the last fill's misses, else when you last audited
       - Shop reads the misses and the items with no buy link, else the count to buy
@@ -887,9 +887,10 @@ surfaces:
     reach:
       - the gear in any page header
     holds:
+      - a plain Settings title and a close button
       - seven inset groups, Display, Stores, Google, Security, Data, Data structure and Updates, every row showing its current value
     does:
-      - the gear again, or any tab, leaves Settings
+      - the close button or Esc returns to the tab it was opened from
     why: Settings is never a tab, so it is one tap from everywhere without taking a nav slot
     links:
       - to: settings.text-size

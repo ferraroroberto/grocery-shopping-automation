@@ -116,7 +116,7 @@ function render() {
   if (state.mode === "list") renderItems();
   if (state.mode === "shopping") { renderShopping(); renderFillCarts(); }
   if (state.mode === "audio") renderAudio();
-  if (state.mode === "settings") renderSettings();
+  if (settingsPage.open) renderSettings();
   if (state.mode === "stores") {
     // A full render() (as opposed to the search-only repaintStoresList() used
     // for keystrokes) rebuilds the pane body from scratch, detaching
@@ -154,12 +154,10 @@ setRenderer(render);
 
 // ---------------------------------------------------------------- settings
 // Settings is never a tab (design.md "Navigation"): every pane's header
-// carries a gear that opens #pane-settings over whichever tab is showing. The
-// nav only knows its own tab panes, so opening hides them here and leaves no
-// tab selected; a tap on any tab (or on the gear again) comes back.
-const settingsPane = document.querySelector("#pane-settings");
+// carries a gear that opens the Settings page over whichever tab is showing.
+// The tab underneath keeps its pane, mode and nav selection.
+const settingsPage = document.querySelector("#settingsPage");
 let nav = null;
-let settingsReturnTab = "inventory";
 
 // Local usage log (vendored usage-log): which views and `data-track`
 // controls get used, on which device class — posted to this app's own origin
@@ -176,24 +174,24 @@ const usage = initUsageLog({
 // Voice and Manual): <tab>:<segment>, constants — never derived from data.
 const SEGMENT_VIEW = { audio: "audit:voice", audit: "audit:manual", list: "items:list", stores: "items:prices" };
 
+// The page is a modal <dialog>, whose top layer covers everything outside it,
+// so the app's one toast rides inside while the page is open.
+function moveToast(into) {
+  into.appendChild(document.querySelector("#toast"));
+}
+
 function openSettings() {
-  // The nav reports no tab while Settings is up, so a second open keeps the first return tab.
-  settingsReturnTab = nav.getTab() || settingsReturnTab;
-  state.mode = "settings";
-  el.app.querySelectorAll(":scope > .pane").forEach((pane) => { pane.hidden = pane !== settingsPane; });
-  nav.setTab(null);
-  el.app.scrollTop = 0;
-  window.scrollTo(0, 0);
-  usage.trackView("settings");
-  render();
+  settingsPage.showModal();
+  settingsPage.scrollTop = 0;
+  moveToast(settingsPage);
+  renderSettings();
   refreshGoogle();
   refreshRemoteAccess();
   refreshDataStructure();
 }
 
-function closeSettings() {
-  nav.setTab(settingsReturnTab);
-}
+settingsPage.addEventListener("close", () => moveToast(document.body));
+settingsPage.querySelector(".settings-page-close").addEventListener("click", () => settingsPage.close());
 
 // Voice's "Needs you" → Manual: a mention no item matched opens Manual
 // searching every zone for what was heard, where one stepper tap fixes it.
@@ -211,8 +209,6 @@ function findInManual(phrase) {
 function onTabChange(tab) {
   // dynamic-id-exempt: `tab` is one of the nav's fixed tab ids (inventory, shopping, audit, items)
   usage.trackView(tab);
-  // Leaving Settings: its pane is not a nav pane, so the nav never hides it.
-  settingsPane.hidden = true;
   if (MODE_TO_TAB[state.mode] !== tab) state.mode = restoreSubMode(tab);
   // The carts glance paints once (render → renderFillCarts, which fetches the
   // run status itself) and then persists; entering Shop re-reads the last
@@ -267,9 +263,7 @@ el.app.addEventListener("click", (event) => {
 
 // Settings gear: one per pane's page header, always beside the theme toggle.
 el.app.addEventListener("click", (event) => {
-  if (!event.target.closest(".home-settings")) return;
-  if (state.mode === "settings") closeSettings();
-  else openSettings();
+  if (event.target.closest(".home-settings")) openSettings();
 });
 
 // Theme toggle: one per pane's page header, so the id lives only

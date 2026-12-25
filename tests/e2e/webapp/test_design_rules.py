@@ -19,7 +19,8 @@ _ALL_MODES = ["dashboard", "shopping", "audit", "audio", "list", "stores", "sett
 
 _VISIBLE_COPY_JS = """
 () => {
-  const pane = [...document.querySelectorAll('main > section.pane')].find((p) => !p.hidden);
+  const pane = document.querySelector('dialog.settings-page[open]')
+    || [...document.querySelectorAll('main > section.pane')].find((p) => !p.hidden);
   const options = [...pane.querySelectorAll('option')].map((o) => o.textContent);
   return { text: pane.innerText, options };
 }
@@ -31,7 +32,8 @@ _DEV_TERMS = (
     r"|:\d{4}\b|\b[a-z]+_[a-z]+\b"
 )
 _CASE_JS = r"""
-() => [...document.querySelectorAll('main > section.pane:not([hidden]) button, main > section.pane:not([hidden]) summary, main > section.pane:not([hidden]) h1, main > section.pane:not([hidden]) h2')]
+() => [...(document.querySelector('dialog.settings-page[open]') || document.querySelector('main > section.pane:not([hidden])'))
+    .querySelectorAll('button:not(.settings-row), .settings-row-label, summary, h1, h2, h3')]
   .filter((e) => e.getClientRects().length)
   .filter((e) => !e.matches('.action-row-main'))
   .map((e) => e.textContent.replace(/\s+/g, ' ').trim())

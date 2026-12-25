@@ -21,37 +21,38 @@ E2E_PASSWORD = "an-invented-passphrase"
 @pytest.mark.e2e
 def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server, monkeypatch):
     """#200: Settings is never a tab -- the gear beside the theme toggle opens it
-    from every tab, no nav tab is selected while it is open, and a tap on a tab
-    (or on the gear again) comes back. #261: Settings is inset groups,
+    as a full page from every tab, and its close button or Esc returns there. #261: Settings is inset groups,
     every row showing its value; Store logins and Email watch open sheets, and
     the login check reports per store in its sheet, never the error toast.
     Data structure opens the usage log's tables."""
     for tab in ("inventory", "shopping", "audit", "items"):
         page.click(f"[data-tab='{tab}']")
         page.locator(f"#pane-{tab} .home-settings").click()
-        assert page.locator("#pane-settings").is_visible()
-        assert page.locator(f"#pane-{tab}").is_hidden()
-        assert page.locator("#pane-settings #open-email-watch").count() == 1
-        assert page.locator("nav.tabs .tab.active").count() == 0
-        # The gear on Settings' own header returns to the tab it was opened from.
-        page.locator("#pane-settings .home-settings").click()
+        assert page.locator("#settingsPage:modal").count() == 1
+        assert page.locator("#settingsPage .settings-page-title").inner_text() == "Settings"
+        page.locator("#settingsPage .settings-page-close").click()
+        assert page.locator("#settingsPage").is_hidden()
         assert page.locator(f"#pane-{tab}").is_visible()
-        assert page.locator("#pane-settings").is_hidden()
         assert page.locator(f"nav.tabs [data-tab='{tab}']").get_attribute("aria-selected") == "true"
     page.locator("#pane-items .home-settings").click()
-    page.click("[data-tab='shopping']")
-    assert page.locator("#pane-shopping").is_visible()
-    assert page.locator("#pane-settings").is_hidden()
+    page.keyboard.press("Escape")
+    assert page.locator("#settingsPage").is_hidden()
+    assert page.locator("#pane-items").is_visible()
 
     # #261: no closed cards of buttons -- inset groups, every row valued.
     goto_mode(page, "settings")
-    settings = page.locator("#pane-settings")
-    assert settings.locator(".settings-group > .overline").all_inner_texts() == ["DISPLAY", "STORES", "GOOGLE", "SECURITY", "DATA", "DATA STRUCTURE", "UPDATES"]
+    settings = page.locator("#settingsPage")
+    page.wait_for_function("!document.querySelector('#autoUpdateRow').hidden")
+    assert settings.locator(".settings-group-label").all_inner_texts() == ["Display", "Stores", "Google", "Security", "Data", "Data structure", "Updates"]
     assert settings.locator("details, .settings-actions").count() == 0
     page.wait_for_function("document.querySelector('#email-watch-value').textContent.trim() !== ''")
-    for row in settings.locator(".sheet-link:visible").all():
-        assert row.locator(".sheet-link-value").inner_text().strip(), row.inner_text()
+    for row in settings.locator("button.settings-row:visible").all():
+        assert row.locator(".settings-row-value, .google-connection-chip").inner_text().strip(), row.inner_text()
     assert page.locator("#store-logins-value").inner_text() == "Not checked"
+    # The component's cards are borderless and unpadded: a row spans its card.
+    spans = settings.locator(".settings-group").evaluate_all(
+        "cards => cards.map((c) => [c.getBoundingClientRect().width, c.querySelector('.settings-row').getBoundingClientRect().width])")
+    assert all(card == row for card, row in spans), spans
     surface(page, "settings.main")
     _check_remote_access_row(page, monkeypatch)
     _check_security_group(page, server)
@@ -59,6 +60,7 @@ def test_settings_gear_groups_logins_copy_link_and_export(page, browser, server,
     _check_auto_update_row(page)
 
     # Email watch: its sheet holds what the folded card did.
+    goto_mode(page, "settings")
     page.click("#open-email-watch")
     email = page.locator("#email-watch-sheet")
     email.locator("#email-check-now, .panel-status.error").first.wait_for()
@@ -121,13 +123,13 @@ def _check_remote_access_row(page, monkeypatch):
         (remote_bind.STATE_OFF, "Off", "this PC only"),
     ):
         monkeypatch.setenv(BIND_STATE_ENV, state)
-        page.click("[data-tab='shopping']")  # Settings asks again each time it opens
+        goto_mode(page, "shopping")  # Settings asks again each time it opens
         goto_mode(page, "settings")
         row.locator("[data-remote-access-state]").wait_for()
         page.wait_for_function(f"document.querySelector('[data-remote-access-state]').textContent === {value!r}")
         assert row.locator("[data-remote-access-hint]").inner_text().count(hint_part) == 1
     monkeypatch.delenv(BIND_STATE_ENV)
-    page.click("[data-tab='shopping']")
+    goto_mode(page, "shopping")
     goto_mode(page, "settings")
     page.wait_for_function("document.querySelector('#securityRemoteRow').hidden")
 
@@ -139,7 +141,7 @@ def _check_security_group(page, server):
     value = row.locator("[data-security-password-state]")
     page.wait_for_function("document.querySelector('[data-security-password-state]').textContent === 'Not set'")
     assert value.get_attribute("data-tone") == "attention"
-    assert page.locator("#pane-settings [data-surface='shared.security'] #copy-link").count() == 1
+    assert page.locator("#settingsPage [data-surface='shared.security'] #copy-link").count() == 1
     surface(page, "shared.security")
 
     row.click()
@@ -228,7 +230,7 @@ def _check_data_structure(page, server):
     batch = {"session_id": "6f9619ff-8b86-4011-b42d-00c04fc964ff", "device_class": "desktop",
              "os_class": "windows", "events": [{"kind": "session_start"}]}
     assert page.request.post(f"{server.url}/api/usage/events", data=batch).ok
-    page.click("[data-tab='shopping']")
+    goto_mode(page, "shopping")
     goto_mode(page, "settings")
     row = page.locator("#dataStructure .data-structure-row[data-state='ok']")
     row.wait_for()
@@ -353,7 +355,7 @@ def test_text_size_scales_every_view_and_usage_is_logged(page, server):
     assert page.evaluate("document.documentElement.dataset.textsize") == "default"
     assert root_px() == 16
     goto_mode(page, "settings")
-    control = page.locator("#pane-settings #textSizeControl")
+    control = page.locator("#settingsPage #textSizeControl")
     assert control.locator("[data-textsize]").count() == 3
     assert control.locator("[data-textsize='default']").get_attribute("aria-pressed") == "true"
     control.locator("[data-textsize='small']").click()
@@ -382,7 +384,7 @@ def test_text_size_scales_every_view_and_usage_is_logged(page, server):
     assert root_px() == 18
     # restore, so a later test sharing this origin starts at Default
     goto_mode(page, "settings")
-    page.locator("#pane-settings [data-textsize='default']").click()
+    page.locator("#settingsPage [data-textsize='default']").click()
     assert root_px() == 16
     _check_usage_events_stay_on_origin(page, server, sent, off_origin)
     assert page._js_errors == [], f"JS errors: {page._js_errors}"
