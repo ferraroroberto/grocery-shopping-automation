@@ -43,6 +43,9 @@ BENCHMARK_RUNS = REPO_ROOT / "tests" / "fixtures" / "store_links"
 # uvicorn closes an idle connection after 5 s, shorter than a test's pause between
 # page loads, so the browser reopened one per burst; a minute keeps them in use.
 HARNESS_KEEP_ALIVE_S = 60
+# The match models the pages under test offer, the first one selected: a story
+# reads their labels, so the machine's own src/config.json must not choose them.
+MATCH_MODELS = ["gemini_pro", "claude_haiku"]
 
 
 def _free_port() -> int:
@@ -67,6 +70,10 @@ def server(tmp_path_factory):
         audio_router.extract,
     )
     orig_benchmark = data.CONFIG.get("benchmark")
+    audio = data.CONFIG["audio_audit"]
+    orig_models = (audio["llm_model"], audio["llm_models_available"])
+    if not LIVE:  # a live run matches against the machine's own model
+        audio["llm_model"], audio["llm_models_available"] = MATCH_MODELS[0], MATCH_MODELS
     # A copy: the review writes _state/overrides.json, never into tests/fixtures/.
     runs = tmp / "runs"
     shutil.copytree(BENCHMARK_RUNS, runs)
@@ -116,6 +123,7 @@ def server(tmp_path_factory):
         data.CONFIG["data"]["xlsx_file"], data.CONFIG["audio_audit"]["logs_dir"], audio_router.extract = orig
         product_options.DEFAULT_OPTIONS_PATH = orig_options
         webapp_config.DEFAULT_CONFIG_PATH = orig_config_path
+        audio["llm_model"], audio["llm_models_available"] = orig_models
         if orig_purchase is None:
             data.CONFIG["automation"].pop("purchase_logs_dir", None)
         else:
