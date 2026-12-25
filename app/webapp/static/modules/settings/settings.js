@@ -104,7 +104,7 @@ export function openSpreadsheet() {
 
 export async function copyLink() {
   const url = state.access?.cloudflare || state.access?.lan || window.location.href;
-  const copied = await copyText(url);
+  const copied = await copyText(url, document.querySelector("#settingsPage")); // behind the modal page is inert
   showToast(copied ? "Link copied" : "Couldn't copy — copy the address bar instead", copied ? undefined : "error");
 }
 
