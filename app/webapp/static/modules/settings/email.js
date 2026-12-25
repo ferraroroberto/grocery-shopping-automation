@@ -55,7 +55,8 @@ function paintValue() {
 function sheet() {
   return dialogShell(SHEET_ID, "Email watch", "Done", (shell) => {
     shell.dataset.surface = "settings.email-watch";
-    shell.classList.add("email-sheet");
+    shell.classList.add("email-sheet", "settings-sheet");
+    shell.querySelector(".stores-dialog-body").classList.add("settings-sheet-body");
     const done = shell.querySelector(".detail-save-btn");
     done.disabled = false;
     done.addEventListener("click", () => shell.close());

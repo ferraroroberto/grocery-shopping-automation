@@ -75,7 +75,7 @@ def _check_tabs_and_page_headers(page):
     # pane's is ever visible at once.
     header_titles = {
         "pane-inventory": "Home", "pane-shopping": "Shop", "pane-audit": "Audit",
-        "pane-items": "Items", "pane-settings": "Settings",
+        "pane-items": "Items",
     }
     for pane_id, title in header_titles.items():
         header = page.locator(f"#{pane_id} > :first-child")
@@ -83,7 +83,7 @@ def _check_tabs_and_page_headers(page):
         assert header.locator(".home-title").inner_text().strip() == title
         assert header.locator(".theme-toggle").count() == 1
         assert header.locator(".home-settings").count() == 1
-    assert page.locator(".home-head").count() == 5
+    assert page.locator(".home-head").count() == 4
     assert page.locator(".home-head:visible").count() == 1
 
 
@@ -168,7 +168,7 @@ def _theme_toggle_works_from_every_header(page):
 
 def _retired_tabs_reopen_on_new_home(page):
     goto_mode(page, "settings")
-    page.locator("#pane-settings #open-email-watch").wait_for()
+    page.locator("#settingsPage #open-email-watch").wait_for()
 
     # A PWA last closed on a retired tab reopens on that tab's new home.
     list_segment = page.locator("#pane-items .subnav [data-mode='list']")

@@ -1,6 +1,6 @@
-// Settings: inset groups under overline headers
-// (design.md "settings group") — Display, Stores, Google, Data, Data structure
-// — every row showing its value. Store logins opens its sheet here; Email watch
+// Settings: the rows of the vendored settings-group page
+// (design.md "settings group") — Display, Stores, Google, Security, Data, Data
+// structure, Updates — every row showing its value. Store logins opens its sheet here; Email watch
 // is email.js's sheet; Google and Data structure are vendored groups; the Data
 // rows act on tap.
 //
@@ -104,7 +104,7 @@ export function openSpreadsheet() {
 
 export async function copyLink() {
   const url = state.access?.cloudflare || state.access?.lan || window.location.href;
-  const copied = await copyText(url);
+  const copied = await copyText(url, document.querySelector("#settingsPage")); // behind the modal page is inert
   showToast(copied ? "Link copied" : "Couldn't copy — copy the address bar instead", copied ? undefined : "error");
 }
 
@@ -150,7 +150,8 @@ function paintLoginsValue() {
 function loginsSheet() {
   return dialogShell(LOGINS_ID, "Store logins", "Done", (shell) => {
     shell.dataset.surface = "settings.store-logins";
-    shell.classList.add("store-logins-sheet");
+    shell.classList.add("store-logins-sheet", "settings-sheet");
+    shell.querySelector(".stores-dialog-body").classList.add("settings-sheet-body");
     const done = shell.querySelector(".detail-save-btn");
     done.disabled = false;
     done.addEventListener("click", () => shell.close());

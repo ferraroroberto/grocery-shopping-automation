@@ -77,10 +77,12 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 /* ---------------------------------------------------- icons (Lucide) */
 /* Required .icon contract from _vendored/shell/icons/README.md (verbatim). */
-.icon {
-  display: inline-block;
+.icon:where(:not(.settings-row-icon, .settings-row-chevron)) {
   width: 1em;
   height: 1em;
+}
+.icon {
+  display: inline-block;
   flex: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -163,10 +165,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
-/* Collapsible cards zero their own padding (vendored disclosure contract) and
-   the page header (vendored home-head) sets its own 52px row — this rule
-   loads after both, so it must not re-add padding to either. */
-.card:not(.card--collapsible):not(.home-head) { padding: var(--space-md); }
+/* Collapsible cards zero their own padding (vendored disclosure contract), the
+   page header (vendored home-head) sets its own 52px row and a Settings group's
+   rows carry their own inset — this rule loads after all three, so it must not
+   re-add padding to any. */
+.card:not(.card--collapsible):not(.home-head):not(.settings-group) { padding: var(--space-md); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .card-title {
   margin: 0;
@@ -219,9 +222,8 @@ main.app > .pane { display: grid; grid-template-columns: minmax(0, 1fr); gap: va
   text-transform: uppercase;
 }
 /* Items' list: one inset group per zone, its name as the overline
-   header over the group's card (design.md "settings group"); Settings' groups
-   are the same recipe. */
-.item-group, .settings-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+   header over the group's card. */
+.item-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
 .item-group-head { padding: 0 var(--space-md); }
 /* Bare rows in a disclosure body bleed to its edges: the row's own 14px inset
    (4px + the main button's 10px) lines the text up with the body's. */
@@ -907,26 +909,20 @@ a.button-tint[data-open-link-page] {
 .fill-item-status { flex: none; color: var(--muted); }
 
 /* ------------------------------------------------------- Settings */
-/* Inset groups (above): the rows are link rows (glyph, label, muted value,
-   chevron to a sheet), their text on the row's own 14px inset in the
-   full-bleed card; Copy link and the Data rows act on tap, so they carry no chevron. */
-.settings-group .sheet-link { padding-inline: 10px; }
-/* Remote access only reports: no press feedback, and its hint is the whole answer to
-   "why can't my phone open this", so it wraps under the row instead of truncating. */
-.remote-access-row { flex-direction: column; align-items: stretch; }
-.remote-access-row .action-row-main { cursor: default; min-height: var(--row-md); }
-.remote-access-row .action-row-main:active { background: transparent; }
-.remote-access-hint { margin: 0; padding: 0 10px var(--space-sm); }
-.remote-access-hint:empty { display: none; }
-/* The vendored Google rows' glyph and chevron at their own sizes: the global
-   .icon box (1em) loads after the component and would otherwise win. */
-.settings-row .settings-row-icon { width: var(--icon-title); height: var(--icon-title); }
-.settings-row .settings-row-chevron { width: var(--icon-inline); height: var(--icon-inline); }
-/* Text size, changed in place: its label, then the vendored segmented control (the
-   raised one is the value). One minmax(0, 1fr) track, so Large never widens
-   the card. */
-.settings-text-size { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
-.settings-text-size-label { display: flex; align-items: center; gap: var(--space-sm); font-weight: 600; }
+/* The page, its groups, rows and sheet fit are the vendored settings-group's;
+   only what is this app's own lives here. */
+/* A segmented track is a row's trailing item: on the card's inner edge, and no
+   segment under the touch target. */
+.settings-row > .segmented { flex: 0 1 auto; min-width: 0; margin: 0 0 0 auto; }
+.settings-row > .segmented .segmented-item { min-width: var(--hit-min, 44px); }
+/* Remote access only reports, and its hint is the whole answer to "why can't my
+   phone open this", so it wraps instead of truncating. */
+#securityRemoteRow .settings-row-hint { white-space: normal; overflow: visible; text-overflow: clip; }
+#securityRemoteRow .settings-row-hint:empty { display: none; }
+/* Until the route answers, the Update automatically row is hidden, and its
+   label and card go with it rather than leaving an empty group. */
+#settings-updates:has(+ section .auto-update-row[hidden]),
+section:has(> .auto-update-row[hidden]) { display: none; }
 /* The Store logins sheet: one row per store, its state trailing (logged in
    plain, an exception as a chip), then the two actions. */
 .login-rows .action-row { padding: 0; }

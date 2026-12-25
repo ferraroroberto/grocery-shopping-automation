@@ -18,7 +18,7 @@ export const THEME_KEY = "grocery.theme";
 export const SEARCHABLE_MODES = new Set(["dashboard", "audit", "list", "stores"]);
 
 // The 7 modes group into the fleet nav's 4 tabs plus Settings, which is never a
-// tab: its pane is opened by the header gear. The audit and items tabs
+// tab: the header gear opens its own page. The audit and items tabs
 // switch their two modes with a segmented control (static markup in
 // index.html): Audit is Voice ("audio", the default) and Manual
 // ("audit"); Items is the item list ("list") and Prices ("stores").
@@ -32,7 +32,6 @@ export const MODE_TO_TAB = {
   audio: "audit",
   list: "items",
   stores: "items",
-  settings: "settings",
 };
 export const TAB_DEFAULT_MODE = {
   inventory: "dashboard",
@@ -78,8 +77,8 @@ export const state = {
 // design.md "page header" contract: the first element of
 // every pane — the vendored home-head (icon + bold title, one optional context
 // line, then the theme toggle and the Settings gear pinned right). One markup
-// source here instead of 5 hand-copied HTML blocks that would drift. Settings
-// is never a tab, so the gear sits on every pane, Settings' own included.
+// source here instead of 4 hand-copied HTML blocks that would drift. Settings
+// is never a tab, so the gear sits on every pane.
 // Injected as each pane's firstElementChild at module load, which must run
 // before `el` below queries #status — the Home context line lives inside the
 // injected markup.
@@ -88,9 +87,6 @@ const PAGE_HEADERS = [
   { tab: "shopping", icon: "shopping-cart", title: "Shop", contextId: "shop-context" },
   { tab: "audit", icon: "list-checks", title: "Audit", contextId: "audit-context" },
   { tab: "items", icon: "package", title: "Items", contextId: "items-context" },
-  // Settings has no live context line to show (the build id already has its
-  // own footer line), so its header omits the optional status span.
-  { tab: "settings", icon: "settings", title: "Settings" },
 ];
 
 function pageHeaderHtml({ icon: iconName, title, contextId, context, themeToggleId }) {
