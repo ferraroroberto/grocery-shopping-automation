@@ -89,10 +89,12 @@ def fetch(store: str, url: str, mode: str = "text", home: Optional[str] = None,
     with open_actions_context(store, headless=headless) as (_context, page):
         if mode == "api":
             origin = home or "{0.scheme}://{0.netloc}/".format(urlsplit(url))
+            # security-exempt: a store page from the benchmark's own store list
             page.goto(origin, wait_until="domcontentloaded", timeout=45000)
             time.sleep(settle_s)
             result = page.evaluate(_FETCH_JS, url)
             return int(result["status"]), str(result["body"])
+        # security-exempt: a store page from the benchmark's own store list
         resp = page.goto(url, wait_until="domcontentloaded", timeout=45000)
         time.sleep(settle_s)
         status = resp.status if resp else 0

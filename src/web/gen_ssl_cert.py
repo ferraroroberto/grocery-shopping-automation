@@ -135,6 +135,7 @@ def trust_on_windows(ca_path: Path) -> None:
     print("Installing CA certificate into Windows trusted root store (CurrentUser)...")
     try:
         result = subprocess.run(
+            # security-exempt: the only value is this repo's own certificate path
             [
                 "powershell", "-NoProfile", "-Command",
                 f'Import-Certificate -FilePath "{ca_path}" -CertStoreLocation Cert:\\CurrentUser\\Root',

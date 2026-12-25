@@ -204,6 +204,7 @@ def seed(root: Path) -> None:
     from src.benchmark import score
     from src.store import data
 
+    # security-exempt: constant demo rows in the workbook the app reads back
     workbook_frame().to_excel(data.resolve_xlsx_path(), index=False, engine="openpyxl")
     runs = root / "benchmark_runs"
     for date, factor in zip(RUN_DATES, (1.04, 1.0)):

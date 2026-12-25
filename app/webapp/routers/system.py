@@ -17,11 +17,15 @@ from src import password
 from src.automation.bootstrap_session import launch_bootstrap_chrome
 from src.health_routes import health_router
 from src.login_lockout import LoginLockout, retry_after_header
+from src.safe_files.safe_body import limited_json
 from src.store.data import CONFIG
 from src.store.data import open_spreadsheet as open_spreadsheet_file
 from src.web.net import local_ip
 from src.web.stream_tickets import TICKETS, TicketStoreFull, is_stream_path
 from src.webapp_config import WebappConfig, append_auth_token
+
+#: A password or a stream path; anything longer is no request of this page.
+MAX_JSON_BYTES = 16 * 1024
 
 router = APIRouter()
 # The fleet's standard liveness and build identity routes (vendored).
@@ -125,7 +129,7 @@ async def login(request: Request) -> dict[str, str]:
         raise HTTPException(status_code=503, detail="bearer token not configured")
 
     try:
-        body = await request.json()
+        body = await limited_json(request, MAX_JSON_BYTES)
     except ValueError:
         body = {}
     presented = str(body.get("password") or "")
@@ -141,7 +145,7 @@ async def login(request: Request) -> dict[str, str]:
 async def stream_ticket(request: Request) -> dict[str, str]:
     """Mint a single-use ticket that opens one event stream, for a page that cannot send a header."""
     try:
-        body = await request.json()
+        body = await limited_json(request, MAX_JSON_BYTES)
     except ValueError:
         body = {}
     path = str(body.get("path") or "") if isinstance(body, dict) else ""

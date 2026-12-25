@@ -5,6 +5,7 @@
 // item (app.js "open-item"), the hook the item sheet plugs into. Pure markup:
 // nothing here reads app state.
 import { chip, esc, html, icon } from "./dom.js";
+import { safeUrl } from "../_vendored/data/safe-link/safe-link.js";
 
 // The split meta line of the vendored action-row ("The split meta"): the words
 // truncate on one line, the `tail` figure (a count, a quantity, a change) sits
@@ -83,5 +84,5 @@ export function rowValue(value) {
 
 // A trailing link out (a product page), opened in a new tab.
 export function rowLink(url, label, glyph = "external-link") {
-  return `<a class="icon-button action-row-trail" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}" title="${esc(label)}">${icon(glyph)}</a>`;
+  return `<a class="icon-button action-row-trail" href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}" title="${esc(label)}">${icon(glyph)}</a>`;
 }

@@ -130,6 +130,7 @@ def record(run_dir: Path, history_file: Optional[Path] = None, prices_file: Opti
         with prices_file.open(encoding="utf-8", newline="") as fh:
             kept = [row for row in csv.DictReader(fh) if row["run_date"] != run_date]
     with open_for_write(prices_file, "w", encoding="utf-8", newline="") as fh:
+        # security-exempt: the benchmark reads this file back as its own store, so a cell keeps its exact text
         writer = csv.DictWriter(fh, fieldnames=PRICE_FIELDS)
         writer.writeheader()
         writer.writerows(kept + price_rows(run_date, basket, stores))

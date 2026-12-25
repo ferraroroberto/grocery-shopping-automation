@@ -2,7 +2,6 @@
 row, and export the sheet as CSV. Every mutating route echoes back the full
 inventory payload, so the PWA re-renders from one authoritative response."""
 
-import csv
 from io import StringIO
 from typing import Any, Optional
 
@@ -19,6 +18,7 @@ from app.api_common import (
     mutate_or_error,
     save_or_error,
 )
+from src.safe_files.safe_export import safe_csv_writer
 from src.store.data import (
     apply_item_edit,
     build_new_item_row,
@@ -125,7 +125,7 @@ def add_item(payload: ItemPayload) -> dict[str, Any]:
 def export_csv() -> Response:
     df = load_inventory_or_error()
     buffer = StringIO()
-    writer = csv.writer(buffer)
+    writer = safe_csv_writer(buffer)
     writer.writerow(df.columns.tolist())
     for row in df.itertuples(index=False):
         writer.writerow(list(row))

@@ -19,6 +19,7 @@ from app.api_common import (
     load_inventory_or_error,
     mutate_or_error,
 )
+from src.safe_files.safe_body import limited_body
 from src.store.data import COLUMNS, CONFIG, bulk_apply_tenemos
 from src.voice.audio_audit_core import (
     WHISPER_PROMPT_ES,
@@ -109,7 +110,7 @@ async def audio_session_create() -> dict[str, Any]:
 @router.post("/api/audio/session/{session_id}/chunk")
 async def audio_session_chunk(session_id: str, request: Request) -> dict[str, Any]:
     """Stream one recording chunk straight to the PC (archived on arrival)."""
-    body = await request.body()
+    body = await limited_body(request, audio_hub.MAX_AUDIO_BYTES)
     headers = {}
     ctype = request.headers.get("content-type")
     if ctype:
@@ -148,7 +149,7 @@ async def audio_session_finish(
     """Close the chunked take and return the canonical transcript."""
     cfg = CONFIG["audio_audit"]
     lang = language or cfg.get("language", "es")
-    body = await request.body()
+    body = await limited_body(request, audio_hub.MAX_AUDIO_BYTES)
     resp = await audio_hub.vt_request(
         "POST", f"/api/sessions/{session_id}/finish",
         params={"language": lang, "translate": str(translate).lower()},
