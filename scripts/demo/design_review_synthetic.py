@@ -56,7 +56,7 @@ from src.store.runtime_files import copy_file, make_dirs, save_text  # noqa: E40
 logger = logging.getLogger("design_review_synthetic")
 
 CLOSED_URL = "http://127.0.0.1:9"        # sibling services: a port nothing listens on
-STARTUP_TIMEOUT_S = 90.0
+STARTUP_TIMEOUT_S = 600.0       # bounds a hung server only (an exited one fails at once); a starved box needs minutes
 SEED_TIMEOUT_S = 300.0
 STOP_GRACE_S = 10.0
 TASKKILL_TIMEOUT_S = 30.0       # a tree kill returns in well under a second; this bounds a wedged taskkill
