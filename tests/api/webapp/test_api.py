@@ -14,6 +14,7 @@ import app.api as api
 import app.audio_hub as audio_hub
 import app.webapp.routers.audio as audio_router
 from src.safe_outbound import Response
+from src.store.data import CONFIG
 from tests.conftest import stub_extract_result
 
 
@@ -46,11 +47,13 @@ def test_recorder_certificate_is_checked_off_loopback(monkeypatch):
         assert seen["verify"] is checked, url
 
 
-def test_inventory_audio_block(client):
-    payload = client.get("/api/inventory").json()
-    audio = payload["audio"]
-    assert audio["default_model"] == "gemini_pro"
-    assert "gemini_pro" in audio["models"]
+def test_inventory_audio_block(client, monkeypatch):
+    # Set here: src/config.json is this machine's own file and must not decide the result.
+    monkeypatch.setitem(CONFIG["audio_audit"], "llm_model", "claude_haiku")
+    monkeypatch.setitem(CONFIG["audio_audit"], "llm_models_available", ["gemini_pro", "claude_haiku"])
+    audio = client.get("/api/inventory").json()["audio"]
+    assert audio["default_model"] == "claude_haiku"
+    assert audio["models"] == ["gemini_pro", "claude_haiku"]
     assert isinstance(audio["clamp"], int)
 
 
