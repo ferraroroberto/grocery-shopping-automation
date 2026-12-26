@@ -243,6 +243,25 @@ def test_guard_lets_the_instance_work_inside_its_tree(tmp_path):
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.windows_only
+def test_a_failed_wmi_query_does_not_make_the_instance_launch_a_process(tmp_path):
+    """A loaded box fails the WMI query; ``platform`` then runs ``cmd /c ver`` for whoever asks next (pandas does)."""
+    root = tmp_path / "root"
+    root.mkdir()
+    env = {**os.environ, guard.ENV_ROOT: str(root), guard.ENV_PROTECT: "", guard.ENV_LOG: str(root / "guard.log"),
+           "PYTHONPATH": str(REPO_ROOT)}
+    code = ("import platform\n"
+            "def fail(*a): raise OSError('WMI query failed')\n"
+            "platform._wmi_query = fail\n"
+            "from scripts.demo import synthetic_demo_guard as g\n"
+            "g.install_from_env()\n"
+            "platform.machine()\n")
+    result = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60,
+                            creationflags=NO_WINDOW)
+    assert result.returncode == 0, result.stderr
+    assert list(guard.read_log(root / "guard.log")) == []
+
+
 def test_decide_is_pure():
     policy = guard.Policy(root=Path("/tmp/demo-root").resolve(), protected=(Path("/real/data").resolve(),))
     assert guard.decide("subprocess.Popen", (), policy)
