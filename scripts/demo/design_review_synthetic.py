@@ -60,6 +60,27 @@ STARTUP_TIMEOUT_S = 90.0
 SEED_TIMEOUT_S = 300.0
 STOP_GRACE_S = 10.0
 TASKKILL_TIMEOUT_S = 30.0       # a tree kill returns in well under a second; this bounds a wedged taskkill
+# The server drops a connection idle for 5 s, and each drop leaves a TIME_WAIT socket on the port for minutes.
+# A walk idles longer than that between steps, so every step opened new ones and the walk's port pacer slept
+# past the walk's timeout. Held open this long, the browser's connections outlive any gap in a walk.
+KEEP_ALIVE_S = 600
+# The vendored server entry point with only that one setting changed: its file is never edited per app.
+SERVE_CODE = f"""
+import sys
+from app.webapp import serve
+
+_build_config = serve.build_config
+
+
+def build_config(*args, **kwargs):
+    cfg = _build_config(*args, **kwargs)
+    cfg.keep_alive_timeout = {KEEP_ALIVE_S}
+    return cfg
+
+
+serve.build_config = build_config
+sys.exit(serve.main(sys.argv[1:]))
+"""
 SKIP_DIRS = ("tests/", "docs/", ".claude/", ".git/")
 SECRET_MARKERS = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL")
 # Real household state under a checkout root; none of it may be opened by the instance.
@@ -236,7 +257,7 @@ def run(protect_extra: str = "") -> int:
 
         with (root / "server.log").open("w", encoding="utf-8", errors="replace") as log:
             server = subprocess.Popen(
-                [sys.executable, "-m", "app.webapp.serve", "--app", "scripts.demo.synthetic_demo_app:app",
+                [sys.executable, "-c", SERVE_CODE, "--app", "scripts.demo.synthetic_demo_app:app",
                  "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
                 cwd=app, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                 creationflags=NO_WINDOW)
