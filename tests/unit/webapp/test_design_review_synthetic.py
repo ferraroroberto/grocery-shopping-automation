@@ -11,6 +11,7 @@ up there as a refused process launch, connection or open.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import subprocess
@@ -18,6 +19,7 @@ import sys
 import time
 import tomllib
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
@@ -33,6 +35,8 @@ from src.no_window import NO_WINDOW
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = REPO_ROOT / "scripts" / "demo" / "design_review_synthetic.py"
 # Household product names from the real list that must never appear in the demo (checked as substrings).
+# Longer than the 5 s after which the server drops an idle connection by default.
+IDLE_PAST_DEFAULT_KEEP_ALIVE_S = 7.0
 REAL_LIST_MARKERS = ("burguer", "ternera", "ametllerorigen", "hacendado", "mercadona.es", "carrefour.es", "niños")
 
 
@@ -110,6 +114,20 @@ def test_serves_the_invented_workbook(instance):
     _, fills = _call(instance.base, "GET", "/api/automation/fills")
     assert fills["last_fill"]["run"] == demo_data.LAST_FILL_RUN
     assert fills["last_fill"]["stores"]["mercadona"]["missing"] == 1
+
+
+def test_an_idle_connection_is_still_open_for_the_next_walk_step(instance):
+    conn = http.client.HTTPConnection(urllib.parse.urlsplit(instance.base).netloc, timeout=30)
+    try:
+        conn.request("GET", "/healthz")
+        conn.getresponse().read()
+        sock = conn.sock
+        time.sleep(IDLE_PAST_DEFAULT_KEEP_ALIVE_S)
+        conn.request("GET", "/healthz")
+        assert conn.getresponse().status == 200
+        assert conn.sock is sock
+    finally:
+        conn.close()
 
 
 def test_stores_tab_has_a_scored_run_and_baseline(instance):
