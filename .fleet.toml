@@ -654,6 +654,29 @@ path = "CLAUDE.md"
 tier = "none"
 path = "AGENTS.md"
 
+# [port_host_ratchet] -- fleet_ratchets.port_host_ratchet fails when a tracked script or code file
+# gains a port, private host or local-hub literal outside the config resolvers below and the sample
+# files, beyond .ratchets/port-host.json. A machine must never edit a tracked file to run the app.
+# Exit 3 is "not confirmed", never clean. Mechanism: project-scaffolding
+# docs/ratchets/machine/port-host-ratchet.md.
+[port_host_ratchet]
+enabled   = true
+baseline  = ".ratchets/port-host.json"
+# The two files that own the defaults their ignored config file overrides.
+resolvers = ["src/webapp_config.py", "src/settings/notify_config.py"]
+
+# [clean_tree_ratchet] -- fleet_ratchets.clean_tree_ratchet boots the smoke below on a free port with a
+# scratch data dir, waits for /healthz, stops it, and fails when `git status` gained or changed a path
+# beyond .ratchets/clean-tree.json. The smoke redirects every data path and sibling service first
+# (scripts/demo/clean_tree_smoke.py). Exit 3 is "not confirmed", never clean. Mechanism:
+# project-scaffolding docs/ratchets/machine/clean-tree-ratchet.md.
+[clean_tree_ratchet]
+enabled      = true
+baseline     = ".ratchets/clean-tree.json"
+smoke        = ["{python}", "scripts/demo/clean_tree_smoke.py", "--port", "{port}", "--data-dir", "{data_dir}"]
+ready_path   = "/healthz"
+data_dir_env = "GROCERY_SHOPPING_AUTOMATION_DATA_DIR"
+
 # [glossary_ratchet] -- fleet_ratchets.glossary_ratchet fails when a tracked file gains a word the
 # fleet glossary (docs/fleet-glossary.md) or GLOSSARY.md lists under _Avoid_, beyond
 # .ratchets/glossary.json, and on a malformed or contradicting glossary entry. Existing uses
