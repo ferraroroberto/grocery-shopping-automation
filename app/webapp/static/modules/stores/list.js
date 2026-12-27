@@ -1,10 +1,9 @@
-// Stores: the item list — review badges, per-item rows, the status and store filters, and the
-// repaint helpers the rest of the view calls after a change.
+// Stores: the item list — review badges, per-item rows, and the repaint helpers the rest of the view calls after a change.
 import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { c, filteredItems, state } from "../core.js";
 import { esc, icon } from "../dom.js";
 import { itemRow } from "../rows.js";
-import { FILTERS, STORE_FILTER_KEY, currentStore, eur, itemById, local, pickFor, plural, storeName, writeStored } from "./state.js";
+import { STORE_FILTER_KEY, currentStore, eur, itemById, local, pickFor, plural, storeName, writeStored } from "./state.js";
 import { safeUrl } from "../../_vendored/data/safe-link/safe-link.js";
 
 // Review flags (src/store_links.CHECK_FLAGS): badge wording + the longer reason.
@@ -21,19 +20,19 @@ export const FLAG_LABELS = {
 
 // Stores the list buys from today; the rest are only shown on request so a
 // row carries its three real options, not nine benchmark ones.
-function storesInUse() {
+export function storesInUse() {
   return new Set((state.payload?.items || []).map(currentStore).filter(Boolean));
 }
 
 // "Only items I buy": a target of 0 keeps the item in the list but it
 // is never ordered, so it is noise when reviewing where things are bought.
-function inScope(item) {
+export function inScope(item) {
   return !local.targetOnly || Number(item[c().cantidad]) > 0;
 }
 
 // The Store filter's selection, minus any store the list no longer buys from
 // (an Apply moved its last item away) — a stale pick must not hide every row.
-function selectedStores(inUse = storesInUse()) {
+export function selectedStores(inUse = storesInUse()) {
   if (!state.payload) return local.stores;
   const kept = local.stores.filter((key) => inUse.has(key));
   if (kept.length !== local.stores.length) {
@@ -118,47 +117,6 @@ function rowMarkup(item, inUse = storesInUse()) {
     className: "store-row",
     after: chips ? `<div class="store-chips">${chips}</div>` : "",
   });
-}
-
-// All · Needs checking (n) · Checked (n) — composes with the search box and
-// the show-all switch; remembered per viewer.
-function filterMarkup() {
-  const counts = local.checks?.counts;
-  const count = { needs: counts?.needs_checking, checked: counts?.checked };
-  return `<div class="segmented stores-filter" role="group" aria-label="Show items">${FILTERS.map(([key, label]) => {
-    const n = count[key];
-    return `<button type="button" class="segmented-item" aria-pressed="${key === local.filter}" data-track="prices.filter" data-stores-filter="${key}">${label}${n !== undefined ? ` <span class="segmented-count">${n}</span>` : ""}</button>`;
-  }).join("")}</div>`;
-}
-
-// Store: one toggle per store the list buys from, with its item count
-// over the whole list — or, with "Only items I buy" on, over the items bought,
-// so the count matches the rows. Several can be on at once; none on =
-// every store. Composes with the status pills and the search box.
-function storeFilterMarkup(inUse = storesInUse()) {
-  const counts = {};
-  for (const item of (state.payload?.items || []).filter(inScope)) {
-    const key = currentStore(item);
-    if (key) counts[key] = (counts[key] || 0) + 1;
-  }
-  const selected = selectedStores(inUse);
-  const keys = [...inUse].sort((a, b) => storeName(a).localeCompare(storeName(b)));
-  if (!keys.length) return "";
-  return `<div class="chip-group stores-filter" role="group" aria-labelledby="stores-store-label"><span class="stores-filter-label" id="stores-store-label">Store</span>${keys.map((key) => {
-    const on = selected.includes(key);
-    return `<button type="button" class="chip" aria-pressed="${on}" data-track="prices.store-pill" data-stores-store="${esc(key)}">${esc(storeName(key))} <span class="chip-count">${counts[key] || 0}</span></button>`;
-  }).join("")}</div>`;
-}
-
-export function paintFilter() {
-  const host = document.querySelector("#stores-filter");
-  if (!host) return;
-  const focused = document.activeElement?.closest?.("[data-stores-filter], [data-stores-store]");
-  const refocus = focused?.dataset.storesFilter !== undefined
-    ? `[data-stores-filter="${focused.dataset.storesFilter}"]`
-    : focused ? `[data-stores-store="${CSS.escape(focused.dataset.storesStore)}"]` : "";
-  host.innerHTML = filterMarkup() + storeFilterMarkup();
-  if (refocus) host.querySelector(refocus)?.focus();
 }
 
 // Why the list is empty; a store selection is named after it ("… at Ametller."),

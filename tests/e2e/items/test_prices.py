@@ -16,6 +16,47 @@ _PILL_COUNT_JS = "(key) => document.querySelector(`[data-stores-filter='${key}']
 _STORE_PILL = "[data-stores-store='{}']"
 
 
+def _open_filters(page):
+    page.click("#stores-filters-open")
+    sheet = page.locator("#stores-filters")
+    sheet.wait_for()
+    return sheet
+
+
+def _close_filters(page):
+    page.click("#stores-filters [data-filters-done]")
+    page.locator("#stores-filters").wait_for(state="hidden")
+
+
+def _check_trigger(page, count):
+    """The badge counts the controls off their default and shows nothing at none."""
+    badge = page.locator("#stores-filters-open .filters-count")
+    name = page.locator("#stores-filters-open").get_attribute("aria-label")
+    if count:
+        assert badge.inner_text() == str(count) and f"{count} active" in name, name
+    else:
+        assert not badge.is_visible() and name == "Filters & sort", name
+
+
+def _check_filters_sheet_fits(page):
+    """One field and one trigger above the rows; the sheet fits both phone heights in both themes."""
+    assert page.locator(".stores-list-card :is(.segmented, .chip-group, .toggle)").count() == 0
+    theme = page.evaluate("document.documentElement.getAttribute('data-theme')")
+    for height in (664, 844):
+        page.set_viewport_size({"width": 390, "height": height})
+        for mode in ("light", "dark"):
+            page.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", mode)
+            sheet = _open_filters(page)
+            fits = sheet.evaluate(
+                "(el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight"
+                " && r.left >= 0 && r.right <= innerWidth && el.scrollHeight <= el.clientHeight + 1; }")
+            assert fits, f"Filters sheet does not fit 390x{height} {mode}"
+            surface(page, "items.prices-filters")
+            _close_filters(page)
+    page.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
+    page.set_viewport_size({"width": 1100, "height": 950})
+
+
 def _import_latest_run(page):
     bench = open_benchmark_sheet(page)
     bench.locator(".detail-save-btn").click()  # Import latest run, the sheet's one primary
@@ -115,8 +156,12 @@ def _pick_carrefour_for_the_burger(page, bench, today_total):
     burger = page.locator(".store-row", has_text="burguer ternera").first
     # Only the stores the list buys from are shown until "Show all stores".
     assert burger.locator(".store-chip", has_text="Carrefour").count() == 0
+    _check_trigger(page, 0)
+    _open_filters(page)
     page.click("[data-stores-showall]")
     page.wait_for_selector(".store-row .store-chip:has-text('Carrefour')")
+    _close_filters(page)
+    _check_trigger(page, 1)
     burger = page.locator(".store-row", has_text="burguer ternera").first
     # The store links wrap as reference pills (#257): none starts off-screen.
     assert burger.locator(".store-chips").evaluate("el => el.scrollWidth <= el.clientWidth")
@@ -157,6 +202,7 @@ def _apply_the_change(page, server, glance):
 
 def _check_store_filter(page):
     # Store filter (#170): one store → only its rows; a second adds its rows; none → all.
+    _open_filters(page)
     page.wait_for_selector(_STORE_PILL.format("carrefour"))
     all_rows = page.locator(".store-row").count()
     page.click(_STORE_PILL.format("carrefour"))
@@ -166,9 +212,13 @@ def _check_store_filter(page):
     page.click(_STORE_PILL.format("ametller"))
     ametller = int(page.locator(f"{_STORE_PILL.format('ametller')} .chip-count").inner_text())
     assert page.locator(".store-row").count() == 1 + ametller
-    page.click(_STORE_PILL.format("carrefour"))
-    page.click(_STORE_PILL.format("ametller"))
+    _check_trigger(page, 2)  # the store filter counts once, beside Show all stores
+    page.click("#stores-filters [data-filters-clear]")
     assert page.locator(".store-row").count() == all_rows
+    assert page.locator("#stores-filters [aria-pressed='true'].chip").count() == 0
+    assert page.locator("[data-stores-showall]").get_attribute("aria-checked") == "false"
+    _check_trigger(page, 0)
+    _close_filters(page)
     return all_rows
 
 
@@ -177,20 +227,23 @@ def _check_only_items_i_buy(page, server, all_rows):
     bought = [i for i in page.request.get(f"{server.url}/api/inventory").json()["items"] if i["cantidad"] > 0]
     zero_row = page.locator(".store-row", has_text="amoniaco")  # target 0 in the fixture
     assert zero_row.count() == 1
+    _open_filters(page)
     page.click("[data-stores-targetonly]")
     page.wait_for_function(f"document.querySelectorAll('.store-row').length === {len(bought)}")
+    _check_trigger(page, 1)
     assert zero_row.count() == 0
     mercadona = sum(i["super"] == "mercadona" for i in bought)
     assert page.locator(f"{_STORE_PILL.format('mercadona')} .chip-count").inner_text() == str(mercadona)
     page.click("[data-stores-targetonly]")
     page.wait_for_function(f"document.querySelectorAll('.store-row').length === {all_rows}")
     assert zero_row.count() == 1
+    _close_filters(page)
 
 
 def _check_status_filter_segmented(page):
     # The Show items filter is the vendored segmented control: one segment
     # pressed, every label and count readable at phone width (no clipping).
-    seg = page.locator(".segmented[aria-label='Show items']")
+    seg = page.locator("#stores-filters .segmented")
     assert seg.locator(".segmented-item[aria-pressed='true']").count() == 1
     page.set_viewport_size({"width": 390, "height": 844})
     clipped = seg.locator(".segmented-item").evaluate_all("els => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent)")
@@ -202,8 +255,11 @@ def _check_status_filter_segmented(page):
 def _filter_needs_checking(page):
     # ── Per-item review (#165) ──
     page.wait_for_function(f"({_PILL_COUNT_JS})('needs') === '1'")
+    _open_filters(page)
     _check_status_filter_segmented(page)
     page.click("[data-stores-filter='needs']")
+    _close_filters(page)
+    _check_trigger(page, 1)
     burger = page.locator(".store-row", has_text="burguer ternera").first
     assert page.locator(".store-row").count() == 1
     # The reason is the one status chip, in the attention tone (#254), and the
@@ -359,6 +415,7 @@ def test_stores_plan_simulate_and_apply(page, server):
     assert page.locator(".stores-list-card input[type='search']").count() == 1
     assert page.locator("#toolbar input[type='search']").count() == 1  # the same node, moved
     surface(page, "items.prices")
+    _check_filters_sheet_fits(page)
     _check_store_chip_link(page)
     today_total = _check_search_filters_rows(page)
     _load_recommended_plan(page, glance, today_total)
