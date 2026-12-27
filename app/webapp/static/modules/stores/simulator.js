@@ -8,7 +8,8 @@ import { fetchJson, jsonInit } from "../api.js";
 import { render, state, updateHeaders } from "../core.js";
 import { esc, icon } from "../dom.js";
 import { paintBenchmarkSheet, reviewValue } from "./benchmark.js";
-import { paintFilter, paintList } from "./list.js";
+import { paintFilters } from "./filters.js";
+import { paintList } from "./list.js";
 import { activePicks, eur, frequency, local } from "./state.js";
 
 const SIM_DEBOUNCE_MS = 350;
@@ -39,7 +40,7 @@ export async function loadChecks() {
   }
   updateHeaders(); // Items' header counts what needs checking
   if (state.mode !== "stores") return;
-  paintFilter();
+  paintFilters();
   paintList();
 }
 
