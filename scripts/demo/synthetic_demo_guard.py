@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import sys
 import threading
 import traceback
@@ -113,6 +114,9 @@ def policy_from_env(env: Optional[dict] = None) -> Policy:
 
 def install(policy: Policy, log_path: Optional[Path] = None) -> None:
     """Add the audit hook (irreversible for the life of the process, which is the point)."""
+    # A failed WMI query (a loaded box) makes platform run ``cmd /c ver``, and pandas asks at import. Asked here,
+    # before the hook, that runs while it may and the answer is cached.
+    platform.uname()
     busy = threading.local()
 
     def hook(event: str, args: tuple) -> None:

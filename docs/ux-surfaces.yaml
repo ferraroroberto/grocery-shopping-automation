@@ -799,7 +799,7 @@ surfaces:
       - the Prices row of This week
     holds:
       - the Monthly cost glance
-      - an Items card with a count, the search, All and Needs checking and Checked filters, a store chip filter and two switches (Only items I buy, Show all stores)
+      - an Items card with a count, then one row with the search and the Filters and sort button, badged with the number of filters off their default
       - one row per item with its review chip, a what-if store picker and the store links as pills under it
     does:
       - the what-if picks are local, nothing is written until Review and apply posts them
@@ -810,8 +810,22 @@ surfaces:
     why: a one-tap link per store is how the list is used, so the pills open each store's product page
     links:
       - to: items.prices-glance
+      - to: items.prices-filters
+        via: Filters and sort
       - to: items.item-sheet-prices
         via: a row
+  - id: items.prices-filters
+    area: items
+    title: Prices filters sheet
+    root: data-surface
+    reach:
+      - the Filters and sort button beside the Prices search
+    holds:
+      - All, Needs checking and Checked, one chip per store the list buys from, and two switches (Only items I buy, Show all stores)
+      - Clear and Done at the end of the sheet
+    does:
+      - every change applies to the list at once and is remembered on this device
+      - Clear puts every control back to its default
   - id: items.prices-glance
     area: items
     title: Monthly cost glance

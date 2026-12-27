@@ -35,7 +35,7 @@ geometry = { src = "tests/e2e/_geometry.py", sha = "3af2ddd093e691c69e931df6c941
 text-size = { src = "app/webapp/static/_vendored/shell/text-size", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
 toast = { src = "app/webapp/static/_vendored/surfaces/toast", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/toast" }
 build-watch = { src = "app/webapp/static/_vendored/shell/build-watch", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/build-watch" }
-page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "4d0e2252ad764dd3ea8aee649dc12c067a23cac0", dest = "app/webapp/static/_vendored/shell/page-foot" }
 auto-update = { src = "app/webapp/static/_vendored/shell/auto-update", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/auto-update" }
 icons = { src = "app/webapp/static/_vendored/shell/icons", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/icons" }
 rec-wave = { src = "app/webapp/static/_vendored/controls/rec-wave", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/rec-wave" }
@@ -46,10 +46,12 @@ box_lock_gate = { src = "scripts/box_lock_gate.ps1", sha = "de5b351ecbc58f0908bc
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
 webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d235419a5f2d3c52ebc6de75a52c279acedab3", dest = "scripts/tools/webkit_budget_check.py" }
 paced_browser = { src = "tests/e2e/_paced_browser.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_paced_browser.py" }
-webapp_serve = { src = "app/webapp/serve.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/serve.py" }
+webapp_serve = { src = "app/webapp/serve.py", sha = "0b042f2c679a234c62b96f005e62dae5d3075a73", dest = "app/webapp/serve.py" }
 google-connection = { src = "app/webapp/static/_vendored/access/google-connection", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/access/google-connection" }
 settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
 security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/access/security-settings" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "6431902", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
+port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "6431902", dest = "docs/ratchets/machine/port-host-ratchet.md" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.static_ratchet through
@@ -653,6 +655,29 @@ path = "CLAUDE.md"
 [[e2e.rule]]
 tier = "none"
 path = "AGENTS.md"
+
+# [port_host_ratchet] -- fleet_ratchets.port_host_ratchet fails when a tracked script or code file
+# gains a port, private host or local-hub literal outside the config resolvers below and the sample
+# files, beyond .ratchets/port-host.json. A machine must never edit a tracked file to run the app.
+# Exit 3 is "not confirmed", never clean. Mechanism: project-scaffolding
+# docs/ratchets/machine/port-host-ratchet.md.
+[port_host_ratchet]
+enabled   = true
+baseline  = ".ratchets/port-host.json"
+# The two files that own the defaults their ignored config file overrides.
+resolvers = ["src/webapp_config.py", "src/settings/notify_config.py"]
+
+# [clean_tree_ratchet] -- fleet_ratchets.clean_tree_ratchet boots the smoke below on a free port with a
+# scratch data dir, waits for /healthz, stops it, and fails when `git status` gained or changed a path
+# beyond .ratchets/clean-tree.json. The smoke redirects every data path and sibling service first
+# (scripts/demo/clean_tree_smoke.py). Exit 3 is "not confirmed", never clean. Mechanism:
+# project-scaffolding docs/ratchets/machine/clean-tree-ratchet.md.
+[clean_tree_ratchet]
+enabled      = true
+baseline     = ".ratchets/clean-tree.json"
+smoke        = ["{python}", "scripts/demo/clean_tree_smoke.py", "--port", "{port}", "--data-dir", "{data_dir}"]
+ready_path   = "/healthz"
+data_dir_env = "GROCERY_SHOPPING_AUTOMATION_DATA_DIR"
 
 # [glossary_ratchet] -- fleet_ratchets.glossary_ratchet fails when a tracked file gains a word the
 # fleet glossary (docs/fleet-glossary.md) or GLOSSARY.md lists under _Avoid_, beyond

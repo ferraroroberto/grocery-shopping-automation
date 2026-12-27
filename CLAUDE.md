@@ -41,6 +41,8 @@ Household grocery inventory + shopping list web app, backed by an Excel file. Pr
   - `[probe_fake_ratchet]`: `docs/ratchets/testing/probe-fake-ratchet.md`. A `MAC_NIGHTLY: unverified` line goes into the finish report as unverified.
   - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`. `LICENSE` is excluded.
   - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
+  - `[port_host_ratchet]`: `docs/ratchets/machine/port-host-ratchet.md`.
+  - `[clean_tree_ratchet]`: `docs/ratchets/machine/clean-tree-ratchet.md`. Its start smoke is `scripts/demo/clean_tree_smoke.py`.
 - Tests never read live state (Gmail config, processed state, the real spreadsheet); the `smoke_*.py` / `automation_smoke_*.py` scripts drive real stores and stay out of the gate and the nightly.
 
 ## Naming

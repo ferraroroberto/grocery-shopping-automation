@@ -14,18 +14,19 @@
 // checking.
 //
 // The view is split across this folder: state (shared what-if state + helpers), simulator
-// (loading + the glance card), benchmark (the Benchmark sheet), list (rows + filters), actions
+// (loading + the glance card), benchmark (the Benchmark sheet), list (rows), filters (the Filters & sort sheet), actions
 // (import / plan / copy), dialog + dialogs (apply / baseline), review (the item sheet's two store
 // pages). This file is the facade app.js imports and owns the pane render + event delegation.
 import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { activePaneBody, render, state } from "../core.js";
-import { icon, switchMarkup } from "../dom.js";
+import { icon } from "../dom.js";
 import { copySteps, importLatest, loadRecommended, resetPicks } from "./actions.js";
 import { openBenchmarkSheet, reviewValue } from "./benchmark.js";
 import { openApplyReview, openSetBaselineConfirm, resetBaseline } from "./dialogs.js";
-import { paintFilter, paintList, repaintRow } from "./list.js";
+import { openFiltersSheet, paintFilters } from "./filters.js";
+import { paintList, repaintRow } from "./list.js";
 import { loadChecks, loadMeta, paintActions, paintSim, scheduleSimulate } from "./simulator.js";
-import { FILTER_KEY, FREQ_KEY, SHOW_ALL_KEY, STORE_FILTER_KEY, TARGET_ONLY_KEY, local, setPick, writeStored } from "./state.js";
+import { FREQ_KEY, local, setPick, writeStored } from "./state.js";
 
 export function renderStores() {
   const body = activePaneBody();
@@ -46,26 +47,16 @@ export function renderStores() {
         <h2 class="card-title">${icon("package")}Items</h2>
         <span class="card-head-meta" id="stores-list-count"></span>
       </div>
-      <div id="stores-search-slot"></div>
-      <div id="stores-filter"></div>
-      <div class="stores-switches">
-        <div class="flag-row">${switchMarkup(local.targetOnly, "Only items I buy", { "data-stores-targetonly": "" })}<span>Only items I buy (target above 0)</span></div>
-        <div class="flag-row">${switchMarkup(local.showAll, "Show all stores", { "data-stores-showall": "" })}<span>Show all stores, not only the ones in your list</span></div>
+      <div class="stores-filter-row">
+        <div id="stores-search-slot"></div>
+        <button type="button" id="stores-filters-open" class="icon-button filters-btn" data-track="prices.filters-open" data-stores-action="filters" aria-haspopup="dialog">${icon("sliders-horizontal")}<span class="filters-count" aria-hidden="true" hidden></span></button>
       </div>
       <ul id="stores-list" class="action-rows store-rows"></ul>
     </section>`;
   paintSim();
-  paintFilter();
+  paintFilters();
   paintList();
   if (!local.sim && local.simState !== "empty") scheduleSimulate(0);
-}
-
-// app.js's delegated switch handler has already flipped a tapped switch, and
-// setSwitch rebuilds its knob: a tap on the knob (it sits on top once the
-// switch is on) leaves event.target detached, so closest() finds nothing and
-// the switch could never be turned off. The dispatch path still holds it.
-function switchHit(event, selector) {
-  return event.composedPath().find((node) => node instanceof Element && node.matches(selector));
 }
 
 // Wired from app.js on .app; only acts on this view's own data-* hooks. The
@@ -80,39 +71,6 @@ export async function onStoresClick(event) {
     scheduleSimulate();
     return;
   }
-  const filter = event.target.closest("[data-stores-filter]");
-  if (filter) {
-    local.filter = filter.dataset.storesFilter;
-    writeStored(FILTER_KEY, local.filter);
-    document.querySelectorAll("[data-stores-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b === filter)));
-    paintList();
-    return;
-  }
-  const store = event.target.closest("[data-stores-store]");
-  if (store) {
-    const key = store.dataset.storesStore;
-    const on = !local.stores.includes(key);
-    local.stores = on ? [...local.stores, key] : local.stores.filter((k) => k !== key);
-    writeStored(STORE_FILTER_KEY, local.stores);
-    store.setAttribute("aria-pressed", String(on));
-    paintList();
-    return;
-  }
-  const targetOnly = switchHit(event, "[data-stores-targetonly]");
-  if (targetOnly) {
-    local.targetOnly = targetOnly.getAttribute("aria-checked") === "true";
-    writeStored(TARGET_ONLY_KEY, local.targetOnly);
-    paintFilter();
-    paintList();
-    return;
-  }
-  const showAll = switchHit(event, "[data-stores-showall]");
-  if (showAll) {
-    local.showAll = showAll.getAttribute("aria-checked") === "true";
-    writeStored(SHOW_ALL_KEY, local.showAll);
-    paintList();
-    return;
-  }
   const button = event.target.closest("[data-stores-action]");
   if (button) await runStoresAction(button);
 }
@@ -122,6 +80,7 @@ export async function onStoresClick(event) {
 export async function runStoresAction(button) {
   const action = button.dataset.storesAction;
   if (action === "benchmark") openBenchmarkSheet();
+  if (action === "filters") openFiltersSheet();
   if (action === "import") await importLatest(button);
   if (action === "copy-steps") await copySteps(button);
   if (action === "recommended") await loadRecommended();

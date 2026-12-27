@@ -6,7 +6,8 @@
 .DESCRIPTION
     Runs, fail-fast: the runtime write probe snapshot, the unit tests, the browser
     suite as far as the diff reaches, the runtime write probe, then the static, docs, comment, structure, instruction, doc-refs, dead-code,
-    conventions, runtime write, usage track, UX surface, request budget, windows-only, probe fake and personal data ratchets. Every stage, its baseline and
+    conventions, runtime write, usage track, UX surface, request budget, windows-only, probe fake, port host,
+    clean tree and personal data ratchets. Every stage, its baseline and
     what makes it fail is described in docs/running/testing.md, the one full description;
     a detector or scan that cannot run (exit 3) fails as NOT CONFIRMED, never a pass.
 
@@ -163,6 +164,8 @@ Invoke-Stage "request budget ratchet" { & $py -m fleet_ratchets.request_budget_r
 Invoke-Stage "windows-only ratchet" { & $py -m fleet_ratchets.windows_only_ratchet }
 Invoke-Stage "probe fake ratchet" { & $py -m fleet_ratchets.probe_fake_ratchet }
 Invoke-Stage "glossary ratchet" { & $py -m fleet_ratchets.glossary_ratchet }
+Invoke-Stage "port host ratchet" { & $py -m fleet_ratchets.port_host_ratchet }
+Invoke-Stage "clean tree ratchet" { & $py -m fleet_ratchets.clean_tree_ratchet }
 Invoke-Stage "personal data ratchet" { & $py -m fleet_ratchets.personal_data_ratchet }
 Invoke-Stage "security ratchet" { & $py -m fleet_ratchets.security_ratchet }
 

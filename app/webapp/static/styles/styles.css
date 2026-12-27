@@ -467,7 +467,15 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
 /* LAYOUT-02: the re-homed global search (app.js) lives here, in the list's
    own card, instead of the toolbar section above the pane — so it filters
    the Prices list without a second, duplicate search box on screen. */
-#stores-search-slot:not(:empty) { margin-top: var(--gap); }
+/* The search and the one Filters & sort trigger share a row (design.md "filter sheet"). */
+.stores-filter-row { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--gap); }
+#stores-search-slot { flex: 1; min-width: 0; }
+.filters-btn { --icon-btn-box: var(--hit-min); flex: none; position: relative; }
+.filters-count {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; background: var(--accent-fill); color: var(--accent-fg);
+  font-size: var(--font-caption); font-weight: 700; line-height: 18px; text-align: center;
+}
 /* Prices rows: the shared item row — a tap opens the item sheet on
    Stores & prices, the what-if picker is the one trailing item — with the
    store links wrapping under it as reference pills. The rows bleed to the
@@ -512,9 +520,6 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
 /* "Only items I buy" and "Show all stores": each row is a full 44px
    hit-target tall, so the switches' expanded tap areas (26 + 2x9) stack
    edge to edge and never reach into each other or the chip rows above. */
-.stores-switches { margin: var(--space-sm) 0; }
-.stores-switches .flag-row { min-height: var(--row-sm); }
-
 /* Review & apply / item-detail dialogs (vendored modal shell). */
 .stores-dialog .stores-dialog-status:empty { display: none; }
 .stores-dialog .hint { margin: 0 0 var(--space-sm); }
@@ -564,12 +569,17 @@ details[open] > summary .inline-chevron { transform: rotate(90deg); }
 
 /* All · Needs checking · Checked (a segmented control), then the multi-select
    Store row — above the show-all switch; the store chips wrap on a phone. */
-.stores-filter { margin-top: var(--space-sm); }
 /* "Needs checking 12" is wider than a third of a phone card: columns stay equal
    while they fit and grow to their label when they would clip. */
 .segmented.stores-filter { grid-auto-columns: minmax(max-content, 1fr); }
 .segmented-count { font-weight: 400; font-variant-numeric: tabular-nums; }
-.stores-filter-label { align-self: center; color: var(--muted); font-size: var(--font-label); font-weight: 600; }
+/* The Filters & sort sheet: one group per control; the footer ends the sheet in the flow. */
+.filters-dialog .filters-group { display: flex; flex-direction: column; gap: var(--space-sm); padding: 12px 0; }
+.filters-dialog .filters-group + .filters-group { border-top: 1px solid var(--line); }
+.filters-label { font-size: var(--font-label); font-weight: 600; }
+.filters-dialog .flag-row { min-height: var(--row-sm); }
+.filters-dialog .detail-actions { position: static; display: flex; align-items: center; gap: var(--space-sm); }
+.filters-dialog .detail-actions .button-primary { flex: 1; }
 
 /* --------------------------------------------------- item sheet
    item-sheet.js on the vendored modal shell: the detail sheet every item row
