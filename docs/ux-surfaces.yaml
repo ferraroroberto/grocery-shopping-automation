@@ -104,6 +104,8 @@ surfaces:
         via: Audit
       - to: items.tab
         via: Items
+    walk:
+      state: initial
   - id: app.page-header
     area: app
     title: Page header
@@ -127,6 +129,8 @@ surfaces:
     links:
       - to: settings.main
         via: Settings gear
+    walk:
+      state: initial
   - id: app.search
     area: app
     title: Search
@@ -145,6 +149,8 @@ surfaces:
     links:
       - to: items.add-sheet
         via: Add item
+    walk:
+      state: initial
   - id: app.page-foot
     area: app
     title: Build line
@@ -154,6 +160,8 @@ surfaces:
     holds:
       - Build, the git sha and the build time of the running server
     why: so you always know which deploy the app is serving
+    walk:
+      state: initial
   - id: app.startup-update
     area: app
     title: Startup update prompt
@@ -170,6 +178,8 @@ surfaces:
     states:
       - up to date, still checking, or an answer that could not be read shows nothing
     why: a checkout that fell behind says so without a tap, and the restart is always the owner's
+    walk:
+      none: shows only when the server finds the checkout behind main as it starts
   - id: app.toast
     area: app
     title: Toast
@@ -181,6 +191,8 @@ surfaces:
       - a brief neutral line above the nav (Saved, Link copied, an item added or deleted)
       - an error line when a request fails
     why: the result of an action is shown, never a dialog
+    walk:
+      none: shows for a few seconds after an action that writes or fails
   - id: app.update-banner
     area: app
     title: Update banner
@@ -193,6 +205,8 @@ surfaces:
     does:
       - Reload is the only thing that reloads the page, so an unsaved draft survives a deploy
     why: a newer build is offered, never forced
+    walk:
+      none: shows only once the server runs a newer build than the open page
   - id: app.confirm
     area: app
     title: Confirm dialog
@@ -210,6 +224,9 @@ surfaces:
         via: "No"
       - to: audit.transcript-menu
         via: "No"
+    walk:
+      from: items.item-sheet
+      trigger: "[data-sheet-delete]"
   - id: shared.login
     area: app
     title: Sign-in sheet
@@ -224,6 +241,8 @@ surfaces:
       - several refused requests share one sheet
       - a wrong password shows the server's reply
     why: the vendored sign-in component, so every fleet app asks the same way
+    walk:
+      none: shows only off the install's own PC, on a request answered with a 401
   - id: app.keys
     area: app
     title: Keyboard
@@ -237,6 +256,8 @@ surfaces:
       - Enter in the product search box runs the search
       - Tab and Shift+Tab move through rows and controls; Enter on a row opens the item sheet
     why: there is no shortcut layer; the native dialog and the nav own their keys
+    walk:
+      none: keyboard paths have no element to open
 
   # --- Home --------------------------------------------------------------
   - id: home.tab
@@ -253,6 +274,8 @@ surfaces:
       - to: home.this-week
       - to: home.search-results
         via: typing in the search
+    walk:
+      state: initial
   - id: home.this-week
     area: home
     title: This week card
@@ -277,6 +300,30 @@ surfaces:
         via: Carts row
       - to: items.prices
         via: Prices row
+    walk:
+      state: initial
+  - id: home.this-week-done
+    area: home
+    title: This week card, fill marked done
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Mark purchase done, then Home
+    holds:
+      - the Carts row reads the last fill as done, with no tint
+    walk:
+      none: needs the last fill marked done, which is a write
+  - id: home.this-week-phone
+    area: home
+    title: This week card on a phone
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Home on a phone
+    holds:
+      - the card and the search fitting above the bottom pill at 390px
+    walk:
+      state: initial
   - id: home.search-results
     area: home
     title: Search results
@@ -294,6 +341,19 @@ surfaces:
     links:
       - to: items.item-sheet
         via: a row
+    walk:
+      none: needs text typed in the search box
+  - id: home.search-empty
+    area: home
+    title: Search with no match
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - typing a search on Home that matches nothing
+    holds:
+      - the empty state No matching items
+    walk:
+      none: needs text typed in the search box
 
   # --- Shop --------------------------------------------------------------
   - id: shop.tab
@@ -308,6 +368,8 @@ surfaces:
     links:
       - to: shop.carts
       - to: shop.list
+    walk:
+      trigger: "#tabShopping"
   - id: shop.carts
     area: shop
     title: Carts glance
@@ -340,6 +402,30 @@ surfaces:
         via: History
       - to: shop.run-log
         via: Run log
+    walk:
+      trigger: "#tabShopping"
+  - id: shop.carts-miss
+    area: shop
+    title: Carts glance after a miss
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Shop after a fill that missed items
+    holds:
+      - a danger chip per store that left items out
+    walk:
+      none: needs a last fill that left items out of a cart
+  - id: shop.carts-done
+    area: shop
+    title: Carts glance, fill marked done
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Mark purchase done
+    holds:
+      - the last fill reading done, with no outcome chips
+    walk:
+      none: needs the last fill marked done, which is a write
   - id: shop.run-log
     area: shop
     title: Run log
@@ -352,6 +438,21 @@ surfaces:
       - idle text Not running when there is no run
       - waiting for output while a run has printed nothing
     why: the log is folded because the summary and the outcome chips carry what matters
+    walk:
+      from: shop.tab
+      trigger: "#fill-carts details > summary"
+  - id: shop.run-log-idle
+    area: shop
+    title: Run log with no run
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - the Run log before any run
+    holds:
+      - the line naming Fill carts as what fills the log
+    walk:
+      from: shop.tab
+      trigger: "#fill-carts details > summary"
   - id: shop.list
     area: shop
     title: Shopping list
@@ -367,6 +468,8 @@ surfaces:
     links:
       - to: shop.store-group
         via: a store
+    walk:
+      trigger: "#tabShopping"
   - id: shop.store-group
     area: shop
     title: Store group
@@ -390,6 +493,9 @@ surfaces:
         via: an item row
       - to: shop.store-sheet
         via: Store options
+    walk:
+      from: shop.tab
+      trigger: "#pane-shopping [data-surface='shop.store-group'] summary"
   - id: shop.store-sheet
     area: shop
     title: Store sheet
@@ -406,6 +512,20 @@ surfaces:
     states:
       - Unmark all is disabled while nothing is marked
     why: Remove is never a visible verb at rest, and removing a quick-add is trivially undone by re-adding it
+    walk:
+      from: shop.store-group
+      trigger: "#pane-shopping [data-store-sheet]"
+  - id: shop.store-sheet-edit
+    area: shop
+    title: Store sheet in Edit
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Edit on the store sheet
+    holds:
+      - a Remove on each quick-add
+    walk:
+      none: the Edit toggle shows only with a quick-add, which needs typed input
   - id: shop.fill-options
     area: shop
     title: Fill carts options
@@ -421,6 +541,20 @@ surfaces:
     states:
       - Clean without a dry run needs the OK, or Fill carts stays disabled
     why: a real fill is one tap away, and emptying a store cart is confirmed again every time
+    walk:
+      from: shop.tab
+      trigger: "#automation-options"
+  - id: shop.fill-options-clean
+    area: shop
+    title: Fill carts options, Clean picked
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Clean in the cart mode select
+    holds:
+      - the warning and the Yes, empty the cart first switch
+    walk:
+      none: needs Clean picked in the cart mode select
   - id: shop.fill-history
     area: shop
     title: Fill history
@@ -435,6 +569,20 @@ surfaces:
       - a failed read shows Couldn't load the history with a Retry
       - no fills shows No fills yet
       - a day marked done carries a Done chip
+    walk:
+      from: shop.tab
+      trigger: "#automation-history"
+  - id: shop.fill-history-done
+    area: shop
+    title: Fill history with a done day
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - History after Mark purchase done
+    holds:
+      - a Done chip on the cleared fill
+    walk:
+      none: needs a fill marked done, which is a write
 
   # --- Audit -------------------------------------------------------------
   - id: audit.tab
@@ -454,6 +602,8 @@ surfaces:
         via: Voice
       - to: audit.manual
         via: Manual
+    walk:
+      trigger: "#tabAudit"
   - id: audit.voice
     area: audit
     title: Voice view
@@ -476,6 +626,8 @@ surfaces:
       - to: audit.voice-record
       - to: audit.transcript-menu
         via: the Transcript menu
+    walk:
+      trigger: "#tabAudit"
   - id: audit.voice-glance
     area: audit
     title: Voice audit glance
@@ -494,6 +646,8 @@ surfaces:
       - Cancel shows while a transcription or a match is in flight, with a live elapsed timer
       - a hop to Manual and back keeps a take or a request in flight
     why: only a problem is shown, and a slow local call always shows a timer and a Cancel
+    walk:
+      trigger: "#tabAudit"
   - id: audit.voice-record
     area: audit
     title: Record bar
@@ -508,6 +662,8 @@ surfaces:
       - disabled, with the reason as its title, while the voice recorder is unreachable
       - a tint instead of the primary fill once there are match results, where Apply is the one primary
     why: every second is streamed to the PC as it is recorded, so the take survives a dying phone
+    walk:
+      trigger: "#tabAudit"
   - id: audit.voice-results
     area: audit
     title: Match results
@@ -529,6 +685,19 @@ surfaces:
     links:
       - to: audit.manual
         via: Find in Manual
+    walk:
+      none: needs a transcript typed or dictated before Match
+  - id: audit.voice-applied
+    area: audit
+    title: Voice view after Apply
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Apply on the match results
+    holds:
+      - the results gone and the glance reading the new last audit
+    walk:
+      none: needs match results applied, which writes the spreadsheet
   - id: audit.transcript-menu
     area: audit
     title: Transcript menu sheet
@@ -545,6 +714,9 @@ surfaces:
     links:
       - to: app.confirm
         via: Clear transcript
+    walk:
+      from: audit.voice
+      trigger: "#audio-menu"
   - id: audit.manual
     area: audit
     title: Manual view
@@ -566,6 +738,30 @@ surfaces:
     links:
       - to: items.item-sheet
         via: a row
+    walk:
+      trigger: ["#tabAudit", "#pane-audit [data-mode='audit']"]
+  - id: audit.manual-find
+    area: audit
+    title: Manual searching an unmatched mention
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Find on a Needs you row
+    holds:
+      - the heard phrase in the search and the rows it matched
+    walk:
+      none: needs a Voice match with an unmatched mention
+  - id: audit.save-failed
+    area: audit
+    title: Refused save
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - a save the server refuses
+    holds:
+      - an error toast with the server's reason
+    walk:
+      none: needs the server to refuse a save
 
   # --- Items -------------------------------------------------------------
   - id: items.tab
@@ -584,6 +780,8 @@ surfaces:
         via: Items
       - to: items.prices
         via: Prices
+    walk:
+      trigger: "#tabItems"
   - id: items.list
     area: items
     title: Items list
@@ -604,6 +802,19 @@ surfaces:
         via: Add item
       - to: items.item-sheet
         via: a row
+    walk:
+      trigger: "#tabItems"
+  - id: items.list-empty
+    area: items
+    title: Items list with no match
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - typing a search that matches nothing
+    holds:
+      - the empty state No matching items
+    walk:
+      none: needs a search that matches nothing typed
   - id: items.add-sheet
     area: items
     title: Add item sheet
@@ -622,6 +833,9 @@ surfaces:
     why: the search comes first because a found product fills the form below it
     links:
       - to: items.product-search
+    walk:
+      from: items.list
+      trigger: "#items-add"
   - id: items.product-search
     area: items
     title: Find a store product
@@ -641,6 +855,31 @@ surfaces:
       - no results shows No results for the term
       - a used candidate reads Added or Updated and is disabled
     why: nothing is picked automatically and nothing is written until you confirm
+    walk:
+      from: items.list
+      trigger: "#items-add"
+  - id: items.add-sheet-results
+    area: items
+    title: Product search results
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - running a product search
+    holds:
+      - the per-store status lines and a card per candidate
+    walk:
+      none: needs a product search typed and run
+  - id: items.add-sheet-prefilled
+    area: items
+    title: Add item sheet filled from a result
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Use on a candidate
+    holds:
+      - the Add by hand form filled from the candidate
+    walk:
+      none: needs a product search typed, run and a result used
   - id: items.item-sheet
     area: items
     title: Item sheet
@@ -680,6 +919,9 @@ surfaces:
         via: Name
       - to: app.confirm
         via: Delete item
+    walk:
+      from: items.list
+      trigger: "#pane-items .item-row .action-row-main"
   - id: items.item-sheet-zone
     area: items
     title: Zone page
@@ -690,6 +932,9 @@ surfaces:
       - a Zone picker with a New zone option
     does:
       - Back returns to the main page
+    walk:
+      from: items.item-sheet
+      trigger: "[data-page-to='zone']"
   - id: items.item-sheet-store
     area: items
     title: Store page
@@ -698,6 +943,9 @@ surfaces:
       - the Store row of the item sheet
     holds:
       - a Store picker with a New store option
+    walk:
+      from: items.item-sheet
+      trigger: "[data-page-to='store']"
   - id: items.item-sheet-link
     area: items
     title: Buy link page
@@ -709,6 +957,9 @@ surfaces:
       - an Open link button
     states:
       - a blank cell or a plain search term has nothing to open, so there is no Open link
+    walk:
+      from: items.item-sheet
+      trigger: "[data-page-to='link']"
   - id: items.item-sheet-pack
     area: items
     title: Units per pack page
@@ -719,6 +970,9 @@ surfaces:
       - one number field and a hint that the cart buys whole packs, rounded up
     states:
       - empty means 1
+    walk:
+      from: items.item-sheet
+      trigger: "[data-page-to='pack']"
   - id: items.item-sheet-fallback
     area: items
     title: Fallback page
@@ -732,6 +986,20 @@ surfaces:
       - a saved link that is a search page or may not open the product is flagged
       - a store the registry does not list is still offered, so the saved one is never dropped
     why: when the item is short at its store the cart run sends the missing units here
+    walk:
+      from: items.item-sheet
+      trigger: "[data-page-to='fallback']"
+  - id: items.item-sheet-fallback-flagged
+    area: items
+    title: Fallback page, flagged link
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - saving a search page as the fallback
+    holds:
+      - a warning that the saved link is a search page
+    walk:
+      none: needs a saved fallback link that is a search page
   - id: items.item-sheet-prices
     area: items
     title: Stores and prices page
@@ -752,6 +1020,9 @@ surfaces:
     links:
       - to: items.item-sheet-price-editor
         via: a store's pencil
+    walk:
+      from: items.prices
+      trigger: "#stores-list .action-row-main"
   - id: items.item-sheet-price-editor
     area: items
     title: Store price editor
@@ -766,6 +1037,9 @@ surfaces:
     states:
       - an item outside the benchmark basket can only change its link
     why: blank fields fall back to the benchmark, so an override is only what you typed
+    walk:
+      from: items.item-sheet-prices
+      trigger: "[data-surface='items.item-sheet-prices'] [data-review-edit]"
   - id: items.item-sheet-quantity
     area: items
     title: Quantity check page
@@ -779,6 +1053,9 @@ surfaces:
       - Use suggested puts the figure in the sheet's draft, and Save keeps it
     states:
       - a note explains why there is no comparison (not in the benchmark basket, units differ, pack size unknown)
+    walk:
+      from: items.item-sheet
+      trigger: "[data-page-to='quantity']"
   - id: items.item-sheet-name
     area: items
     title: Name page
@@ -789,6 +1066,9 @@ surfaces:
       - the Name field
     does:
       - renaming keeps the row's other cells
+    walk:
+      from: items.item-sheet
+      trigger: "[data-page-to='name']"
   - id: items.prices
     area: items
     title: Prices view
@@ -814,6 +1094,32 @@ surfaces:
         via: Filters and sort
       - to: items.item-sheet-prices
         via: a row
+    walk:
+      trigger: ["#tabItems", "[data-mode='stores']"]
+  - id: items.prices-plan
+    area: items
+    title: Prices with the recommended plan loaded
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Load recommended plan
+    holds:
+      - the what-if picks and Review and apply
+    walk:
+      from: items.prices
+      trigger: "#stores-glance-action [data-stores-action='recommended']"
+  - id: items.prices-needs-checking
+    area: items
+    title: Prices filtered to Needs checking
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Needs checking in the filters sheet
+    holds:
+      - only the rows with a review flag, the Filters button badged
+    walk:
+      from: items.prices-filters
+      trigger: ["[data-stores-filter='needs']", "[data-filters-done]"]
   - id: items.prices-filters
     area: items
     title: Prices filters sheet
@@ -826,6 +1132,9 @@ surfaces:
     does:
       - every change applies to the list at once and is remembered on this device
       - Clear puts every control back to its default
+    walk:
+      from: items.prices
+      trigger: "#stores-filters-open"
   - id: items.prices-glance
     area: items
     title: Monthly cost glance
@@ -847,6 +1156,8 @@ surfaces:
         via: Benchmark
       - to: items.apply-dialog
         via: Review and apply
+    walk:
+      trigger: ["#tabItems", "[data-mode='stores']"]
   - id: items.benchmark-sheet
     area: items
     title: Benchmark sheet
@@ -867,6 +1178,9 @@ surfaces:
     links:
       - to: items.baseline-dialog
         via: Set as baseline
+    walk:
+      from: items.prices
+      trigger: "[data-stores-action='benchmark']"
   - id: items.apply-dialog
     area: items
     title: Review and apply dialog
@@ -882,6 +1196,9 @@ surfaces:
       - working it out shows a loading state, a failure shows Couldn't prepare the changes
       - nothing to change shows No store changes to apply
       - a Target or In stock that is not a whole number blocks Apply and names the row
+    walk:
+      from: items.prices-plan
+      trigger: "#stores-glance-action [data-stores-action='review']"
   - id: items.baseline-dialog
     area: items
     title: Set baseline dialog
@@ -892,6 +1209,8 @@ surfaces:
       - what freezing the current stores as Today does, and how many items still need checking
     does:
       - Set baseline freezes the current stores as the new Today for the what-if
+    walk:
+      none: Set as baseline shows only while no baseline is saved, and clearing one is a write
 
   # --- Settings ----------------------------------------------------------
   - id: settings.main
@@ -917,6 +1236,8 @@ surfaces:
       - to: settings.data
       - to: settings.data-structure
       - to: settings.auto-update
+    walk:
+      trigger: "#pane-inventory .home-settings"
   - id: settings.text-size
     area: settings
     title: Text size
@@ -928,6 +1249,8 @@ surfaces:
       - Small, Default and Large
     does:
       - applies to every view and is remembered on the device
+    walk:
+      trigger: "#pane-inventory .home-settings"
   - id: settings.store-logins
     area: settings
     title: Store logins sheet
@@ -945,6 +1268,20 @@ surfaces:
       - a store logged out is an attention chip, not a failure of the command
       - a check in flight disables Check logins and keeps its status line
     why: the last result is kept on the device so the row's value survives a reload
+    walk:
+      from: settings.main
+      trigger: "#open-store-logins"
+  - id: settings.store-logins-checked
+    area: settings
+    title: Store logins after a check
+    root:
+      none: a state of a surface above, with no element of its own.
+    reach:
+      - Check logins
+    holds:
+      - a state per store
+    walk:
+      none: Check logins opens a Chrome window on the PC
   - id: settings.email-watch
     area: settings
     title: Email watch sheet
@@ -964,6 +1301,9 @@ surfaces:
       - loading shows Loading email watch, a failed read shows Email watch unavailable
       - no senders points at config/gmail_config.sample.json
       - polling off says Automatic polling is off
+    walk:
+      from: settings.main
+      trigger: "#open-email-watch"
   - id: settings.google
     area: settings
     title: Google connection group
@@ -984,6 +1324,8 @@ surfaces:
     links:
       - to: settings.google-detail
         via: a row
+    walk:
+      trigger: "#pane-inventory .home-settings"
   - id: settings.google-detail
     area: settings
     title: Google connection sheet
@@ -996,6 +1338,9 @@ surfaces:
     does:
       - Done closes
     why: the consent is a browser sign-in on the computer, so the app only shows the command
+    walk:
+      from: settings.google
+      trigger: "[data-surface='settings.google'] button"
   - id: settings.data-structure
     area: settings
     title: Data structure group
@@ -1013,6 +1358,8 @@ surfaces:
     links:
       - to: settings.data-structure-sheet
         via: a database row
+    walk:
+      trigger: "#pane-inventory .home-settings"
   - id: settings.data-structure-sheet
     area: settings
     title: Data structure sheet
@@ -1030,6 +1377,9 @@ surfaces:
     states:
       - a declared link is solid; one inferred from a column name is dashed and says so
       - a database that could not be read says why
+    walk:
+      from: settings.data-structure
+      trigger: "[data-surface='settings.data-structure'] button"
   - id: settings.auto-update
     area: settings
     title: Update automatically
@@ -1045,6 +1395,8 @@ surfaces:
       - hidden until the server answers
       - a refused save leaves the switch where it was and the hint says why
     why: the owner chooses between pulling on a tap and pulling at startup
+    walk:
+      trigger: "#pane-inventory .home-settings"
   - id: shared.security
     area: settings
     title: Security group
@@ -1062,6 +1414,8 @@ surfaces:
     links:
       - to: shared.set-password
         via: Password
+    walk:
+      trigger: "#pane-inventory .home-settings"
   - id: shared.set-password
     area: settings
     title: Set password sheet
@@ -1079,6 +1433,9 @@ surfaces:
       - Saving, with the fields read-only
       - a refusal or an unreachable app shows one line under the fields
     why: the vendored Security section, so no app needs a terminal to change its password
+    walk:
+      from: shared.security
+      trigger: "[data-surface='shared.security'] button[aria-haspopup='dialog']"
   - id: settings.data
     area: settings
     title: Data rows
@@ -1091,3 +1448,5 @@ surfaces:
     does:
       - Open spreadsheet opens the workbook on the computer
       - Export CSV downloads the items, fetched with the bearer token because a navigation carries none
+    walk:
+      trigger: "#pane-inventory .home-settings"
