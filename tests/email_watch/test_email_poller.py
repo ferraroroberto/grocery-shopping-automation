@@ -35,7 +35,7 @@ def config_path(tmp_path: Path, monkeypatch) -> Path:
             {
                 "senders": [
                     {
-                        "address": "noreply@news.ametllerorigen.cat",
+                        "address": "noreply@shop.example",
                         "name": "Ametller Origen",
                         "store": "ametller",
                         "enabled": True,
@@ -89,7 +89,7 @@ def test_update_config_merges_sender_flags(config_path):
     email_poller.update_config(
         enabled=True,
         interval_minutes=15,
-        sender_flags={"noreply@news.ametllerorigen.cat": False},
+        sender_flags={"noreply@shop.example": False},
     )
     senders = load_monitored_senders()
     assert senders[0].enabled is False
@@ -198,7 +198,7 @@ def test_api_check_returns_200_when_check_raises(client, config_path, monkeypatc
 def test_run_checks_without_enabled_senders(config_path, monkeypatch):
     email_poller.update_config(
         enabled=False, interval_minutes=60,
-        sender_flags={"noreply@news.ametllerorigen.cat": False},
+        sender_flags={"noreply@shop.example": False},
     )
     entries = email_poller.run_checks()
     assert entries[0]["ok"] is False
@@ -224,7 +224,7 @@ def test_api_status_config_and_check(client, config_path, monkeypatch):
         json={
             "enabled": True,
             "interval_minutes": 30,
-            "senders": [{"address": "noreply@news.ametllerorigen.cat", "enabled": True}],
+            "senders": [{"address": "noreply@shop.example", "enabled": True}],
         },
     )
     assert updated.status_code == 200

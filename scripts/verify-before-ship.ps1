@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Pre-ship verification gate for grocery-shopping-automation. One pass/fail pipeline.
+    Pre-ship verification gate for this repo. One pass/fail pipeline.
 
 .DESCRIPTION
     Runs, fail-fast: the runtime write probe snapshot, the unit tests, the browser

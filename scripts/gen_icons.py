@@ -36,7 +36,7 @@ def main() -> None:
         out_dir=STATIC_DIR / "icons",
         tray_out_dir=PROJECT_ROOT / "assets" / "tray",
         stream_deck_out_dir=PROJECT_ROOT / "assets" / "stream-deck",
-        project_slug="grocery-shopping-automation",
+        project_slug="grocery-shopping-automation",  # term-app-exempt: this app's fixed identifier
     )
     log.info("✅ wrote canonical icon family to %s", STATIC_DIR / "icons")
 

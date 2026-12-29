@@ -45,11 +45,11 @@ All external icon surfaces derive from the canonical Lucide `shopping-basket` ma
 & .\.venv\Scripts\python.exe scripts\gen_icons.py
 ```
 
-The command writes the PWA files under `app/webapp/static/`, `assets/tray/grocery-shopping-automation.ico`, and `assets/stream-deck/grocery-shopping-automation-144.png`. Set `PROJECT_SCAFFOLDING_ROOT` if the sibling repository is not checked out next to this one.
+The command writes the PWA files under `app/webapp/static/`, `assets/tray/grocery-shopping-automation.ico`, and `assets/stream-deck/grocery-shopping-automation-144.png`. Set `PROJECT_SCAFFOLDING_ROOT` if the sibling repository is not checked out next to this one. <!-- term-app-exempt: this app's fixed identifier -->
 
 ## Design-review demo instance
 
-`scripts/demo/design_review_synthetic.py` boots a throwaway copy of this checkout on **invented data** (a temp workbook and two benchmark runs, made-up products and `demo.invalid` links) so the design review and the redesign can click through every tab, mode and dialog without touching the household's list. It is what fleet-config's `design_review measure grocery-shopping-automation --synthetic` runs (declared in `.fleet.toml` under `[design.review.synthetic]`); to look at it yourself:
+`scripts/demo/design_review_synthetic.py` boots a throwaway copy of this checkout on **invented data** (a temp workbook and two benchmark runs, made-up products and `demo.invalid` links) so the design review and the redesign can click through every tab, mode and dialog without touching the household's list. It is what fleet-config's `design_review measure grocery-shopping-automation --synthetic` runs (declared in `.fleet.toml` under `[design.review.synthetic]`); to look at it yourself: <!-- term-app-exempt: this app's fixed identifier -->
 
 ```powershell
 & .\.venv\Scripts\python.exe scripts\demo\design_review_synthetic.py   # prints ROOT= and URL=; stops (and deletes its temp tree) when stdin closes

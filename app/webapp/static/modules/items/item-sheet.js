@@ -228,7 +228,7 @@ function paintTitle() {
   title.toggleAttribute("data-user-content", isName);
 }
 
-// One page at a time (home-automation's unit sheet): a link row opens
+// One page at a time (a sister app's unit sheet): a link row opens
 // its page, whose header then names it and carries Back.
 function showPage(page) {
   const d = dialog();

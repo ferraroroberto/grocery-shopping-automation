@@ -40,7 +40,7 @@ def voice_command(payload: VoiceCommandPayload) -> dict[str, Any]:
 
     Receives free Spanish text relayed by an HA ``rest_command`` and returns a
     short ready-to-speak ``speech`` string the HA intent template relays
-    verbatim — the same contract as home-automation's ``/api/wake-alarms/voice``.
+    verbatim — the same contract as a sister app's ``/api/wake-alarms/voice``.
     A locked spreadsheet answers 200 with a spoken "busy" line, so the puck
     says something useful instead of the generic failure branch.
     """

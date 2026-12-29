@@ -38,6 +38,7 @@ def _build_icon():
     from PIL import Image
 
     candidates = (
+        # term-app-exempt: this app's fixed identifier
         PROJECT_ROOT / "assets" / "tray" / "grocery-shopping-automation.ico",
         PROJECT_ROOT / "app" / "webapp" / "static" / "icons" / "icon-512.png",
     )
@@ -110,6 +111,7 @@ def run_tray() -> int:
     # pre-check can let two near-simultaneous launches through, so the guarantee
     # must live in the process. Held for the tray's lifetime; the OS frees the
     # named mutex on exit. `instance` is intentionally kept referenced (quit).
+    # term-app-exempt: this app's fixed identifier
     instance = SingleInstance(r"Global\grocery-shopping-automation-tray")
     if not instance.acquired:
         logger.info("ℹ️  Another grocery tray is already running; exiting.")
@@ -170,7 +172,7 @@ def run_tray() -> int:
     # `_start` always has a live `icon` to notify through instead of racing
     # `icon.run()` — which only has to happen last, to block until Quit.
     icon = pystray.Icon(
-        "grocery-shopping-automation",
+        "grocery-shopping-automation",  # term-app-exempt: this app's fixed identifier
         icon=_build_icon(),
         title="Grocery",
         menu=menu,

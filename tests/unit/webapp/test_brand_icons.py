@@ -24,11 +24,12 @@ def test_generated_pngs_are_opaque_rgb_at_expected_sizes() -> None:
 def test_external_surface_assets_exist() -> None:
     expected = (
         STATIC_DIR / "icons" / "favicon.ico",
+        # term-app-exempt: this app's fixed identifier
         PROJECT_ROOT / "assets" / "tray" / "grocery-shopping-automation.ico",
         PROJECT_ROOT
         / "assets"
         / "stream-deck"
-        / "grocery-shopping-automation-144.png",
+        / "grocery-shopping-automation-144.png",  # term-app-exempt: this app's fixed identifier
     )
     assert all(path.is_file() for path in expected)
 

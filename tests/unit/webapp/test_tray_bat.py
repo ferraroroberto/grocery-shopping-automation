@@ -32,7 +32,7 @@ def test_tray_match_finds_a_tray_started_either_way(launch: str) -> None:
     bat = (ROOT / "tray.bat").read_text(encoding="utf-8")
     pattern = re.search(r'-TrayMatch "([^"]+)"', bat).group(1)
     assert pattern.startswith(r"(scripts[\\/]+)?launcher")
-    assert re.search(pattern, f'"C:\\repo\\.venv\\Scripts\\pythonw.exe" {launch}')
+    assert re.search(pattern, f'"C:\\repo-a\\.venv\\Scripts\\pythonw.exe" {launch}')
 
 
 def test_tray_launch_names_the_entrypoint_under_scripts() -> None:

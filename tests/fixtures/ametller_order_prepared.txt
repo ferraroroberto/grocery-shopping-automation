@@ -156,12 +156,12 @@ https://click.news.ametllerorigen.cat/?qs=REDACTED
 633592999  
 
 
-mailto:hola@ametllerorigen.cat 
+mailto:hola@example.com 
 
 Per email:
 
-mailto:hola@ametllerorigen.cat 
-hola@ametllerorigen.cat  
+mailto:hola@example.com 
+hola@example.com  
 
 
 
