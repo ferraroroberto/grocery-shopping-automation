@@ -615,15 +615,13 @@ surfaces:
       - the Voice audit glance, then the match results once there are some
       - the Checklist, one folded zone at a time with a check per kept item and, at each zone's end, a Done control that folds it and opens the next zone
       - the Transcript card with a text area, a Match button and a menu
-      - Record pinned at the foot of the pane
     does:
       - the checklist checks are for your eyes only, nothing reads them
-    why: the walk is dictated top to bottom, so the Record bar stays under the thumb while the checklist scrolls
+    why: the walk is dictated top to bottom, with Record first in the glance card
     links:
       - to: audit.voice-glance
       - to: audit.voice-results
         via: Match
-      - to: audit.voice-record
       - to: audit.transcript-menu
         via: the Transcript menu
     walk:
@@ -637,31 +635,18 @@ surfaces:
     holds:
       - when the last audit ran, with Counts changed and Unmatched from it
       - a banner naming each unreachable service
-      - a live waveform and timer while recording
+      - a live waveform and timer while recording, the timer showing recorded time only and "Paused" while paused
+      - Record, which becomes Pause and Stop side by side while a take runs, and Resume and Stop while it is paused
       - Redo transcription and Cancel
       - a status line
     states:
       - the banner shows only a problem (the voice recorder, the matching service or speech-to-text down)
       - Redo shows once a take is saved and nothing is recording
+      - Record is disabled, with the reason as its title, while the voice recorder is unreachable, and takes a tint instead of the primary fill once there are match results, where Apply is the one primary
+      - "Pause and Resume keep one take: the same recording, the same session, one transcript on Stop"
       - Cancel shows while a transcription or a match is in flight, with a live elapsed timer
       - a hop to Manual and back keeps a take or a request in flight
-    why: only a problem is shown, and a slow local call always shows a timer and a Cancel
-    walk:
-      trigger: "#tabAudit"
-  - id: audit.voice-record
-    area: audit
-    title: Record bar
-    root: data-surface
-    reach:
-      - pinned at the foot of the Voice view
-    holds:
-      - Record, which becomes Stop recording while a take runs
-    does:
-      - Stop transcribes the take and then matches it on its own
-    states:
-      - disabled, with the reason as its title, while the voice recorder is unreachable
-      - a tint instead of the primary fill once there are match results, where Apply is the one primary
-    why: every second is streamed to the PC as it is recorded, so the take survives a dying phone
+    why: only a problem is shown, a slow local call always shows a timer and a Cancel, and every second is streamed to the PC as it is recorded, so the take survives a dying phone
     walk:
       trigger: "#tabAudit"
   - id: audit.voice-results

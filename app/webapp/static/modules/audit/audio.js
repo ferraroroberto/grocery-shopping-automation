@@ -6,9 +6,10 @@
 // waveform and timer while recording), the match results once there are some
 // (their glance with Apply, the one primary, then "Needs you" first and the
 // detected items by zone), the checklist card, and the transcript card, whose
-// menu holds the match model and Clear. Record/Stop sits in a bar pinned to
-// the bottom of the pane, so it stays under the thumb while the checklist
-// scrolls; stopping a take transcribes it and then matches it on its own.
+// menu holds the match model and Clear. Record sits in the glance card, first
+// among its actions; a take in progress swaps it for Pause (Resume while
+// paused) beside Stop. Stopping a take transcribes it and then matches it on
+// its own.
 //
 // Recording is hardened: every 1 s chunk is streamed to the PC and
 // archived to disk by the voice-transcriber app the moment it arrives, so the
@@ -39,7 +40,10 @@ const audio = {
   uploadChain: Promise.resolve(),
   pendingUploads: 0,
   bytesSent: 0,
-  recordStartedAt: 0,
+  // Recorded time only: what earlier segments of the take banked, and when the
+  // running one began (0 while paused).
+  recordedMs: 0,
+  segmentStartedAt: 0,
   recordTimer: null,
   eventSource: null,
   matches: null,
@@ -67,8 +71,14 @@ function setAudioStatus(message, kind = "") {
   }
 }
 
+// A take is open from Record to Stop, paused or not.
 function isRecording() {
-  return audio.mediaRecorder?.state === "recording";
+  return audio.mediaRecorder?.state === "recording" || isPaused();
+}
+
+function isPaused() {
+  // state-literal-exempt: the browser's own MediaRecorder.state vocabulary, not a state this app declares
+  return audio.mediaRecorder?.state === "paused";
 }
 
 // Staged progress text — budget up to ~10 minutes; never imply a call is fast.
@@ -187,7 +197,7 @@ function humanizeModelId(id) {
 }
 
 function recordLabel(recording) {
-  return recording ? `${icon("square")}Stop recording` : `${icon("mic")}Record`;
+  return recording ? `${icon("square")}Stop` : `${icon("mic")}Record`;
 }
 
 // A glance row: a label and its one figure (the carts glance's row anatomy).
@@ -209,6 +219,7 @@ function ensureAudioModel() {
 export function renderAudio() {
   ensureAudioModel();
   const recording = isRecording();
+  const paused = isPaused();
   activePaneBody().innerHTML = `<section id="voice-glance" class="card voice-glance" aria-labelledby="voice-glance-title" data-surface="audit.voice-glance">
       <div class="card-head">
         <h2 id="voice-glance-title" class="card-title">${icon("mic")}Voice audit</h2>
@@ -224,6 +235,11 @@ export function renderAudio() {
         <span id="voice-timer" class="voice-timer"></span>
       </div>
       <div class="voice-actions">
+        <div class="voice-take">
+          <button id="record-pause" data-track="voice.pause" class="button-surface btn-block" type="button"${recording && !paused ? "" : " hidden"}>${icon("pause")}Pause</button>
+          <button id="record-resume" data-track="voice.resume" class="button-surface btn-block" type="button"${paused ? "" : " hidden"}>${icon("mic")}Resume</button>
+          <button id="record-toggle" data-track="voice.record" class="${audio.matches ? "button-tint" : "button-primary"} btn-block" type="button">${recordLabel(recording)}</button>
+        </div>
         <button id="audio-redo" data-track="voice.redo" class="button-surface btn-block" type="button"${audio.sessionId && !recording ? "" : " hidden"}>${icon("refresh-cw")}Redo transcription</button>
         <button id="audio-cancel" data-track="voice.cancel" class="button-surface btn-block" type="button" hidden>${icon("x")}Cancel</button>
       </div>
@@ -237,12 +253,10 @@ export function renderAudio() {
         <span class="card-head-meta voice-model" id="audio-model-label">${html(humanizeModelId(audio.model) || "Default model")}</span>
         <button id="audio-menu" data-track="voice.menu" class="icon-button" type="button" aria-haspopup="dialog" aria-label="Transcript options" title="Transcript options">${icon("ellipsis")}</button>
       </div>
-      <textarea id="transcript" aria-label="Transcript" placeholder="The transcript appears here, or paste one.">${audio.transcript ? html(audio.transcript) : ""}</textarea>
+      <textarea id="transcript" aria-label="Transcript" placeholder="The transcript appears here, or paste one.">${esc(audio.transcript)}</textarea>
       <button id="match-transcript" data-track="voice.match" class="button-tint btn-block" type="button">${icon("list-checks")}Match</button>
     </section>
-    <div class="voice-record-bar" data-surface="audit.voice-record">
-      <button id="record-toggle" data-track="voice.record" class="${audio.matches ? "button-tint" : "button-primary"} btn-block" type="button">${recordLabel(recording)}</button>
-    </div>`;
+    `;
   paintLastAudit();
   renderMatches();
   // A transcribe or match still running (a hop to Manual and back): its
@@ -252,8 +266,12 @@ export function renderAudio() {
   renderAudioHealth();
   refreshAudioHealth();
   loadLastAudit();
-  // A take still running (a hop to Manual and back) gets its strip in the new DOM.
-  if (recording) mountWave();
+  // A take still open (a hop to Manual and back) gets its strip, or its paused
+  // clock, in the new DOM.
+  if (recording) {
+    if (paused) paintTimer();
+    else mountWave();
+  }
 }
 
 // The one checklist card: a zone per folded row, its kept items with a check
@@ -269,12 +287,12 @@ function checklistCard() {
     total += zoneItems.length;
     return `<details class="inline-disclosure checklist-zone">
       <summary class="inline-disclosure-summary" data-track="voice.checklist-zone">
-        <span class="checklist-zone-name">${html(zone)}</span>
+        <span class="checklist-zone-name">${esc(zone)}</span>
         <span class="checklist-count">${zoneItems.length}</span>
         <span class="inline-chevron" aria-hidden="true">›</span>
       </summary>
       <ul class="action-rows checklist-items">${zoneItems.map((item) => `<li class="action-row">
-          <div class="action-row-main"><span class="action-row-title">${html(item[cols.comida])}</span></div>
+          <div class="action-row-main"><span class="action-row-title">${esc(item[cols.comida])}</span></div>
           <span class="action-row-trail">${switchMarkup(false, `Checked ${text(item[cols.comida])}`)}</span>
         </li>`).join("")}</ul>
       <button class="button-surface btn-block checklist-next" data-track="voice.checklist-next" data-zone-next type="button">${index < filled.length - 1 ? "Done — next zone" : "Done"}</button>
@@ -540,7 +558,8 @@ export async function toggleRecording(button) {
   audio.pendingUploads = 0;
   audio.bytesSent = 0;
   audio.bytes = 0;
-  audio.recordStartedAt = Date.now();
+  audio.recordedMs = 0;
+  audio.segmentStartedAt = Date.now();
 
   audio.mediaRecorder = new MediaRecorder(stream, audio.mime ? { mimeType: audio.mime } : undefined);
   audio.mediaRecorder.ondataavailable = (event) => {
@@ -549,6 +568,8 @@ export async function toggleRecording(button) {
   audio.mediaRecorder.onstop = () => {
     stream.getTracks().forEach((track) => track.stop());
     audio.stream = null;
+    bankSegment();
+    console.info(`ℹ️ voice take stopped: ${formatElapsed(audio.recordedMs)} recorded, ${audio.bytesSent} bytes sent`);
     finishRecording();
   };
   audio.mediaRecorder.start(1000); // 1 s cadence — survives a connection drop
@@ -561,6 +582,61 @@ export async function toggleRecording(button) {
   setAudioStatus("Say the zone, then each item and its count.");
   const redo = document.querySelector("#audio-redo");
   if (redo) redo.hidden = true;
+  paintTake();
+  console.info("ℹ️ voice take started");
+}
+
+// The take's one set of controls: Pause while recording, Resume while paused,
+// nothing but Record when no take is open.
+function paintTake() {
+  const recording = isRecording();
+  const paused = isPaused();
+  const pause = document.querySelector("#record-pause");
+  const resume = document.querySelector("#record-resume");
+  if (pause) pause.hidden = !recording || paused;
+  if (resume) resume.hidden = !paused;
+  const toggle = document.querySelector("#record-toggle");
+  if (toggle) toggle.innerHTML = recordLabel(recording);
+}
+
+// Close the running segment into the take's recorded time.
+function bankSegment() {
+  if (!audio.segmentStartedAt) return;
+  audio.recordedMs += Date.now() - audio.segmentStartedAt;
+  audio.segmentStartedAt = 0;
+}
+
+// Pause and Resume keep the one MediaRecorder and the one voice-transcriber
+// session, so the chunks continue the same take and Stop yields one transcript.
+export function pauseRecording() {
+  const recorder = audio.mediaRecorder;
+  if (recorder?.state !== "recording") return;
+  // The tail of the running segment goes out now: a paused recorder emits nothing.
+  try { recorder.requestData(); } catch (_) {}
+  recorder.pause();
+  bankSegment();
+  stopRecordTimer();
+  audio.wave.stop?.();
+  audio.wave.stop = null;
+  paintTake();
+  paintTimer();
+  setAudioStatus("Paused — tap Resume to carry on.");
+  console.info(`ℹ️ voice take paused at ${formatElapsed(audio.recordedMs)}`);
+}
+
+export function resumeRecording() {
+  const recorder = audio.mediaRecorder;
+  if (!isPaused()) return;
+  recorder.resume();
+  audio.segmentStartedAt = Date.now();
+  startRecordTimer();
+  mountWave();
+  // The server's rolling-transcription worker drops itself after a long quiet
+  // spell and its next chunk starts a fresh one; a new stream follows that one.
+  openAudioPartialStream(audio.sessionId);
+  paintTake();
+  setAudioStatus("Say the zone, then each item and its count.");
+  console.info(`ℹ️ voice take resumed at ${formatElapsed(audio.recordedMs)}`);
 }
 
 // Serialised upload chain — each chunk POSTs after the previous resolves so
@@ -585,16 +661,20 @@ function enqueueChunkUpload(chunk) {
   });
 }
 
+// Recorded time only: a paused take's clock stands still and says so.
+function paintTimer() {
+  const timer = document.querySelector("#voice-timer");
+  if (!timer) return;
+  const running = audio.segmentStartedAt ? Date.now() - audio.segmentStartedAt : 0;
+  const clock = formatElapsed(audio.recordedMs + running);
+  timer.textContent = `${isPaused() ? "Paused · " : ""}${clock} · ${formatBytes(audio.bytesSent)} saved on the PC`;
+}
+
 function startRecordTimer() {
   stopRecordTimer();
-  const tick = () => {
-    const timer = document.querySelector("#voice-timer");
-    if (!timer) return;
-    timer.textContent = `${formatElapsed(Date.now() - audio.recordStartedAt)} · ${formatBytes(audio.bytesSent)} saved on the PC`;
-  };
-  tick();
+  paintTimer();
   // request-budget-exempt: on-screen recording clock; the tick only formats the elapsed time and the byte count already sent
-  audio.recordTimer = window.setInterval(tick, 1000);
+  audio.recordTimer = window.setInterval(paintTimer, 1000);
 }
 
 function stopRecordTimer() {
@@ -698,10 +778,8 @@ async function transcribeTake() {
     if (redo) redo.hidden = !audio.sessionId;
     // Looked up now, not at Stop: a re-render while the take finished made a new one.
     const button = document.querySelector("#record-toggle");
-    if (button) {
-      button.disabled = false;
-      button.innerHTML = recordLabel(false);
-    }
+    if (button) button.disabled = false;
+    paintTake();
   }
   return transcribed;
 }
