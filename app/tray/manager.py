@@ -232,6 +232,7 @@ class WebappManager:
         # starting at once cannot both spawn uvicorn. The loser blocks, then
         # re-checks below and adopts the now-listening webapp. cross_process_lock
         # fails open (mutex glitch / non-Windows), so it never blocks startup.
+        # term-app-exempt: this app's fixed identifier
         with cross_process_lock(rf"Global\grocery-shopping-automation-webapp-start-{self.config.port}"):
             current = self.status()
             if current.running and current.ownership == OWNERSHIP_OURS:

@@ -25,7 +25,7 @@ Every value is computed once when :class:`BuildInfo` is constructed at
 webapp startup — the app restarts on every code edit per project
 convention, so there is no watcher and no per-request work.
 
-Local port of the fleet-wide pattern (photo-ocr / voice-transcriber
+Local port of the fleet-wide pattern (sister apps / voice-transcriber
 ``src/web/static_versioning.py``); kept close to the originals so swapping to
 the canonical scaffold helper once
 it lands is a near-mechanical change.

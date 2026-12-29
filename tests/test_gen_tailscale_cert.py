@@ -34,8 +34,8 @@ def _write_cert(cert_dir: Path, *san_names: str) -> Path:
 
 
 def test_hostname_from_cert_reads_the_ts_net_san(tmp_path: Path) -> None:
-    cert_path = _write_cert(tmp_path, "tower.tail1121fd.ts.net")
-    assert cert_script._tailscale_hostname_from_cert(cert_path) == "tower.tail1121fd.ts.net"
+    cert_path = _write_cert(tmp_path, "host.tail0000.ts.net")
+    assert cert_script._tailscale_hostname_from_cert(cert_path) == "host.tail0000.ts.net"
 
 
 def test_hostname_from_cert_none_for_a_non_tailnet_cert(tmp_path: Path) -> None:

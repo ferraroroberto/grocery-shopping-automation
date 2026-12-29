@@ -306,8 +306,8 @@ and matches it against the latest purchase log so a dropped item is visible.
   old-token fallback: [docs/running/configuration.md](../../docs/running/configuration.md#connecting-to-google).
 - **Sender whitelist**: copy `config/gmail_config.sample.json` to gitignored
   `config/gmail_config.json` and list the sender(s) to read from (today:
-  Ametller Origen, `noreply@news.ametllerorigen.cat`, and Carrefour,
-  `clientes_carrefour.es@carrefour.com`). `src/settings/gmail_config.py`
+  Ametller Origen, its order sender, and Carrefour,
+  its order sender). `src/settings/gmail_config.py`
   wires this whitelist and the token to the vendored component, mirroring
   `src/settings/notify_config.py`'s shape.
 - **Subject filtering**: the sender whitelist alone would also catch

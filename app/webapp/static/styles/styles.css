@@ -248,7 +248,7 @@ form button[type="submit"] { min-height: var(--primary-h); }
    floor, so neighbours at the row gap never overlap targets. */
 .search-bar, .candidate-actions, .review-cell-edit { --icon-btn-box: var(--hit-min); }
 
-/* Full-width feature button (home-automation .net-speed-btn identity):
+/* Full-width feature button (sister-app .net-speed-btn identity):
    secondary shade, icon + label centered, spans the card. */
 .btn-block {
   width: 100%;

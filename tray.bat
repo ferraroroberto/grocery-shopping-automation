@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 REM ============================================================================
-REM  grocery-shopping-automation TRAY - tray icon that owns a long-lived service lifecycle
+REM  THIS APP'S TRAY - tray icon that owns a long-lived service lifecycle
 REM ----------------------------------------------------------------------------
 REM  CANONICAL TEMPLATE. Copy to `tray.bat` in a tray-resident app, then replace
 REM  the four __PLACEHOLDER__ tokens (marked `=== ADAPT ===`). Everything else is
@@ -12,7 +12,7 @@ REM
 REM  Launch this on login (Startup folder) for an always-on service.
 REM
 REM  Idempotent:
-REM    tray.bat              -> no-op if a grocery-shopping-automation tray is already running
+REM    tray.bat              -> no-op if this app's tray is already running
 REM    tray.bat --restart    -> stop the running tray (and its service tree) and
 REM                             start a fresh one
 REM
@@ -71,6 +71,7 @@ REM  Namespaced, never a bare APP_NAME: setlocal hides a variable from the
 REM  calling console but NOT from children, so the whole tray -> service chain
 REM  inherits it, and so does every session and app it spawns -- where APP_NAME
 REM  is another project's own config key (app-launcher#963).
+REM term-app-exempt: this app's fixed identifier
 set "TRAY_APP_NAME=grocery-shopping-automation"
 REM === ADAPT (2/4): the args python is started with to launch the tray,
 REM     e.g. "launcher.py tray"  or  "-m tray" ===

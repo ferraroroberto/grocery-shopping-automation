@@ -29,6 +29,7 @@ MAX_JSON_BYTES = 16 * 1024
 
 router = APIRouter()
 # The fleet's standard liveness and build identity routes (vendored).
+# term-app-exempt: this app's fixed identifier
 router.include_router(health_router(service="grocery-shopping-automation", identity=BUILD_INFO.as_dict()))
 
 

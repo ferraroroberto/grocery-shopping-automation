@@ -76,7 +76,7 @@ monthly-cost baseline: set/reset| ROUTERS
     GMAILCFG["src/settings/gmail_config.py\ntoken choice, sender whitelist,\nstore mapping + poller settings"]
     GOOGLEOAUTH["src/google_oauth/ (vendored)\nshared OAuth client, this app's own token,\nread-only Gmail client + connection status"]
     LOCKOUT["src/login_lockout.py (vendored) + src/login_alert.py\nper-client 429 lock-out, in memory"]
-    NOTIFYCFG["src/settings/notify_config.py + src/notify/\nvendored Telegram notifier (from whatsapp-radar)"]
+    NOTIFYCFG["src/settings/notify_config.py + src/notify/\nvendored Telegram notifier (from a sister app)"]
     SSL["src/web/gen_ssl_cert.py\nlocal CA + server cert"]
     CERTS["src/web/certs.py + src/remote_bind.py (vendored)\nresolve_webapp_bind(): the fleet bind rule →\nhost, scheme, cert/key (self-signed when none)"]
     UVICORNLAUNCH["src/uvicorn_launch.py\nbuild_uvicorn_command() + stop_process():\none uvicorn argv + CTRL_BREAK→terminate→kill(5s)\nsequence shared by the tray and the tunnel"]

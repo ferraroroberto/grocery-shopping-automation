@@ -19,7 +19,7 @@ if str(_REPO_ROOT) not in sys.path:
 from src.notify import NotifierError  # noqa: E402
 from src.settings.notify_config import build_notify_notifier, is_notify_configured  # noqa: E402
 
-DEFAULT_MESSAGE = "✅ grocery-shopping-automation notify smoke test — delivery works."
+DEFAULT_MESSAGE = "✅ grocery app notify smoke test — delivery works."
 
 message = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_MESSAGE
 

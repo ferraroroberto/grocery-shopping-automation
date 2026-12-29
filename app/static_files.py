@@ -31,7 +31,7 @@ class CachingStaticFiles(StaticFiles):
     hash so a stale module can never be served — the hashed URL changes on
     every edit.
 
-    Local port of the fleet pattern (photo-ocr / voice-transcriber); see
+    Local port of the fleet pattern (sister apps / voice-transcriber); see
     ``src/web/static_versioning.py``.
     """
 
