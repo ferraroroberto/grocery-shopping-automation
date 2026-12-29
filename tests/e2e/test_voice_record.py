@@ -208,10 +208,20 @@ def test_record_sits_in_the_card_and_stop_matches_on_its_own(browser, server):
 FAKE_RECORDER = """
 (() => {
   window.__emitted = [];
+  window.__sent = [];
+  // Playwright cannot read a Blob body on every engine, so the page reports what it sends.
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, init) => {
+    if (String(url).endsWith("/chunk") && init && init.body) window.__sent.push(await init.body.text());
+    return realFetch(url, init);
+  };
+  window.__takeErrors = [];
+  addEventListener("unhandledrejection", (e) => window.__takeErrors.push(String(e.reason)));
+  addEventListener("error", (e) => window.__takeErrors.push(String(e.message)));
   const stream = { getTracks: () => [{ stop() {} }] };
   if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: {}, configurable: true });
   Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-    configurable: true, writable: true, value: async () => stream,
+    configurable: true, writable: true, value: async () => { window.__takeErrors.push("fake mic asked"); return stream; },
   });
   // Redefined rather than deleted: an engine whose AudioContext is not deletable would
   // otherwise open a real context on this stream-less fake.
@@ -253,7 +263,7 @@ def _pause_resume_take(page, calls: dict, console_lines: list[str]) -> None:
     page.route("**/api/audio/session", lambda r: (calls["sessions"].append(1), _fulfil(r, {"session_id": "fake"})))
     page.route(
         "**/api/audio/session/fake/chunk",
-        lambda r: (calls["chunks"].append(r.request.post_data), _fulfil(r, {})),
+        lambda r: _fulfil(r, {}),
     )
     page.route("**/api/audio/session/fake/finish**", lambda r: (calls["finishes"].append(1), _fulfil(r, {"transcript": SPOKEN})))
     page.route(
@@ -261,6 +271,7 @@ def _pause_resume_take(page, calls: dict, console_lines: list[str]) -> None:
         lambda r: _fulfil(r, {"items": [], "zones_mentioned": [], "unmatched_mentions": [], "model": "gemini_pro"}),
     )
     page.on("console", lambda msg: console_lines.append(msg.text) if msg.type == "info" else None)
+    _grant_microphone(page)
     page.reload()
     page.wait_for_selector("[data-tab='audit']")
     page.wait_for_function(LOADED_JS)
@@ -271,7 +282,8 @@ def _pause_resume_take(page, calls: dict, console_lines: list[str]) -> None:
         page.locator("#voice-live").wait_for(state="visible", timeout=15000)
     except PlaywrightTimeout:
         status = page.locator("#audio-status").inner_text()
-        raise AssertionError(f"the take never started: status={status!r}") from None
+        errors = page.evaluate("window.__takeErrors")
+        raise AssertionError(f"the take never started: status={status!r}, page notes={errors}") from None
     assert page.locator("#record-toggle").inner_text().strip() == "Stop"
     assert page.locator("#record-pause").is_visible()
     assert page.locator("#record-resume").is_hidden()
@@ -305,13 +317,13 @@ def test_a_take_pauses_and_resumes_as_one_recording(page):
     """Pause and Resume, twice, on a fake MediaRecorder and the real chunk path: one
     session, every chunk the recorder produced (the flush at each pause included) sent
     in order, one finish, and an info line per pause and resume."""
-    calls: dict = {"sessions": [], "chunks": [], "finishes": []}
+    calls: dict = {"sessions": [], "finishes": []}
     console_lines: list[str] = []
     _pause_resume_take(page, calls, console_lines)
 
     emitted = page.evaluate("window.__emitted")
     assert len(calls["sessions"]) == 1 and len(calls["finishes"]) == 1
-    assert calls["chunks"] == emitted, "a chunk was lost or reordered across a pause"
+    assert page.evaluate("window.__sent") == emitted, "a chunk was lost or reordered across a pause"
     assert page.input_value("#transcript") == SPOKEN
     assert page.locator("#record-toggle").inner_text().strip() == "Record"
     assert page.locator("#record-pause").is_hidden() and page.locator("#record-resume").is_hidden()
