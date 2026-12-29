@@ -117,7 +117,7 @@ def _check_zone_strip_presses_one_zone(page):
 
 @pytest.mark.e2e
 def test_voice_match_apply_and_named_row(page, server, monkeypatch):
-    """Audit > Voice: the glance, Record pinned at the pane's foot, then match, then Apply as the one
+    """Audit > Voice: the glance with Record in its card, then match, then Apply as the one
     primary with "Needs you" first; a mention no item took is fixed in Manual in two
     taps (Find, then the stepper) and the review waits as it was left; Apply writes
     the log the glance then reads. A row the speaker named without a count offers a
@@ -132,7 +132,7 @@ def test_voice_match_apply_and_named_row(page, server, monkeypatch):
         assert page.locator("#audio-status.ok").count() >= 1
         return
     assert page.locator("#pane-audit .pane-body > :first-child").get_attribute("id") == "voice-glance"
-    record = page.locator("#pane-audit .pane-body > .voice-record-bar:last-child #record-toggle")
+    record = page.locator("#pane-audit #voice-glance .voice-actions #record-toggle")
     assert record.inner_text().strip() == "Record"
     assert "button-primary" in record.get_attribute("class")
     # The match model reads humanized, never the raw config id (gemini_pro) --

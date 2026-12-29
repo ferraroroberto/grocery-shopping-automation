@@ -20,6 +20,8 @@ import {
   redoTranscribe,
   rememberAudioPick,
   renderAudio,
+  pauseRecording,
+  resumeRecording,
   toggleRecording,
 } from "./modules/audit/audio.js";
 import {
@@ -350,6 +352,8 @@ el.app.addEventListener("click", async (event) => {
   if (id === "copy-link") await copyLink();
   if (id === "export-csv") exportCsv();
   if (id === "record-toggle") await toggleRecording(button);
+  if (id === "record-pause") pauseRecording();
+  if (id === "record-resume") resumeRecording();
   if (id === "audio-redo") await redoTranscribe();
   if (id === "match-transcript") await matchTranscript();
   if (id === "apply-audio") await applyAudio();

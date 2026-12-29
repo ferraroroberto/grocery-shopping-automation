@@ -156,38 +156,29 @@ def test_voice_take_shows_the_waveform_and_runs_the_timer(page, browser, server)
 
 
 
-def _check_record_stays_in_reach(page) -> None:
-    """The checklist unfolded and scrolled into: Record still sits in the viewport,
-    clear above the bottom-nav pill, with nothing painted over it, and the strip under
-    it down to the screen edge is the docked bar's, never a checklist row scrolling by."""
-    page.evaluate("document.querySelectorAll('#pane-audit .checklist-zone').forEach((d) => { d.open = true; })")
-    page.locator("#pane-audit .voice-checklist").evaluate("el => el.scrollIntoView({block: 'center'})")
+def _check_record_sits_in_the_card(page) -> None:
+    """Record is the first action of the Voice audit card, in flow with it: nothing
+    pinned to the pane's foot, and nothing painted over it."""
+    assert page.locator("#voice-glance .voice-actions #record-toggle").count() == 1
+    assert page.locator(".voice-record-bar").count() == 0
     geometry = page.evaluate(
         """() => {
-          const r = document.querySelector('#record-toggle').getBoundingClientRect();
-          const nav = document.querySelector('nav.tabs').getBoundingClientRect();
+          const toggle = document.querySelector('#record-toggle');
+          const card = document.querySelector('#voice-glance').getBoundingClientRect();
+          const r = toggle.getBoundingClientRect();
           const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          const under = [];
-          for (let y = Math.ceil(r.bottom) + 1; y < innerHeight; y += 6) {
-            const el = document.elementFromPoint(16, y);
-            if (!el?.closest('.voice-record-bar')) under.push({y, el: el?.className || el?.tagName});
-          }
-          return {top: r.top, bottom: r.bottom, navTop: nav.top, viewport: innerHeight,
-                  scrolled: window.scrollY, onTop: !!hit?.closest('#record-toggle'), under};
+          return {position: getComputedStyle(toggle.closest('.voice-take')).position,
+                  inCard: r.top >= card.top && r.bottom <= card.bottom,
+                  onTop: !!hit?.closest('#record-toggle')};
         }"""
     )
-    assert geometry["scrolled"] > 0, geometry
-    assert geometry["navTop"] > geometry["viewport"] / 2, f"no bottom pill on this phone: {geometry}"
-    assert 0 <= geometry["top"] and geometry["bottom"] <= geometry["navTop"], geometry
-    assert geometry["onTop"], geometry
-    assert geometry["under"] == [], f"content scrolls between Record and the screen edge: {geometry}"
+    assert geometry == {"position": "static", "inCard": True, "onTop": True}, geometry
 
 
 @pytest.mark.e2e
-def test_record_stays_in_reach_and_stop_matches_on_its_own(browser, server):
-    """On a touch phone Record/Stop is pinned above the bottom-nav pill, so it stays
-    under the thumb while the checklist scrolls; Stop transcribes the take and matches
-    it without a Match tap."""
+def test_record_sits_in_the_card_and_stop_matches_on_its_own(browser, server):
+    """On a touch phone Record sits in the Voice audit card, not pinned to the pane's
+    foot; Stop transcribes the take and matches it without a Match tap."""
     phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     errors: list[str] = []
     phone.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -201,7 +192,7 @@ def test_record_stays_in_reach_and_stop_matches_on_its_own(browser, server):
         phone.route("**/api/audio/match", match)
         phone.goto(server.url)
         _start_take(phone, finish={"transcript": SPOKEN})
-        _check_record_stays_in_reach(phone)
+        _check_record_sits_in_the_card(phone)
         phone.locator("#record-toggle").click()
         phone.locator("#voice-results").wait_for()
         assert matched and matched[0]["transcript"] == SPOKEN
@@ -210,3 +201,131 @@ def test_record_stays_in_reach_and_stop_matches_on_its_own(browser, server):
         assert errors == [], f"JS errors: {errors}"
     finally:
         phone.close()
+
+
+# A recorder that emits a numbered chunk every 100 ms while recording and nothing while
+# paused, as a real one does; every chunk it hands the page is also logged on `window`.
+FAKE_RECORDER = """
+(() => {
+  window.__emitted = [];
+  window.__sent = [];
+  // Playwright cannot read a Blob body on every engine, so the page reports what it sends.
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, init) => {
+    if (String(url).endsWith("/chunk") && init && init.body) window.__sent.push(await init.body.text());
+    return realFetch(url, init);
+  };
+  window.__takeErrors = [];
+  addEventListener("unhandledrejection", (e) => window.__takeErrors.push(String(e.reason)));
+  addEventListener("error", (e) => window.__takeErrors.push(String(e.message)));
+  const stream = { getTracks: () => [{ stop() {} }] };
+  if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: {}, configurable: true });
+  Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+    configurable: true, writable: true, value: async () => { window.__takeErrors.push("fake mic asked"); return stream; },
+  });
+  // Redefined rather than deleted: an engine whose AudioContext is not deletable would
+  // otherwise open a real context on this stream-less fake.
+  for (const name of ["AudioContext", "webkitAudioContext"]) {
+    Object.defineProperty(window, name, { value: undefined, configurable: true, writable: true });
+  }
+  window.MediaRecorder = class {
+    static isTypeSupported() { return true; }
+    constructor(_stream, options) {
+      this.state = "inactive";
+      this.mimeType = (options && options.mimeType) || "audio/webm";
+    }
+    _emit() {
+      const chunk = "c" + (window.__emitted.length + 1);
+      window.__emitted.push(chunk);
+      this.ondataavailable({ data: new Blob([chunk], { type: this.mimeType }) });
+    }
+    start() {
+      this.state = "recording";
+      this._timer = setInterval(() => { if (this.state === "recording") this._emit(); }, 100);
+    }
+    requestData() { if (this.state !== "inactive") this._emit(); }
+    pause() { this.state = "paused"; }
+    resume() { this.state = "recording"; }
+    stop() {
+      this._emit();
+      clearInterval(this._timer);
+      this.state = "inactive";
+      this.onstop();
+    }
+  };
+})();
+"""
+
+
+def _pause_resume_take(page, calls: dict, console_lines: list[str]) -> None:
+    page.add_init_script(FAKE_RECORDER)
+    _stub_voice_service(page, {"transcript": SPOKEN})
+    page.route("**/api/audio/session", lambda r: (calls["sessions"].append(1), _fulfil(r, {"session_id": "fake"})))
+    page.route(
+        "**/api/audio/session/fake/chunk",
+        lambda r: _fulfil(r, {}),
+    )
+    page.route("**/api/audio/session/fake/finish**", lambda r: (calls["finishes"].append(1), _fulfil(r, {"transcript": SPOKEN})))
+    page.route(
+        "**/api/audio/match",
+        lambda r: _fulfil(r, {"items": [], "zones_mentioned": [], "unmatched_mentions": [], "model": "gemini_pro"}),
+    )
+    page.on("console", lambda msg: console_lines.append(msg.text) if msg.type == "info" else None)
+    _grant_microphone(page)
+    page.reload()
+    page.wait_for_selector("[data-tab='audit']")
+    page.wait_for_function(LOADED_JS)
+    goto_mode(page, "audio")
+
+    page.locator("#record-toggle").click()
+    try:
+        page.locator("#voice-live").wait_for(state="visible", timeout=15000)
+    except PlaywrightTimeout:
+        status = page.locator("#audio-status").inner_text()
+        errors = page.evaluate("window.__takeErrors")
+        raise AssertionError(f"the take never started: status={status!r}, page notes={errors}") from None
+    assert page.locator("#record-toggle").inner_text().strip() == "Stop"
+    assert page.locator("#record-pause").is_visible()
+    assert page.locator("#record-resume").is_hidden()
+    page.wait_for_function("window.__emitted.length >= 3")
+
+    for _ in range(2):
+        page.locator("#record-pause").click()
+        page.locator("#record-resume").wait_for(state="visible")
+        assert page.locator("#record-pause").is_hidden()
+        assert page.locator("#record-toggle").inner_text().strip() == "Stop"
+        assert page.locator("#voice-timer").inner_text().startswith("Paused")
+        assert "Paused" in page.locator("#audio-status").inner_text()
+        frozen_clock = page.locator("#voice-timer").inner_text().split("·")[1].strip()
+        emitted = page.evaluate("window.__emitted.length")
+        page.wait_for_timeout(2300)
+        # Nothing recorded and nothing sent while paused; the clock has not moved.
+        assert page.evaluate("window.__emitted.length") == emitted
+        assert page.locator("#voice-timer").inner_text().split("·")[1].strip() == frozen_clock
+        page.locator("#record-resume").click()
+        page.locator("#record-pause").wait_for(state="visible")
+        assert page.locator("#record-resume").is_hidden()
+        assert not page.locator("#voice-timer").inner_text().startswith("Paused")
+        page.wait_for_function(f"window.__emitted.length >= {emitted + 2}")
+
+    page.locator("#record-toggle").click()
+    page.locator("#voice-results").wait_for()
+
+
+@pytest.mark.e2e
+def test_a_take_pauses_and_resumes_as_one_recording(page):
+    """Pause and Resume, twice, on a fake MediaRecorder and the real chunk path: one
+    session, every chunk the recorder produced (the flush at each pause included) sent
+    in order, one finish, and an info line per pause and resume."""
+    calls: dict = {"sessions": [], "finishes": []}
+    console_lines: list[str] = []
+    _pause_resume_take(page, calls, console_lines)
+
+    emitted = page.evaluate("window.__emitted")
+    assert len(calls["sessions"]) == 1 and len(calls["finishes"]) == 1
+    assert page.evaluate("window.__sent") == emitted, "a chunk was lost or reordered across a pause"
+    assert page.input_value("#transcript") == SPOKEN
+    assert page.locator("#record-toggle").inner_text().strip() == "Record"
+    assert page.locator("#record-pause").is_hidden() and page.locator("#record-resume").is_hidden()
+    assert sum("voice take paused" in line for line in console_lines) == 2
+    assert sum("voice take resumed" in line for line in console_lines) == 2
