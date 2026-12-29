@@ -42,6 +42,7 @@ def make_dirs(path: PathLike, *, parents: bool = True, exist_ok: bool = True) ->
     """Create the folder ``path``; refuses a path under a code folder."""
     target = checked(path)
     # runtime-write-exempt: caller-named folder; checked() above raises when it is under a code folder
+    # security-exempt: the app's own configured folder; checked() above refuses a code folder
     target.mkdir(parents=parents, exist_ok=exist_ok)
     return target
 
