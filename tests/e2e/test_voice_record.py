@@ -213,8 +213,11 @@ FAKE_RECORDER = """
   Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
     configurable: true, writable: true, value: async () => stream,
   });
-  delete window.AudioContext;
-  delete window.webkitAudioContext;
+  // Redefined rather than deleted: an engine whose AudioContext is not deletable would
+  // otherwise open a real context on this stream-less fake.
+  for (const name of ["AudioContext", "webkitAudioContext"]) {
+    Object.defineProperty(window, name, { value: undefined, configurable: true, writable: true });
+  }
   window.MediaRecorder = class {
     static isTypeSupported() { return true; }
     constructor(_stream, options) {
@@ -264,7 +267,11 @@ def _pause_resume_take(page, calls: dict, console_lines: list[str]) -> None:
     goto_mode(page, "audio")
 
     page.locator("#record-toggle").click()
-    page.locator("#voice-live").wait_for(state="visible")
+    try:
+        page.locator("#voice-live").wait_for(state="visible", timeout=15000)
+    except PlaywrightTimeout:
+        status = page.locator("#audio-status").inner_text()
+        raise AssertionError(f"the take never started: status={status!r}") from None
     assert page.locator("#record-toggle").inner_text().strip() == "Stop"
     assert page.locator("#record-pause").is_visible()
     assert page.locator("#record-resume").is_hidden()
