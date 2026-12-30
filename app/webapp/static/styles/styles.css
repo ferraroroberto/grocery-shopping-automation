@@ -301,7 +301,9 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
    13px / 1.5, in both themes (COMP-17). */
 .log {
   white-space: pre-wrap;
-  overflow: auto;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  overflow-y: auto;
   max-height: 360px;
   padding: var(--gap);
   border: 1px solid var(--line);
