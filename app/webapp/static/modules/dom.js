@@ -22,6 +22,12 @@ export function esc(value) {
     .replaceAll('"', "&quot;");
 }
 
+// A stored name (a zone is typed in lower case) as a header: sentence case, like every other header.
+export function sentence(value) {
+  const words = text(value);
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function html(value) {
   return esc(text(value));
 }

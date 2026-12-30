@@ -2,12 +2,12 @@
 // the "Not mentioned" zero-list, drawn from one match result and the review's
 // remembered choices. Pure markup; the view in audio.js owns the state.
 import { c, items, state } from "../core.js";
-import { esc, html, icon, switchMarkup, text } from "../dom.js";
+import { esc, html, icon, sentence, switchMarkup, text } from "../dom.js";
 import { itemList, itemRow } from "../rows.js";
 
 export function group(label, rows) {
   return `<section class="item-group" aria-label="${esc(label)}">
-      <h3 class="overline item-group-head">${html(label)}</h3>
+      <h3 class="overline item-group-head">${html(sentence(label))}</h3>
       ${itemList(rows)}
     </section>`;
 }

@@ -3,7 +3,7 @@
 // item sheet (add-sheet.js) adds one. Home's search (home.js) shares the row.
 import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { activePaneBody, c, filteredItems, fold, items, state } from "../core.js";
-import { html, text } from "../dom.js";
+import { html, sentence, text } from "../dom.js";
 import { buyText, itemList, itemRow, rowValue, stepper } from "../rows.js";
 
 // "buy 2" is the figure at a row meta line's tail while the item is short; a
@@ -29,6 +29,7 @@ export function valueRow(item, cols, { zone = true } = {}) {
 // The zone strip: the vendored chips on one swipeable line, one zone pressed.
 function zoneTabs() {
   return `<div class="chip-group chip-group--scroll" role="group" aria-label="Zones">${state.payload.summary.zones.map((zone) =>
+    // security-exempt: html() is esc() over the shown text, so the zone name is escaped
     `<button type="button" class="chip" aria-pressed="${zone === state.zone}" data-track="inventory.zone" data-zone="${html(zone)}" data-user-content>${html(zone)}</button>`,
   ).join("")}</div>`;
 }
@@ -101,8 +102,9 @@ export function renderItems() {
       .sort((a, b) => text(a[cols.comida]).localeCompare(text(b[cols.comida])))
       .map((item) => valueRow(item, cols, { zone: false }))
       .join("");
+    // security-exempt: html() is esc() over the shown text, so the zone name is escaped
     return `<section class="item-group" aria-label="${html(zone)}">
-      <h3 class="overline item-group-head">${html(zone)}</h3>
+      <h3 class="overline item-group-head">${html(sentence(zone))}</h3>
       ${itemList(rows)}
     </section>`;
   }).join("");
