@@ -121,6 +121,27 @@ def _check_automation_log_is_a_code_listing(page):
     assert probe["lineHeight"] == "19.5px", probe
     assert probe["background"] == probe["card"] != probe["canvasSubtle"], probe
     assert probe["borderWidth"] == "1px" and probe["border"] == probe["line"], probe
+    _check_automation_log_wraps_long_tokens(page)
+
+
+def _check_automation_log_wraps_long_tokens(page):
+    """At 390px an unbroken token (URL, path, id) wraps inside the run log, which
+    never scrolls sideways."""
+    size = page.viewport_size
+    page.set_viewport_size({"width": 390, "height": 844})
+    box = page.evaluate("""() => {
+      const log = document.querySelector('#automation-log');
+      for (let d = log.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+      const idle = log.textContent;
+      log.textContent = 'https://example.invalid/' + 'a'.repeat(300);
+      const out = { client: log.clientWidth, scroll: log.scrollWidth,
+                    overflowX: getComputedStyle(log).overflowX };
+      log.textContent = idle;
+      return out;
+    }""")
+    page.set_viewport_size(size)
+    assert 0 < box["scroll"] <= box["client"], box
+    assert box["overflowX"] == "hidden", box
 
 
 # What every switch that is on must draw: the theme's accent-fill (design.md
