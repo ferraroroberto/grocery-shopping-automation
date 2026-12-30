@@ -3,7 +3,7 @@
 // item sheet (add-sheet.js) adds one. Home's search (home.js) shares the row.
 import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { activePaneBody, c, filteredItems, fold, items, state } from "../core.js";
-import { html, text } from "../dom.js";
+import { html, sentence, text } from "../dom.js";
 import { buyText, itemList, itemRow, rowValue, stepper } from "../rows.js";
 
 // "buy 2" is the figure at a row meta line's tail while the item is short; a
@@ -102,7 +102,7 @@ export function renderItems() {
       .map((item) => valueRow(item, cols, { zone: false }))
       .join("");
     return `<section class="item-group" aria-label="${html(zone)}">
-      <h3 class="overline item-group-head">${html(zone)}</h3>
+      <h3 class="overline item-group-head">${html(sentence(zone))}</h3>
       ${itemList(rows)}
     </section>`;
   }).join("");
