@@ -29,6 +29,7 @@ export function valueRow(item, cols, { zone = true } = {}) {
 // The zone strip: the vendored chips on one swipeable line, one zone pressed.
 function zoneTabs() {
   return `<div class="chip-group chip-group--scroll" role="group" aria-label="Zones">${state.payload.summary.zones.map((zone) =>
+    // security-exempt: html() is esc() over the shown text, so the zone name is escaped
     `<button type="button" class="chip" aria-pressed="${zone === state.zone}" data-track="inventory.zone" data-zone="${html(zone)}" data-user-content>${html(zone)}</button>`,
   ).join("")}</div>`;
 }
@@ -101,6 +102,7 @@ export function renderItems() {
       .sort((a, b) => text(a[cols.comida]).localeCompare(text(b[cols.comida])))
       .map((item) => valueRow(item, cols, { zone: false }))
       .join("");
+    // security-exempt: html() is esc() over the shown text, so the zone name is escaped
     return `<section class="item-group" aria-label="${html(zone)}">
       <h3 class="overline item-group-head">${html(sentence(zone))}</h3>
       ${itemList(rows)}
