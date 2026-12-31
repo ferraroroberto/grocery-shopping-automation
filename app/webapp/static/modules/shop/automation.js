@@ -265,7 +265,7 @@ function storeRow({ store, count, label }) {
   const filled = outcome ? ` · ${outcome.in_cart + outcome.unconfirmed} in cart` : "";
   return `<li class="action-row">
       <div class="action-row-main">
-        <span class="action-row-title">${html(label)}</span>
+        <span class="action-row-title">${html(label) /* security-exempt: html() escapes */}</span>
         ${metaLine({ tail: `${count} to buy${filled}`, status: storeChip(store) })}
       </div>
     </li>`;
@@ -352,6 +352,7 @@ function paintOptions() {
   const d = document.getElementById(OPTIONS_ID);
   if (!d) return;
   const supermarkets = [...(state.payload?.summary.supermarkets || [])].sort((a, b) => storeLabel(a).localeCompare(storeLabel(b)));
+  // security-exempt: html() is esc() over the shown text, so the value is escaped
   const option = (value, label) => `<option value="${esc(value)}"${value === picks.store ? " selected" : ""}>${html(label)}</option>`;
   d.querySelector(".stores-dialog-body").innerHTML = `
     <label class="field-label">Store
@@ -475,7 +476,7 @@ function fillGroupsMarkup(items) {
     const reason = (i) => (group.statuses ? "" : `<span class="fill-item-status">${esc(problemLabel(i.status))}</span>`);
     return `<div class="fill-group">
         <div class="fill-group-head"><span>${esc(group.label)}</span><span class="fill-group-count">${rows.length}</span></div>
-        <ul class="fill-item-list">${rows.map((i) => `<li><span class="fill-item">${html(i.item)}</span>${reason(i)}</li>`).join("")}</ul>
+        <ul class="fill-item-list">${rows.map((i) => `<li><span class="fill-item">${html(i.item) /* security-exempt: html() escapes */}</span>${reason(i)}</li>`).join("")}</ul>
       </div>`;
   }).join("");
 }

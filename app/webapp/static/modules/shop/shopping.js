@@ -55,6 +55,7 @@ export function renderShopping() {
     const label = storeLabel(store);
     const rows = storeItems.map((item) => shoppingRow(item, cols)).join("")
       + extras.map((item) => extraRow(item, store, extraBought)).join("");
+    // security-exempt: html() is esc() over the shown text, so the value is escaped
     return `<details class="card card--collapsible" data-surface="shop.store-group" data-store="${html(store)}"${openStores.has(store) ? " open" : ""}>
       <summary class="collapse-summary" data-track="shop.store-group">
         <span class="collapse-main">
@@ -97,6 +98,7 @@ function extraRow(item, store, extraBought) {
     meta: "Added here",
     tail: `buy ${item.qty}`,
     lead: { pressed: bought, action: bought ? "undo-extra" : "mark-extra", label: `Complete ${item.name}` },
+    // security-exempt: html() is esc() over the shown text, so the value is escaped
     attrs: `data-extra-id="${item.id}" data-store="${html(store)}"`,
     open: false,
   });

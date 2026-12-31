@@ -13,6 +13,7 @@
 //     same POST /api/items shape /select would build.
 import { startPoll } from "../../_vendored/data/poll/poll.js";
 import { formatElapsed } from "../../_vendored/controls/rec-wave/rec-wave.js";
+import { safeUrl } from "../../_vendored/data/safe-link/safe-link.js";
 import { fetchJson, jsonInit } from "../api.js";
 import { c, defaultZone, items, state } from "../core.js";
 import { chip, esc, html, icon, setPickerValue, text } from "../dom.js";
@@ -111,6 +112,7 @@ function searchItemGroup(item) {
   const hint = matched
     ? `<div class="meta search-group-hint">Matches your item <strong>${html(item.inventory_name || "on the list")}</strong> — pick one to update it, or add as new.</div>`
     : "";
+  // security-exempt: html() is esc() over the shown text, so the value is escaped
   const header = `<div class="search-group-head"><span class="search-group-term">Results for “${html(item.term)}”</span>${tag}</div>${hint}`;
   const stores = item.stores || [];
   const states = storeStates(item, stores);
@@ -121,6 +123,7 @@ function searchItemGroup(item) {
     // or still-running store must never read as "nothing there".
     const empty = pending ? "" : failed
       ? `<div class="panel-status">No results from the stores that answered.</div>`
+      // security-exempt: html() is esc() over the shown text, so the value is escaped
       : `<div class="panel-status">No results for “${html(item.term)}” — try another word.</div>`;
     return `<section class="search-group card">${header}${states}${empty}</section>`;
   }
@@ -137,6 +140,7 @@ function storeStates(item, stores) {
     : Object.keys(item.store_errors || {}).map((store) => [true, `${storeName(store)}: ${FAILURE_COPY.error}`]);
   if (!rows.length) return "";
   return `<ul class="search-store-states">${rows.map(([bad, line]) =>
+    // security-exempt: html() is esc() over the shown text, so the value is escaped
     `<li class="panel-status${bad ? " error" : ""}">${html(line)}</li>`).join("")}</ul>`;
 }
 
@@ -160,15 +164,16 @@ function candidateConfirmPanel() {
   const zones = state.payload?.summary?.zones || [];
   const zoneField = zones.length
     ? `<select class="select-native" data-track="add.zone" data-confirm="lugar" aria-label="Zone">${zones.map((z) =>
+        // security-exempt: html() is esc() over the shown text, so the value is escaped
         `<option value="${html(z)}"${z === d.lugar ? " selected" : ""}>${html(z)}</option>`).join("")}</select>`
     : `<input class="field" data-confirm="lugar" value="${esc(d.lugar)}" placeholder="Zone" aria-label="Zone" />`;
   return `<div class="candidate-confirm">
     <label class="field-label">Zone ${zoneField}</label>
     <label class="field-label">In stock
-      <input class="field" data-confirm="tenemos" type="number" min="0" inputmode="numeric" value="${html(d.tenemos)}" />
+      <input class="field" data-confirm="tenemos" type="number" min="0" inputmode="numeric" value="${html(d.tenemos) /* security-exempt: html() escapes */}" />
     </label>
     <label class="field-label">Target
-      <input class="field" data-confirm="cantidad" type="number" min="0" inputmode="numeric" value="${html(d.cantidad)}" />
+      <input class="field" data-confirm="cantidad" type="number" min="0" inputmode="numeric" value="${html(d.cantidad) /* security-exempt: html() escapes */}" />
     </label>
     <button class="button-tint candidate-confirm-add" type="button" data-track="add.confirm" data-action="search-confirm">Update item</button>
     <button class="button-surface candidate-confirm-new" type="button" data-track="add.add-new" data-action="search-add-new">Add as new item</button>
@@ -182,21 +187,23 @@ function candidateRow(cand, item) {
   const isNew = item.inventory_idx == null;
   const match = cand.match === "strong" ? chip("Match") : "";
   const thumb = cand.thumbnail
+    // security-exempt: html() is esc() over the shown text, so the value is escaped
     ? `<img class="candidate-thumb" src="${html(cand.thumbnail)}" alt="" loading="lazy" />`
     : `<div class="candidate-thumb candidate-thumb-empty" aria-hidden="true"></div>`;
   // New items hand off to the Add by hand form (no confirm row to expand).
   const useLabel = done ? `${isNew ? "Added" : "Updated"} ${icon("check")}` : "Use";
   const expanded = isNew ? "" : ` aria-expanded="${open}"`;
+  // security-exempt: html() is esc() over the shown text, so the value is escaped
   return `<article class="candidate${open ? " confirming" : ""}" data-term="${html(item.term)}" data-idx="${isNew ? "" : item.inventory_idx}"
-      data-store="${html(cand.store)}" data-url="${html(cand.product_url)}" data-name="${html(cand.name)}"
+      data-store="${html(cand.store) /* security-exempt: html() escapes */}" data-url="${html(cand.product_url)}" data-name="${html(cand.name)}"
       data-inventory-name="${html(isNew ? "" : item.inventory_name || "")}">
     ${thumb}
     <div class="candidate-main">
-      <div class="candidate-name">${html(cand.name)}${match}</div>
-      <div class="meta">${html(cand.store)}${cand.price_text ? " · " + html(cand.price_text) : ""}</div>
+      <div class="candidate-name">${html(cand.name) /* security-exempt: html() escapes */}${match}</div>
+      <div class="meta">${html(cand.store) /* security-exempt: html() escapes */}${cand.price_text ? " · " + html(cand.price_text) : ""}</div>
     </div>
     <div class="candidate-actions">
-      <a class="icon-button" href="${html(cand.product_url)}" target="_blank" rel="noopener" aria-label="Open product" title="Open">
+      <a class="icon-button" href="${html(safeUrl(cand.product_url)) /* security-exempt: html() escapes */}" target="_blank" rel="noopener" aria-label="Open product" title="Open">
         ${icon("external-link")}
       </a>
       <button class="button-surface candidate-use" type="button" data-track="add.use" data-action="search-use"${expanded}${done ? " disabled" : ""}>${useLabel}</button>

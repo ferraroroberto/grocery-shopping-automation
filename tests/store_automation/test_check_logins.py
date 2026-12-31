@@ -30,7 +30,7 @@ def test_logged_in():
 ])
 def test_logged_out(err):
     result = check_logins.check_store(_handler(err), object())
-    assert result == {"state": "logged_out", "detail": str(err)}
+    assert result == {"state": "logged_out", "detail": "the store reports no logged-in session"}
 
 
 @pytest.mark.parametrize("err", [
@@ -41,7 +41,8 @@ def test_logged_out(err):
 def test_unknown_when_the_signal_cannot_be_read(err):
     result = check_logins.check_store(_handler(err), object())
     assert result["state"] == "unknown"
-    assert str(err) in result["detail"]
+    assert str(err) not in result["detail"]
+    assert result["detail"]
 
 
 def test_store_without_a_check_is_not_applicable():

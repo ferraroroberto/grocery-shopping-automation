@@ -26,6 +26,7 @@ function note(order) {
   const lines = [];
   if (order.mailbox_ok === false) lines.push("The orders mailbox cannot be read: see Settings, Gmail (orders).");
   if (failed.length) lines.push(`Alert not delivered: ${failed.join(" and ")}.`);
+  // security-exempt: html() is esc() over the shown text, so the value is escaped
   return lines.map((line) => `<div class="panel-status warn">${html(line)}</div>`).join("");
 }
 
@@ -35,9 +36,10 @@ function when(order) {
 }
 
 function orderRow(order, label) {
+  // security-exempt: html() is esc() over the shown text, so the value is escaped
   return `<li class="action-row" data-order-state="${html(order.state)}">
       <div class="action-row-main">
-        <span class="action-row-title">${html(label)} order</span>
+        <span class="action-row-title">${html(label) /* security-exempt: html() escapes */} order</span>
         ${metaLine({ text: `Cart filled ${clock(order.filled_at)}`, tail: when(order), status: STATUS[order.state] })}
         ${note(order)}
       </div>

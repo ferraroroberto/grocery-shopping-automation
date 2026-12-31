@@ -240,6 +240,7 @@ def audio_apply(payload: ApplyPayload) -> dict[str, Any]:
                 # app/audio_hub.py).
                 audio_sha="",
                 audio_bytes_len=payload.audio_bytes,
+                # security-exempt: the folder comes from the hand-edited config.json, which the app never writes
                 logs_dir=REPO_ROOT / cfg["logs_dir"],
             )
             log_path = str(path)
