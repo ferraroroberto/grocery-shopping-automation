@@ -151,6 +151,7 @@ def parse_voice_items(
     ]
     user_text = (
         f"CANDIDATES (JSON):\n{json.dumps(candidates, ensure_ascii=False)}\n\n"
+        # security-exempt: instructions are in the system field, and every row id in the reply is validated
         f"COMMAND (Spanish):\n{text}\n\n"
         f"Return JSON only."
     )

@@ -34,6 +34,7 @@ from src.automation.stores.browser import (
     SessionExpiredError,
     launch_context,
 )
+from src.safe_files.safe_redact import redact
 
 logger = logging.getLogger("automation.check_logins")
 
@@ -51,9 +52,12 @@ def check_store(handler: ModuleType, page: Page) -> dict[str, str]:
     try:
         check(page)
     except (NotLoggedInError, SessionExpiredError) as err:
-        return {"state": LOGGED_OUT, "detail": str(err)}
+        logger.warning("⚠️ login check: %s", redact(err))
+        return {"state": LOGGED_OUT, "detail": "the store reports no logged-in session"}
     except Exception as err:  # noqa: BLE001 — any other failure means "can't tell"
-        return {"state": UNKNOWN, "detail": f"{type(err).__name__}: {err}"}
+        # The answer reaches the app's client, so the cause stays in the log.
+        logger.warning("⚠️ login check failed: %s: %s", type(err).__name__, redact(err))
+        return {"state": UNKNOWN, "detail": "the login state could not be read, see the check log"}
     return {"state": LOGGED_IN, "detail": ""}
 
 

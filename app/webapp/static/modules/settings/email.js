@@ -99,7 +99,7 @@ function paintSheet() {
   const waitOptions = () => waits.map(([mins, label]) =>
     `<option value="${mins}"${mins === wait ? " selected" : ""}>${label}</option>`).join("");
   const checkRows = () => s.checks.map((entry) => `<div class="zone-item">
-      <span>${html(entry.outcome)}<div class="meta">${fmtBuildTime(entry.ts)} · ${html(entry.store || "-")} · ${html(entry.trigger)}${entry.notified ? " · notified" : ""}</div></span>
+      <span>${html(entry.outcome) /* security-exempt: html() escapes */}<div class="meta">${fmtBuildTime(entry.ts)} · ${html(entry.store || "-")} · ${html(entry.trigger)}${entry.notified ? " · notified" : ""}</div></span>
     </div>`).join("");
   // Flat switch-row lists (dense-collection contract): every switch pins
   // right and the rows divide on one hairline.

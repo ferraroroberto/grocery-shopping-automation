@@ -29,6 +29,7 @@ export function metaLine({ text = "", tail = "", status = null }) {
 // under the row (the store reference pills). Optional, for Audit's "Needs
 // you": `action`, what a row tap does instead of opening the item sheet.
 export function itemRow({ title, meta = "", tail = "", chip: status = null, lead = null, trail = "", attrs = "", open = true, struck = false, page = "", className = "", after = "", action = "open-item" }) {
+  // security-exempt: html() is esc() over the shown text, so the value is escaped
   const name = struck ? `<s>${html(title)}</s>` : html(title);
   const body = `<span class="action-row-title">${name}</span>${metaLine({ text: meta, tail, status })}`;
   const main = open
