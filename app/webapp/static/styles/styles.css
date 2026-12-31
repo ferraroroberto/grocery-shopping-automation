@@ -288,6 +288,7 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
 /* A field on a list row (row-control) draws no ring: the row's fill shows focus. */
 .action-row .settings-row-input:focus-visible,
 .store-pick .settings-row-select:focus-visible { outline: none; }
+.action-row.row-control:active { background: var(--card-2); }
 
 /* Log surface: the design.md `code-listing` frame — card on a hairline, mono
    13px / 1.5, in both themes (COMP-17). */
