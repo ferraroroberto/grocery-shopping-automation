@@ -243,7 +243,21 @@ _DIALOG_CONTROLS_PROBE = r"""(id) => {
     if (Math.abs(box.width - content) > 1) bad.push(`footer primary is ${box.width}px of ${content}px`);
   }
 
-  const fields = [...card.querySelectorAll('select, .input-native')].filter(shown);
+  // A field in a row has no box: the row is a 44px target and the field draws
+  // no border, fill or ring of its own (controls/row-control).
+  const rowFields = [...card.querySelectorAll('.row-control :is(select, input)')].filter(shown);
+  for (const f of rowFields) {
+    const s = getComputedStyle(f), row = f.closest('.row-control');
+    if (parseFloat(s.borderTopWidth) || s.boxShadow !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)')
+      bad.push(`${name(f)} is boxed: ${s.borderTopWidth} ${s.boxShadow} ${s.backgroundColor}`);
+    if (row.getBoundingClientRect().height < 44 - 0.5) bad.push(`${name(f)} row is ${row.getBoundingClientRect().height}px tall`);
+    f.focus({ focusVisible: true });
+    if (!f.disabled && getComputedStyle(f).outlineStyle !== 'none') bad.push(`${name(f)} draws a focus ring`);
+    f.blur();
+    inside(f, f.getBoundingClientRect());
+  }
+
+  const fields = [...card.querySelectorAll('select, .input-native')].filter((el) => shown(el) && !el.closest('.row-control'));
   for (const f of fields) {
     const s = getComputedStyle(f), box = f.getBoundingClientRect();
     if (Math.abs(box.height - fieldH) > 0.5) bad.push(`${name(f)} is ${box.height}px tall`);
@@ -255,8 +269,8 @@ _DIALOG_CONTROLS_PROBE = r"""(id) => {
   }
   return {
     buttons: buttons.map((b) => b.textContent.trim()),
-    selects: fields.filter((f) => f.tagName === 'SELECT').length,
-    inputs: fields.filter((f) => f.tagName === 'INPUT').length,
+    selects: [...rowFields, ...fields].filter((f) => f.tagName === 'SELECT').length,
+    inputs: [...rowFields, ...fields].filter((f) => f.tagName === 'INPUT').length,
     bad,
   };
 }"""

@@ -11,12 +11,13 @@
 //   - a new term → "Use" pre-fills the sheet's Add by hand form below (name,
 //     store, link, target 1) and the sheet's "Add item" creates the row — the
 //     same POST /api/items shape /select would build.
+import { readNumberRow, showNumberRow } from "../../_vendored/controls/row-control/number-row.js";
 import { startPoll } from "../../_vendored/data/poll/poll.js";
 import { formatElapsed } from "../../_vendored/controls/rec-wave/rec-wave.js";
 import { safeUrl } from "../../_vendored/data/safe-link/safe-link.js";
 import { fetchJson, jsonInit } from "../api.js";
 import { c, defaultZone, items, state } from "../core.js";
-import { chip, esc, html, icon, setPickerValue, text } from "../dom.js";
+import { chip, esc, fieldRow, html, icon, numberRow, pickRow, rowGroup, setPickerValue, text } from "../dom.js";
 import { pickAudioMime } from "../media.js";
 import { storeName } from "../stores/state.js";
 
@@ -162,19 +163,15 @@ function candidateKey(term, productUrl) {
 function candidateConfirmPanel() {
   const d = search.draft || { lugar: "", tenemos: 0, cantidad: 1 };
   const zones = state.payload?.summary?.zones || [];
-  const zoneField = zones.length
-    ? `<select class="select-native" data-track="add.zone" data-confirm="lugar" aria-label="Zone">${zones.map((z) =>
+  const zoneRow = zones.length
+    ? pickRow("Zone", `<select class="settings-row-select" data-track="add.zone" data-confirm="lugar" aria-label="Zone">${zones.map((z) =>
         // security-exempt: html() is esc() over the shown text, so the value is escaped
-        `<option value="${html(z)}"${z === d.lugar ? " selected" : ""}>${html(z)}</option>`).join("")}</select>`
-    : `<input class="field" data-confirm="lugar" value="${esc(d.lugar)}" placeholder="Zone" aria-label="Zone" />`;
+        `<option value="${html(z)}"${z === d.lugar ? " selected" : ""}>${html(z)}</option>`).join("")}</select>`)
+    : fieldRow("Zone", `<input class="row-control-input" data-confirm="lugar" value="${esc(d.lugar)}" placeholder="Zone" />`);
   return `<div class="candidate-confirm">
-    <label class="field-label">Zone ${zoneField}</label>
-    <label class="field-label">In stock
-      <input class="field" data-confirm="tenemos" type="number" min="0" inputmode="numeric" value="${html(d.tenemos) /* security-exempt: html() escapes */}" />
-    </label>
-    <label class="field-label">Target
-      <input class="field" data-confirm="cantidad" type="number" min="0" inputmode="numeric" value="${html(d.cantidad) /* security-exempt: html() escapes */}" />
-    </label>
+    ${rowGroup(zoneRow
+      + numberRow("In stock", "confirm-stock-error", d.tenemos, `data-confirm="tenemos"`)
+      + numberRow("Target", "confirm-target-error", d.cantidad, `data-confirm="cantidad"`))}
     <button class="button-tint candidate-confirm-add" type="button" data-track="add.confirm" data-action="search-confirm">Update item</button>
     <button class="button-surface candidate-confirm-new" type="button" data-track="add.add-new" data-action="search-add-new">Add as new item</button>
   </div>`;
@@ -353,7 +350,7 @@ function prefillAddForm(cardEl) {
   f.comida.value = cardEl.dataset.term;
   setPickerValue(f.super.closest("[data-picker]"), cardEl.dataset.store.toLowerCase());
   f.buscador.value = cardEl.dataset.url;
-  if (!(Number(f.cantidad.value) > 0)) f.cantidad.value = "1";
+  if (!(Number(f.cantidad.value) > 0)) showNumberRow(f.cantidad, 1);
   search.prefilled = { key: candidateKey(cardEl.dataset.term, cardEl.dataset.url), url: cardEl.dataset.url, name: cardEl.dataset.name, store: cardEl.dataset.store };
   search.confirming = "";
   search.draft = null;
@@ -410,6 +407,12 @@ export async function useCandidate(cardEl) {
   if (!cardEl) return;
   const s = search;
   const idxRaw = cardEl.dataset.idx;
+  const refused = [...document.querySelectorAll(".candidate-confirm .settings-row-input")]
+    .find((input) => readNumberRow(input) === undefined);
+  if (refused) {
+    refused.focus();
+    return;
+  }
   const d = s.draft || { lugar: defaultZone(), tenemos: 0, cantidad: 1 };
   const payload = {
     term: cardEl.dataset.term,

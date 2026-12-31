@@ -21,7 +21,7 @@ import { setSwitch } from "../../_vendored/controls/switch/switch.js";
 import { showToast } from "../../_vendored/surfaces/toast/toast.js";
 import { fetchJson, jsonInit, streamUrl } from "../api.js";
 import { c, items, state, updateHeaders } from "../core.js";
-import { chip, esc, html, icon, shortDate, switchMarkup } from "../dom.js";
+import { chip, esc, html, icon, shortDate, switchMarkup, fieldRow, pickRow, rowGroup } from "../dom.js";
 import { LoadState, deriveLoadState } from "../load-state.js";
 import { metaLine } from "../rows.js";
 import { dialogShell } from "../stores/dialog.js";
@@ -355,20 +355,15 @@ function paintOptions() {
   // security-exempt: html() is esc() over the shown text, so the value is escaped
   const option = (value, label) => `<option value="${esc(value)}"${value === picks.store ? " selected" : ""}>${html(label)}</option>`;
   d.querySelector(".stores-dialog-body").innerHTML = `
-    <label class="field-label">Store
-      <select id="automation-store" class="select-native" data-track="shop.store">${option("all", "All stores")}${supermarkets.map((s) => option(s, storeLabel(s))).join("")}</select>
-    </label>
-    <label class="field-label">Cart mode
-      <select id="automation-cart-mode" class="select-native" data-track="shop.cart-mode">
-        <option value="keep"${picks.cartMode === "keep" ? " selected" : ""}>Keep cart</option>
-        <option value="clean"${picks.cartMode === "clean" ? " selected" : ""}>Clean cart</option>
-      </select>
-    </label>
-    <div class="flag-row"><span>Dry run</span>${switchMarkup(picks.dryRun, "Dry run", { id: "automation-dry-run" })}</div>
+    ${rowGroup(pickRow("Store", `<select id="automation-store" class="settings-row-select" data-track="shop.store">${option("all", "All stores")}${supermarkets.map((s) => option(s, storeLabel(s))).join("")}</select>`)
+      + pickRow("Cart mode", `<select id="automation-cart-mode" class="settings-row-select" data-track="shop.cart-mode">
+          <option value="keep"${picks.cartMode === "keep" ? " selected" : ""}>Keep cart</option>
+          <option value="clean"${picks.cartMode === "clean" ? " selected" : ""}>Clean cart</option>
+        </select>`)
+      + fieldRow("Dry run", switchMarkup(picks.dryRun, "Dry run", { id: "automation-dry-run" })))}
     <div id="automation-clean-warn" class="panel-status error"${picks.cartMode === "clean" ? "" : " hidden"}>Clean mode empties the store cart first — anything added by hand will be removed.</div>
-    <div id="automation-clean-confirm-wrap" class="flag-row"${picks.cartMode === "clean" && !picks.dryRun ? "" : " hidden"}>
-      <span>Yes, empty the cart first</span>${switchMarkup(picks.cleanConfirmed, "Yes, empty the cart first", { id: "automation-clean-confirm" })}
-    </div>
+    ${rowGroup(fieldRow("Yes, empty the cart first", switchMarkup(picks.cleanConfirmed, "Yes, empty the cart first", { id: "automation-clean-confirm" })),
+      ` id="automation-clean-confirm-wrap"${picks.cartMode === "clean" && !picks.dryRun ? "" : " hidden"}`)}
     <section class="fill-plan" aria-labelledby="fill-plan-title">
       <h3 class="overline" id="fill-plan-title">What will run</h3>
       <p id="automation-plan" class="hint">${esc(planText())}</p>

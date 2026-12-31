@@ -2,7 +2,7 @@
 // the "Not mentioned" zero-list, drawn from one match result and the review's
 // remembered choices. Pure markup; the view in audio.js owns the state.
 import { c, items, state } from "../core.js";
-import { esc, html, icon, sentence, switchMarkup, text } from "../dom.js";
+import { esc, html, icon, sentence, switchMarkup, text, COUNT_RULE } from "../dom.js";
 import { itemList, itemRow } from "../rows.js";
 
 export function group(label, rows) {
@@ -52,8 +52,11 @@ function needRowsMarkup({ cols, picks, byId, name, needCount, stillUnmatched }) 
       title: item[cols.comida],
       meta: `Count missing${heard}`,
       tail: `in stock ${Number(item[cols.tenemos]) || 0}`,
-      trail: trail(`<input class="field count-input hit-target" type="number" inputmode="numeric" min="0" step="1"
-        value="${esc(value)}" placeholder="?" aria-label="Count for ${esc(name(item))}" data-audio-count-idx="${m.idx}">`),
+      trail: trail(`<span class="settings-row-number"><input class="settings-row-input" type="text" inputmode="numeric" pattern="[0-9]*"
+        data-min="${COUNT_RULE.min}" data-max="${COUNT_RULE.max}" value="${esc(value)}" placeholder="?" aria-label="Count for ${esc(name(item))}"
+        aria-describedby="count-error-${m.idx}" data-audio-count-idx="${m.idx}"></span>`),
+      after: `<span class="row-control-error" id="count-error-${m.idx}" role="alert" hidden></span>`,
+      className: "row-control",
       attrs: `data-id="${m.idx}"`,
     });
   }).concat(stillUnmatched.map((m) => itemRow({

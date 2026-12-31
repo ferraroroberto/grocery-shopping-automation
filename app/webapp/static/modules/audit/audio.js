@@ -15,12 +15,13 @@
 // archived to disk by the voice-transcriber app the moment it arrives, so the
 // take survives a dying phone. Rolling partials flow back over SSE; Stop yields
 // the canonical transcript. grocery only proxies — VT owns the audio.
+import { readNumberRow, showNumberRow } from "../../_vendored/controls/row-control/number-row.js";
 import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { attachRecWave, createLevelSource, formatElapsed } from "../../_vendored/controls/rec-wave/rec-wave.js";
 import { authFetch, fetchJson, jsonInit, streamUrl } from "../api.js";
 import { confirmSheet } from "../confirm.js";
 import { activePaneBody, c, items, render, state, updateHeaders } from "../core.js";
-import { esc, formatBytes, html, icon, shortDate, switchMarkup, text } from "../dom.js";
+import { esc, formatBytes, html, icon, shortDate, switchMarkup, text, pickRow, rowGroup } from "../dom.js";
 import { pickAudioMime } from "../media.js";
 import { group, reviewMarkup } from "./audio-review.js";
 import { dialogShell } from "../stores/dialog.js";
@@ -384,9 +385,7 @@ export function openTranscriptMenu() {
     .map((name) => `<option value="${esc(name)}"${name === audio.model ? " selected" : ""}>${html(humanizeModelId(name))}</option>`)
     .join("");
   d.querySelector(".stores-dialog-body").innerHTML = `
-    <label class="field-label">Match model
-      <select id="audio-model" class="select-native" data-track="voice.model"${options && (!audioAbort || audioMatching) ? "" : " disabled"}>${options || `<option>${html(humanizeModelId(audio.model) || "Default model")}</option>`}</select>
-    </label>
+    ${rowGroup(pickRow("Match model", `<select id="audio-model" class="settings-row-select" data-track="voice.model"${options && (!audioAbort || audioMatching) ? "" : " disabled"}>${options || `<option>${html(humanizeModelId(audio.model) || "Default model")}</option>`}</select>`))}
     <button id="audio-clear" data-track="voice.clear" class="button-tint danger btn-block" type="button">${icon("trash-2")}Clear transcript</button>`;
   if (!d.open) d.showModal();
 }
@@ -461,10 +460,10 @@ function collectUpdates() {
     updates[box.dataset.audioZero] = 0;
   });
   document.querySelectorAll("[data-audio-count-idx]").forEach((field) => {
-    const value = field.value.trim();
-    if (value === "") return;
-    const count = Number(value);
-    if (Number.isFinite(count) && count >= 0) updates[field.dataset.audioCountIdx] = Math.round(count);
+    // Blank leaves the row untouched, so it is not an error.
+    if (field.value.trim() === "") { showNumberRow(field, ""); return; }
+    const count = readNumberRow(field);
+    if (count !== undefined) updates[field.dataset.audioCountIdx] = count;
   });
   return updates;
 }

@@ -9,7 +9,7 @@
 import { setSwitch } from "../../_vendored/controls/switch/switch.js";
 import { fetchJson, jsonInit } from "../api.js";
 import { fmtBuildTime } from "../../_vendored/shell/page-foot/page-foot.js";
-import { html, icon, switchMarkup, switchOn, text } from "../dom.js";
+import { html, icon, switchMarkup, switchOn, text, fieldRow, pickRow, rowGroup } from "../dom.js";
 import { dialogShell } from "../stores/dialog.js";
 
 const SHEET_ID = "email-watch-sheet";
@@ -111,19 +111,13 @@ function paintSheet() {
     </section>
     <section class="sheet-section" aria-labelledby="email-polling">
       <h3 class="overline" id="email-polling">Polling</h3>
-      <div class="zone-items">
-        <div class="zone-item"><span>Poll automatically</span>${switchMarkup(s.poller.enabled, "Poll automatically", { id: "email-poller-enabled" })}</div>
-      </div>
-      <label class="field-label">Frequency
-        <select id="email-poller-interval" class="select-native" data-track="email.frequency">${intervalOptions()}</select>
-      </label>
+      ${rowGroup(fieldRow("Poll automatically", switchMarkup(s.poller.enabled, "Poll automatically", { id: "email-poller-enabled" }))
+        + pickRow("Frequency", `<select id="email-poller-interval" class="settings-row-select" data-track="email.frequency">${intervalOptions()}</select>`))}
       <div id="email-monitor-status" class="panel-status">${emailNextCheckText(s)}</div>
     </section>
     <section class="sheet-section" aria-labelledby="email-orders">
       <h3 class="overline" id="email-orders">Orders</h3>
-      <label class="field-label">Alert when not confirmed after
-        <select id="order-wait" class="select-native" data-track="email.order-wait">${waitOptions()}</select>
-      </label>
+      ${rowGroup(pickRow("Alert after", `<select id="order-wait" class="settings-row-select" data-track="email.order-wait">${waitOptions()}</select>`))}
       <p class="hint">After a cart is filled, its order must be confirmed by the store's email in time, or an alert goes to Telegram and the home speakers. It covers Ametller Origen, Carrefour and Mercadona, whatever the senders and polling above say, and applies from the next fill.</p>
     </section>
     <div class="email-actions">

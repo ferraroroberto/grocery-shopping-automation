@@ -4,11 +4,12 @@
 // pack / price with your overrides, and the link / override editors.
 // item-sheet.js owns the <dialog>, the pages and the staged Save: a suggested
 // figure lands in its draft, while the store edits here save as they always did.
+import { parseNumber } from "../../_vendored/controls/row-control/number-row.js";
 import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { setSwitch } from "../../_vendored/controls/switch/switch.js";
 import { fetchJson, itemUrl, jsonInit } from "../api.js";
 import { state } from "../core.js";
-import { chip, esc, icon, switchMarkup } from "../dom.js";
+import { chip, esc, icon, switchMarkup, fieldRow, pickRow, rowGroup } from "../dom.js";
 import { setDialogStatus } from "./dialog.js";
 import { FLAG_LABELS, LINK_NOTE, flagLabel } from "./list.js";
 import { loadChecks, loadMeta, scheduleSimulate } from "./simulator.js";
@@ -290,31 +291,27 @@ function editFormMarkup(d, s) {
   const bench = s.benchmark || {};
   const id = (field) => `review-edit-${esc(s.store)}-${field}`;
   const val = (v) => (isSet(v) ? esc(v) : "");
-  const overrideFields = d.in_basket ? `
+  const row = (name, label, attrs) => fieldRow(label,
+    `<input id="${id(name)}" class="row-control-input" name="${name}" autocomplete="off" ${attrs}>`);
+  const own = (name, label, attrs = "") => row(name, label, `value="${val(ov[name])}" placeholder="${val(bench[name])}" ${attrs}`);
+  const unit = `<select id="${id("unit")}" class="settings-row-select" data-track="review.unit" name="unit">
+      <option value="">${bench.unit ? `Benchmark (${esc(bench.unit)})` : "Benchmark"}</option>
+      ${OVERRIDE_UNITS.map((u) => `<option value="${u}"${ov.unit === u ? " selected" : ""}>${u}</option>`).join("")}
+    </select>`;
+  const link = row("url", "Link",
+    `type="url" inputmode="url" spellcheck="false" value="${val(s.url)}" placeholder="https://…"`);
+  const fields = d.in_basket ? `
       <p class="hint">Your values replace the benchmark's for this store. Leave a field blank to keep the benchmark's.</p>
-      <label class="field-label" for="${id("name")}">Product name
-        <input id="${id("name")}" class="field" name="name" value="${val(ov.name)}" placeholder="${val(bench.name)}" autocomplete="off"></label>
-      <div class="review-edit-grid">
-        <label class="field-label" for="${id("pack_size")}">Pack size
-          <input id="${id("pack_size")}" class="field" name="pack_size" type="number" min="0" step="any" inputmode="decimal"
-                 value="${val(ov.pack_size)}" placeholder="${val(bench.pack_size)}"></label>
-        <label class="field-label" for="${id("unit")}">Unit
-          <select id="${id("unit")}" class="select-native" data-track="review.unit" name="unit">
-            <option value="">${bench.unit ? `Benchmark (${esc(bench.unit)})` : "Benchmark"}</option>
-            ${OVERRIDE_UNITS.map((u) => `<option value="${u}"${ov.unit === u ? " selected" : ""}>${u}</option>`).join("")}
-          </select></label>
-        <label class="field-label" for="${id("pack_price")}">Pack price (€)
-          <input id="${id("pack_price")}" class="field" name="pack_price" type="number" min="0" step="0.01" inputmode="decimal"
-                 value="${val(ov.pack_price)}" placeholder="${val(bench.pack_price)}"></label>
-      </div>
-      <label class="field-label" for="${id("note")}">Note
-        <input id="${id("note")}" class="field" name="note" value="${val(ov.note)}" placeholder="Where you checked, why" autocomplete="off"></label>`
-    : `<p class="hint">This item isn't in the benchmark basket, so only its link can be changed here.</p>`;
+      ${rowGroup(link
+        + own("name", "Product name")
+        + own("pack_size", "Pack size", 'inputmode="decimal"')
+        + pickRow("Unit", unit)
+        + own("pack_price", "Pack price (€)", 'inputmode="decimal"')
+        + row("note", "Note", `value="${val(ov.note)}" placeholder="Where you checked, why"`))}`
+    : `${rowGroup(link)}
+      <p class="hint">This item isn't in the benchmark basket, so only its link can be changed here.</p>`;
   return `<form class="review-edit" data-surface="items.item-sheet-price-editor" data-review-form="${esc(s.store)}" novalidate>
-      <label class="field-label" for="${id("url")}">Link at ${esc(s.store_name)}
-        <input id="${id("url")}" class="field" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-               value="${val(s.url)}" placeholder="https://…"></label>
-      ${overrideFields}
+      ${fields}
       <p class="panel-status error review-edit-status" role="status"></p>
       <div class="review-edit-actions">
         <button type="submit" class="button-tint" data-track="review.save">Save</button>
@@ -330,15 +327,13 @@ function addLinkMarkup(d) {
   const have = new Set(d.stores.map((s) => s.store));
   const missing = (local.meta?.stores || []).filter((s) => !have.has(s.key));
   if (!missing.length) return "";
+  const select = `<select class="settings-row-select" data-track="review.add-store" data-review-add-store aria-label="Store">${missing.map((s) =>
+      `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join("")}</select>`;
   return `<div class="review-add">
-      <label class="field-label" for="review-add-url">Link another store</label>
-      <div class="review-add-row">
-        <select class="select-native" data-track="review.add-store" data-review-add-store aria-label="Store">${missing.map((s) =>
-          `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join("")}</select>
-        <input id="review-add-url" class="field" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-               placeholder="https://…" data-review-add-url>
-        <button type="button" class="button-tint" data-track="review.add-link" data-review-add>Add link</button>
-      </div>
+      ${rowGroup(pickRow("Link another store", select)
+        + fieldRow("Link", `<input id="review-add-url" class="row-control-input" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+            placeholder="https://…" data-review-add-url>`))}
+      <button type="button" class="button-tint" data-track="review.add-link" data-review-add>Add link</button>
     </div>`;
 }
 
@@ -458,7 +453,13 @@ async function saveStoreEdit(form) {
   const entry = d.stores.find((s) => s.store === store);
   const status = form.querySelector(".review-edit-status");
   const read = (name) => (form.elements[name]?.value ?? "").trim();
-  const number = (name) => (read(name) === "" ? null : Number(read(name)));
+  const number = (name) => (read(name) === "" ? null : parseNumber(read(name), { min: 0, max: 1e6, decimal: true }));
+  const wrong = [["pack_size", "Pack size"], ["pack_price", "Pack price"]].find(([name]) => read(name) !== "" && number(name) === null);
+  if (wrong) {
+    status.textContent = `${wrong[1]} must be a number of 0 or more.`;
+    form.elements[wrong[0]].focus();
+    return;
+  }
   const url = read("url");
   const fields = d.in_basket ? {
     name: read("name") || null, pack_size: number("pack_size"), unit: read("unit") || null,

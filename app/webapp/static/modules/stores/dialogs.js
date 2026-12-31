@@ -1,9 +1,10 @@
 // Prices: the "Review & apply" dialog and the baseline confirm/reset.
+import { bindNumberRow, readNumberRow } from "../../_vendored/controls/row-control/number-row.js";
 import { emptyStateEl } from "../../_vendored/surfaces/empty-state/empty-state.js";
 import { showToast } from "../../_vendored/surfaces/toast/toast.js";
 import { fetchJson, jsonInit } from "../api.js";
 import { render, state } from "../core.js";
-import { esc, icon } from "../dom.js";
+import { esc, icon, numberRow, rowGroup } from "../dom.js";
 import { dialogShell } from "./dialog.js";
 import { loadChecks, scheduleSimulate } from "./simulator.js";
 import { PICKS_KEY, activePicks, local, num, plural, storeName, writeStored } from "./state.js";
@@ -84,6 +85,7 @@ export async function openApplyReview() {
   }
   bodyEl.innerHTML = `<p class="hint">Target and in-stock count are converted by pack size. Adjust any before applying.</p>
     <ul class="apply-rows">${local.preview.map(applyRowMarkup).join("")}</ul>`;
+  for (const input of bodyEl.querySelectorAll(".settings-row-input")) bindNumberRow(input, () => {});
   const ready = local.preview.filter((ch) => !ch.flags.includes("no_url")).length;
   save.textContent = `Apply ${ready} change${ready === 1 ? "" : "s"}`;
   save.disabled = ready === 0;
@@ -108,12 +110,11 @@ function applyRowMarkup(change) {
     <span class="apply-row-move">${esc(storeName(change.from))}${icon("arrow-right")}${esc(storeName(change.to))}</span>
     ${names}
     <span class="apply-row-move">Pack ${packText(change.old_pack)}${icon("arrow-right")}${packText(change.new_pack)}</span>
-    <label class="row"><span>Target <span class="meta">was ${change.old_cantidad}</span></span>
-      <input class="input-native apply-qty" type="number" min="0" step="1" inputmode="numeric"
-             value="${change.cantidad}" aria-label="New target for ${esc(change.comida)}"${blocked ? " disabled" : ""}></label>
-    <label class="row"><span>In stock <span class="meta">was ${change.tenemos_from}</span></span>
-      <input class="input-native apply-stock" type="number" min="0" step="1" inputmode="numeric"
-             value="${change.tenemos}" aria-label="New in-stock count for ${esc(change.comida)}"${blocked ? " disabled" : ""}></label>
+    ${rowGroup(
+      numberRow(`Target <span class="meta">was ${change.old_cantidad}</span>`, `apply-qty-error-${change.id}`, change.cantidad,
+        `aria-label="New target for ${esc(change.comida)}"${blocked ? " disabled" : ""}`, "apply-qty")
+      + numberRow(`In stock <span class="meta">was ${change.tenemos_from}</span>`, `apply-stock-error-${change.id}`, change.tenemos,
+        `aria-label="New in-stock count for ${esc(change.comida)}"${blocked ? " disabled" : ""}`, "apply-stock"))}
     ${flagLines}
   </li>`;
 }
@@ -126,11 +127,10 @@ async function submitApply(dialog) {
     if (change.flags.includes("no_url")) continue;
     const row = dialog.querySelector(`[data-apply-id="${change.id}"]`);
     const values = {};
-    for (const [field, cls, label] of [["cantidad", ".apply-qty", "Target"], ["tenemos", ".apply-stock", "In stock"]]) {
+    for (const [field, cls] of [["cantidad", ".apply-qty"], ["tenemos", ".apply-stock"]]) {
       const input = row.querySelector(cls);
-      const n = Number(input.value);
-      if (input.value.trim() === "" || !Number.isInteger(n) || n < 0) {
-        status.textContent = `${label} for ${change.comida} must be a whole number of 0 or more.`;
+      const n = readNumberRow(input);
+      if (n === undefined) {
         input.focus();
         return;
       }
