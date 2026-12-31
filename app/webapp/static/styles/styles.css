@@ -276,24 +276,19 @@ form button[type="submit"] { min-height: var(--primary-h); }
   color: var(--ink);
 }
 textarea { min-height: 150px; padding: 10px; resize: vertical; }
-.field-label { display: grid; gap: var(--space-xs); color: var(--muted); font-size: var(--font-label); font-weight: 600; }
 
 .form { display: grid; gap: var(--space-sm); }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
-
-@media (max-width: 560px) {
-  .two { grid-template-columns: 1fr; }
-}
 
 /* ------------------------------------------------------------ statuses */
 .panel-status { min-height: 20px; font-size: var(--font-label); color: var(--muted); }
 .panel-status code { background: var(--accent-soft); padding: 0 4px; border-radius: var(--radius-code); }
 .panel-status.error { color: var(--deficit); }
 .panel-status.ok { color: var(--on); }
-/* Count box for Voice's "Count missing" rows — a .field sized to sit on a row
-   instead of filling it. .hit-target supplies the 44px effective square. */
-.count-input { width: 68px; text-align: center; font-weight: 700; }
+/* A field on a list row (row-control) draws no ring: the row's fill shows focus. */
+.action-row .settings-row-input:focus-visible,
+.store-pick .settings-row-select:focus-visible { outline: none; }
+.action-row.row-control:active { background: var(--card-2); }
 
 /* Log surface: the design.md `code-listing` frame — card on a hairline, mono
    13px / 1.5, in both themes (COMP-17). */
@@ -482,7 +477,9 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
    card's edges like a disclosure body's, so the text lines up with it. */
 .stores-list-card > .store-rows { margin: var(--space-sm) -14px 0; }
 .store-row { flex-wrap: wrap; }
-.store-row .store-pick { flex: 0 1 auto; width: auto; max-width: 45%; }
+.store-row .store-pick { display: inline-flex; align-items: center; gap: var(--space-xs); flex: 0 1 auto; min-width: 0; max-width: 45%; }
+.store-pick .settings-row-select { max-width: 100%; }
+.store-pick .settings-row-chevron { margin-left: 0; }
 /* The top padding holds the pills' 4px hit-area expansion, so it never
    reaches into the row's own tap target above (TOUCH-02). */
 .store-chips {
@@ -528,8 +525,6 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
 .apply-row-title { font-weight: 600; }
 .apply-row-move { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); color: var(--muted); font-size: var(--font-label); }
 .apply-row-move .icon { width: var(--icon-inline); height: var(--icon-inline); }
-.detail-card .apply-row .row { border-top: 0; padding: var(--space-xs) 0 0; }
-.detail-card .apply-row .row .input-native:is(.apply-qty, .apply-stock) { min-width: 0; width: 96px; text-align: center; font-weight: 700; }
 .apply-flag { margin: 0; display: flex; align-items: flex-start; gap: var(--space-xs); color: var(--attention); font-size: var(--font-label); }
 .apply-flag .icon { flex: none; width: var(--icon-inline); height: var(--icon-inline); margin-top: 0.1em; }
 .apply-row.is-blocked .apply-row-title { color: var(--muted); }
@@ -669,8 +664,6 @@ a.button-tint[data-open-link-page] {
    row of blank space above Add by hand. The live region stays rendered. */
 .add-sheet #search-status:empty { min-height: 0; }
 .add-sheet #search-results:empty { display: none; }
-/* Two short fields share a row at every width (the sheet is phone-narrow). */
-.add-form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); align-items: start; }
 .review-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 .review-head { display: grid; gap: var(--space-sm); }
 .review-head .hint { margin: 0; }
@@ -760,24 +753,15 @@ a.button-tint[data-open-link-page] {
 }
 
 /* One store's inline editor: its link, and your override for basket items. */
-.review-edit { display: grid; gap: var(--gap); padding: var(--space-md); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.review-edit { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 .review-edit .hint { margin: 0; }
-.review-edit .field-label :is(.field, .select-native) { font-weight: 400; }
-.review-edit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
 .review-edit-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-sm); }
 .review-edit-actions > button { min-height: var(--primary-h); font-size: var(--font-label); }
 .review-edit-status:empty { display: none; }
 /* The item sheet's Fallback if short page: a flat form, no nested card. */
 .fallback-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 .fallback-form .hint { margin: 0; }
-.fallback-form .field-label :is(.field, .select-native) { font-weight: 400; }
 .review-add { display: grid; gap: var(--space-xs); }
-.review-add-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: var(--space-sm); }
-@media (max-width: 560px) {
-  .review-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .review-edit-grid > :last-child { grid-column: 1 / -1; }
-  .review-add-row { grid-template-columns: minmax(0, 1fr); }
-}
 
 .review-evidence { border-top: 1px solid var(--line-muted); }
 .review-evidence-body { display: grid; gap: var(--space-sm); padding-bottom: var(--space-sm); font-size: var(--font-label); }
@@ -868,7 +852,6 @@ a.button-tint[data-open-link-page] {
    switches as label-left rows, "what will run" as one muted paragraph. */
 .fill-options .stores-dialog-body, .store-sheet .stores-dialog-body,
 .store-logins-sheet .stores-dialog-body, .email-sheet .stores-dialog-body { display: grid; gap: var(--space-md); }
-.fill-options .flag-row { min-height: var(--row-sm); justify-content: space-between; }
 .fill-options .panel-status[hidden] { display: none; }
 .fill-plan, .store-sheet-section, .sheet-section { display: grid; gap: var(--space-sm); }
 .store-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }

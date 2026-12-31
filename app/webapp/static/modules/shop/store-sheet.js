@@ -13,9 +13,10 @@
 // Every change saves as it happens (design.md "settings group"); Done closes.
 // The sheet lives at <body> level, outside .app, so it carries its own
 // listeners and re-renders Shop through core's render().
+import { bindNumberRow } from "../../_vendored/controls/row-control/number-row.js";
 import { storeLabel } from "./automation.js";
 import { c, items, render, saveShoppingState, state } from "../core.js";
-import { esc, icon } from "../dom.js";
+import { esc, icon, numberRow, rowGroup } from "../dom.js";
 import { metaLine } from "../rows.js";
 import { dialogShell } from "../stores/dialog.js";
 
@@ -32,7 +33,6 @@ function sheet() {
     done.disabled = false;
     done.addEventListener("click", () => shell.close());
     shell.addEventListener("click", onClick);
-    shell.addEventListener("change", onChange);
     shell.addEventListener("close", () => {
       document.querySelector(`#pane-shopping details[data-store="${CSS.escape(current)}"] [data-store-sheet]`)?.focus();
     });
@@ -65,10 +65,8 @@ function paint() {
   d.querySelector(".stores-dialog-body").innerHTML = `
     <section class="store-sheet-section" aria-labelledby="store-sheet-cart">
       <h3 class="overline" id="store-sheet-cart">Already in cart</h3>
-      <div class="two">
-        <label class="field-label">Items<input class="field" data-action="offset-items" type="number" min="0" value="${Number(offset.items || 0)}"></label>
-        <label class="field-label">Units<input class="field" data-action="offset-units" type="number" min="0" value="${Number(offset.units || 0)}"></label>
-      </div>
+      ${rowGroup(numberRow("Items", "offset-items-error", Number(offset.items || 0), `data-action="offset-items"`)
+        + numberRow("Units", "offset-units-error", Number(offset.units || 0), `data-action="offset-units"`))}
     </section>
     ${extras.length ? `<section class="store-sheet-section" aria-labelledby="store-sheet-added">
       <div class="store-sheet-head">
@@ -78,13 +76,12 @@ function paint() {
       <ul class="action-rows">${extraRows}</ul>
     </section>` : ""}
     <button type="button" class="button-surface btn-block" data-track="store.unmark-all" data-store-unmark${got ? "" : " disabled"}>Unmark all${got ? ` (${got})` : ""}</button>`;
+  for (const input of d.querySelectorAll(".settings-row-input")) bindNumberRow(input, (n) => saveOffset(input.dataset.action, n));
 }
 
-function onChange(event) {
-  const action = event.target.dataset.action;
-  if (action !== "offset-items" && action !== "offset-units") return;
+function saveOffset(action, n) {
   const offset = (state.shopping.offsets[current] ||= { items: 0, units: 0 });
-  offset[action === "offset-items" ? "items" : "units"] = Number(event.target.value || 0);
+  offset[action === "offset-items" ? "items" : "units"] = n;
   saveShoppingState();
   render();
 }

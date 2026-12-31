@@ -5,7 +5,7 @@
 // not the item's own buy link) and flags a link that isn't a product page.
 import { fetchJson, itemUrl, jsonInit } from "../api.js";
 import { state } from "../core.js";
-import { esc, icon } from "../dom.js";
+import { esc, icon, fieldRow, pickRow, rowGroup } from "../dom.js";
 import { setDialogStatus } from "../stores/dialog.js";
 import { local, storeName } from "../stores/state.js";
 
@@ -45,16 +45,12 @@ export function paintFallbackPage(dialog, record) {
   if (fallback && !stores.some((s) => s.key === fallback.store)) stores.push({ key: fallback.store, name: fallback.store });
   dialog.querySelector('[data-page="fallback"]').innerHTML = `<form class="fallback-form" data-fallback-form novalidate>
       <p class="hint">When this item is short at its store, the cart run sends the missing units here.</p>
-      <label class="field-label">Fallback store
-        <select class="select-native" data-track="fallback.store" name="fallback-store" data-fallback-store>
+      ${rowGroup(pickRow("Fallback store", `<select class="settings-row-select" data-track="fallback.store" name="fallback-store" data-fallback-store>
           <option value="">None</option>
           ${stores.map((s) => `<option value="${esc(s.key)}"${fallback?.store === s.key ? " selected" : ""}>${esc(s.name)}</option>`).join("")}
-        </select>
-      </label>
-      <label class="field-label">Fallback product link
-        <input class="field" name="fallback-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-               placeholder="https://…" value="${esc(fallback?.url || "")}" data-fallback-url>
-      </label>
+        </select>`)
+        + fieldRow("Fallback link", `<input class="row-control-input" name="fallback-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+          placeholder="https://…" value="${esc(fallback?.url || "")}" data-fallback-url>`))}
       ${flagMarkup(fallback)}
       <div class="review-edit-actions">
         <button type="submit" class="button-tint" data-track="fallback.save">Save fallback</button>

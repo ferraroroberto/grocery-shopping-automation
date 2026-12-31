@@ -169,7 +169,7 @@ def _quick_add_extra(group):
 
 def _toggle_store_sheet_edit(store_sheet, group):
     store_sheet.locator("[data-action='offset-items']").fill("2")
-    store_sheet.locator("[data-action='offset-items']").dispatch_event("change")
+    store_sheet.locator("[data-action='offset-items']").press("Enter")
     assert group.locator("[data-store-sheet] .sheet-link-value").inner_text() == "2 already in cart"
     # No Remove at rest; the Edit toggle in the Added here header reveals it,
     # and removing the last quick-add leaves edit mode.

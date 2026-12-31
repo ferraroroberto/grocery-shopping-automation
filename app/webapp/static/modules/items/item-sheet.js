@@ -14,7 +14,7 @@ import { showToast } from "../../_vendored/surfaces/toast/toast.js";
 import { fetchJson, itemUrl, jsonInit } from "../api.js";
 import { confirmSheet } from "../confirm.js";
 import { c, render, state } from "../core.js";
-import { esc, icon, pickerMarkup, syncPicker, text } from "../dom.js";
+import { esc, icon, pickerMarkup, syncPicker, text, fieldRow, rowGroup } from "../dom.js";
 import { rowLink, stepper } from "../rows.js";
 import { fallbackSummary, onFallbackClick, onFallbackSubmit, paintFallbackPage } from "./fallback.js";
 import { dialogShell, setDialogStatus } from "../stores/dialog.js";
@@ -129,19 +129,13 @@ function paintFieldPages() {
     pickerMarkup("lugar", "Zone", options(summary.zones, value("lugar")), value("lugar"), "New zone…");
   d.querySelector('[data-page="store"]').innerHTML =
     pickerMarkup("super", "Store", options(summary.supermarkets, value("super")), value("super"), "New store…");
-  d.querySelector('[data-page="link"]').innerHTML = `<label class="field-label">Buy link
-      <input class="field" name="buscador" value="${esc(value("buscador"))}" placeholder="https://…"
-             inputmode="url" autocomplete="off" spellcheck="false" data-sheet-field="buscador">
-    </label>
+  const field = (name, label, attrs = "") => rowGroup(fieldRow(label,
+    `<input class="row-control-input" name="${name}" value="${esc(value(name))}" autocomplete="off" data-sheet-field="${name}" ${attrs}>`));
+  d.querySelector('[data-page="link"]').innerHTML = `${field("buscador", "Buy link", `placeholder="https://…" inputmode="url" spellcheck="false"`)}
     <span data-open-link-page></span>`;
-  d.querySelector('[data-page="pack"]').innerHTML = `<label class="field-label">Units per pack
-      <input class="field" name="units_per_pack" value="${esc(value("units_per_pack"))}" placeholder="1" inputmode="decimal"
-             autocomplete="off" data-sheet-field="units_per_pack">
-    </label>
+  d.querySelector('[data-page="pack"]').innerHTML = `${field("units_per_pack", "Units per pack", `placeholder="1" inputmode="decimal"`)}
     <p class="hint">How many of the units you count one store pack holds (a 1 kg bag of apples is about 5). The cart buys whole packs, rounded up. Leave empty for 1.</p>`;
-  d.querySelector('[data-page="name"]').innerHTML = `<label class="field-label">Name
-      <input class="field" name="comida" value="${esc(value("comida"))}" autocomplete="off" data-sheet-field="comida" required>
-    </label>`;
+  d.querySelector('[data-page="name"]').innerHTML = field("comida", "Name", "required");
 }
 
 function paintSteppers() {
