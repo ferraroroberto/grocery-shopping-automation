@@ -338,7 +338,7 @@ record = "https://github.com/ferraroroberto/grocery-shopping-automation/issues/2
 
 [[design.accepted]]
 check  = "vendored-tokens"
-detail = "undefined, component fallback used: row-control --icon-btn-gap (16px) | not in the README token table (fix upstream in project-scaffolding): action-row reads --hit-min; build-watch reads --bg, --icon-btn-box, --tabbar-bg; chip reads --state-hover; empty-state reads --card-off; nav reads --ink, --nav-fade-on, --pill-w, --pill-x; rec-wave reads --rec-wave-height; row-control reads --font-body, --font-body-sm, --hit-min, --icon-btn-box, --icon-btn-gap, --icon-inline, --icon-title, --row-muted-hover, --settings-pad, --space-sm; settings-group reads --icon-btn-box; toast reads --layout-rail"
+detail = "undefined, component fallback used: row-control --icon-btn-gap (16px) | not in the README token table (fix upstream in project-scaffolding): action-row reads --hit-min; build-watch reads --bg, --icon-btn-box, --tabbar-bg; chip reads --state-hover; empty-state reads --card-off; nav reads --ink, --nav-fade-on, --pill-w, --pill-x; rec-wave reads --rec-wave-height; row-control reads --font-body, --font-body-sm, --hit-min, --icon-btn-box, --icon-btn-gap, --icon-inline, --icon-title, --row-muted-hover, --settings-pad, --space-sm; settings-group reads --icon-btn-box"
 reason = "the vendored row-control's README token table is incomplete and its icon-button gap falls back to the component's own 16px; both are fixed upstream, never in the app"
 # term-app-exempt: this repo's own issue or storage key
 record = "https://github.com/ferraroroberto/project-scaffolding/issues/1644"
