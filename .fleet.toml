@@ -330,17 +330,11 @@ record = "https://github.com/ferraroroberto/grocery-shopping-automation/issues/2
 
 [[design.accepted]]
 check  = "vendored-tokens"
-detail = "undefined, component fallback used: row-control --icon-btn-gap (16px) | not in the README token table (fix upstream in project-scaffolding): action-row reads --hit-min; build-watch reads --bg, --icon-btn-box, --tabbar-bg; empty-state reads --card-off; nav reads --ink, --nav-fade-on, --pill-w, --pill-x; rec-wave reads --rec-wave-height; row-control reads --font-body, --font-body-sm, --hit-min, --icon-btn-box, --icon-btn-gap, --icon-inline, --icon-title, --row-muted-hover, --settings-pad, --space-sm; settings-group reads --icon-btn-box; toast reads --layout-rail"
+detail = "undefined, component fallback used: row-control --icon-btn-gap (16px) | not in the README token table (fix upstream in project-scaffolding): action-row reads --hit-min; build-watch reads --bg, --icon-btn-box, --tabbar-bg; chip reads --state-hover; empty-state reads --card-off; nav reads --ink, --nav-fade-on, --pill-w, --pill-x; rec-wave reads --rec-wave-height; row-control reads --font-body, --font-body-sm, --hit-min, --icon-btn-box, --icon-btn-gap, --icon-inline, --icon-title, --row-muted-hover, --settings-pad, --space-sm; settings-group reads --icon-btn-box; toast reads --layout-rail"
 reason = "the vendored row-control's README token table is incomplete and its icon-button gap falls back to the component's own 16px; both are fixed upstream, never in the app"
 # term-app-exempt: this repo's own issue or storage key
 record = "https://github.com/ferraroroberto/project-scaffolding/issues/1644"
 
-[[design.accepted]]
-check  = "token-values"
-detail = "1 design token(s) off the spec (design.md Colors): --muted (dark) is var(--row-muted-hover), colors.fg-muted is #7d8590"
-reason = "the vendored row CSS steps --muted toward the ink only while a row is filled, to hold 4.5:1; the app's own token is on spec"
-# term-app-exempt: this repo's own issue or storage key
-record = "https://github.com/ferraroroberto/project-scaffolding/issues/1644"
 
 # [design.review] -- the rendered design review's walk (fleet-config
 # skills/_lib/design_review, docs/skills/design-review-core.md "Two legs, two interpreters").
