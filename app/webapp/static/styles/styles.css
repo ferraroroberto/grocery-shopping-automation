@@ -106,7 +106,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 :is(.store-chip, .button-surface)::before {
   content: "";
   position: absolute;
-  inset: calc((var(--control-h) - var(--hit-min)) / 2);
+  inset: calc((var(--control-h) - var(--hit-min)) / 2 - 1px);  /* insets count inside the 1px border */
 }
 /* Read by assistive tech, never drawn (a table header, a copy buffer). */
 .visually-hidden {
