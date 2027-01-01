@@ -226,6 +226,9 @@ main.app > .pane { display: grid; grid-template-columns: minmax(0, 1fr); gap: va
 /* Bare rows in a disclosure body bleed to its edges: the row's own 14px inset
    (4px + the main button's 10px) lines the text up with the body's. */
 .collapse-body > .action-rows { margin-inline: -14px; }
+/* Rows that end the card sit on its edge. */
+.collapse-body:has(> .action-rows:last-child) { padding-bottom: 0; }
+.card--collapsible:has(> .collapse-body > .action-rows:last-child) { overflow: hidden; }
 /* The stepper: − value +, each button a real 44px square, the value between
    them in tabular figures — narrow enough that the name keeps the row. */
 .stepper { display: flex; align-items: center; }
