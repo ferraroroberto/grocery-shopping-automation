@@ -16,7 +16,8 @@ security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha =
 design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "docs/ratchets/web/design-lint-ratchet.md" }
 single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
 home-head = { src = "app/webapp/static/_vendored/shell/home-head", sha = "1d30f1d68b80920362182823b108a59ee73fe12e", dest = "app/webapp/static/_vendored/shell/home-head" }
-icon-button = { src = "app/webapp/static/_vendored/controls/icon-button", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/icon-button" }
+icon-button = { src = "app/webapp/static/_vendored/controls/icon-button", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/icon-button" }
+tokens = { src = "app/webapp/static/_vendored/shell/tokens", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/shell/tokens" }
 modal = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/surfaces/modal" }
 sign-in = { src = "app/webapp/static/_vendored/access/sign-in", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/access/sign-in" }
 select-native = { src = "app/webapp/static/_vendored/controls/select-native", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/select-native" }
@@ -27,9 +28,9 @@ switch = { src = "app/webapp/static/_vendored/controls/switch", sha = "48b1b06f3
 disclosure = { src = "app/webapp/static/_vendored/surfaces/disclosure", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/disclosure" }
 card = { src = "app/webapp/static/_vendored/surfaces/card", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/card" }
 empty-state = { src = "app/webapp/static/_vendored/surfaces/empty-state", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/empty-state" }
-chip = { src = "app/webapp/static/_vendored/controls/chip", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/chip" }
-segmented = { src = "app/webapp/static/_vendored/controls/segmented", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/segmented" }
-action-row = { src = "app/webapp/static/_vendored/controls/action-row", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/action-row" }
+chip = { src = "app/webapp/static/_vendored/controls/chip", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/chip" }
+segmented = { src = "app/webapp/static/_vendored/controls/segmented", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/segmented" }
+action-row = { src = "app/webapp/static/_vendored/controls/action-row", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/action-row" }
 surface_capture = { src = "tests/e2e/_surface.py", sha = "c52594aa8229d12e99c71e7553bb392eae65ec15", dest = "tests/e2e/_surface.py" }
 geometry = { src = "tests/e2e/_geometry.py", sha = "3af2ddd093e691c69e931df6c9414ca5471161cc", dest = "tests/e2e/_geometry.py" }
 text-size = { src = "app/webapp/static/_vendored/shell/text-size", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
@@ -48,8 +49,8 @@ webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d
 paced_browser = { src = "tests/e2e/_paced_browser.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_paced_browser.py" }
 webapp_serve = { src = "app/webapp/serve.py", sha = "0b042f2c679a234c62b96f005e62dae5d3075a73", dest = "app/webapp/serve.py" }
 google-connection = { src = "app/webapp/static/_vendored/access/google-connection", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/access/google-connection" }
-settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
-row-control = { src = "app/webapp/static/_vendored/controls/row-control", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/controls/row-control" }
+settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
+row-control = { src = "app/webapp/static/_vendored/controls/row-control", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/row-control" }
 security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/access/security-settings" }
 clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "6431902", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "6431902", dest = "docs/ratchets/machine/port-host-ratchet.md" }
@@ -329,17 +330,11 @@ record = "https://github.com/ferraroroberto/grocery-shopping-automation/issues/2
 
 [[design.accepted]]
 check  = "vendored-tokens"
-detail = "undefined, component fallback used: row-control --icon-btn-gap (16px) | not in the README token table (fix upstream in project-scaffolding): action-row reads --hit-min; build-watch reads --bg, --icon-btn-box, --tabbar-bg; empty-state reads --card-off; nav reads --ink, --nav-fade-on, --pill-w, --pill-x; rec-wave reads --rec-wave-height; row-control reads --font-body, --font-body-sm, --hit-min, --icon-btn-box, --icon-btn-gap, --icon-inline, --icon-title, --row-muted-hover, --settings-pad, --space-sm; settings-group reads --icon-btn-box; toast reads --layout-rail"
+detail = "undefined, component fallback used: row-control --icon-btn-gap (16px) | not in the README token table (fix upstream in project-scaffolding): action-row reads --hit-min; build-watch reads --bg, --icon-btn-box, --tabbar-bg; chip reads --state-hover; empty-state reads --card-off; nav reads --ink, --nav-fade-on, --pill-w, --pill-x; rec-wave reads --rec-wave-height; row-control reads --font-body, --font-body-sm, --hit-min, --icon-btn-box, --icon-btn-gap, --icon-inline, --icon-title, --row-muted-hover, --settings-pad, --space-sm; settings-group reads --icon-btn-box; toast reads --layout-rail"
 reason = "the vendored row-control's README token table is incomplete and its icon-button gap falls back to the component's own 16px; both are fixed upstream, never in the app"
 # term-app-exempt: this repo's own issue or storage key
 record = "https://github.com/ferraroroberto/project-scaffolding/issues/1644"
 
-[[design.accepted]]
-check  = "token-values"
-detail = "1 design token(s) off the spec (design.md Colors): --muted (dark) is var(--row-muted-hover), colors.fg-muted is #7d8590"
-reason = "the vendored row CSS steps --muted toward the ink only while a row is filled, to hold 4.5:1; the app's own token is on spec"
-# term-app-exempt: this repo's own issue or storage key
-record = "https://github.com/ferraroroberto/project-scaffolding/issues/1644"
 
 # [design.review] -- the rendered design review's walk (fleet-config
 # skills/_lib/design_review, docs/skills/design-review-core.md "Two legs, two interpreters").
