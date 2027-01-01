@@ -189,7 +189,7 @@ _DIALOG_CONTROLS_PROBE = r"""(id) => {
   const tiers = {
     primary: ['--accent-fill', '--accent-fg', '--accent-border-strong'],
     tint: ['--accent-soft', '--accent-text', '--accent-border-soft'],
-    surface: ['--input-bg', document.documentElement.dataset.theme === 'dark' ? '--ink' : '--muted', '--line'],
+    surface: ['--input-bg', '--ink', '--line'],
     disabled: ['--input-bg', '--muted', '--line'],
     danger: ['--card', '--danger-text', '--deficit'],
   };
