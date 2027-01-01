@@ -169,7 +169,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
    page header (vendored home-head) sets its own 52px row and a Settings group's
    rows carry their own inset — this rule loads after all three, so it must not
    re-add padding to any. */
-.card:not(.card--collapsible):not(.home-head):not(.settings-group) { padding: var(--space-md); }
+.card:not(.card--collapsible):not(.home-head):not(.settings-group):not(.action-list) { padding: var(--space-md); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .card-title {
   margin: 0;
@@ -422,8 +422,11 @@ textarea { min-height: 150px; padding: 10px; resize: vertical; }
    action, then the footer row to the Benchmark sheet on a hairline. */
 .stores-glance > * + * { margin-top: var(--gap); }
 .stores-glance p { margin-bottom: 0; }
-.stores-glance-foot, .carts-glance-foot { margin-bottom: calc(-1 * var(--space-xs)); border-top: 1px solid var(--line-muted); }
-.stores-glance-foot .action-row, .carts-glance-foot .action-row { padding: 0; }
+/* Rows at the foot of a padded card run to its edges, so their fill does too. */
+.stores-glance-foot, .carts-glance-foot { margin-inline: calc(-1 * var(--space-md)); border-top: 1px solid var(--line-muted); }
+.stores-glance-foot .action-row, .carts-glance-foot .action-row { padding: 0 var(--space-md); }
+.stores-glance-foot, .this-week-rows { margin-bottom: calc(-1 * var(--space-md)); }
+.card:has(> :is(.stores-glance-foot, .this-week-rows)) { overflow: hidden; }
 .panel-status.warn { color: var(--attention); display: flex; align-items: center; gap: var(--space-xs); }
 .panel-status.warn .icon { width: var(--icon-inline); height: var(--icon-inline); }
 
@@ -779,8 +782,8 @@ a.button-tint[data-open-link-page] {
 /* The This week card: four link rows under its title, their text on the
    card's text edge like the glance footers, each value in its tone. */
 .this-week > * + * { margin-top: var(--gap); }
-.this-week-rows { margin-bottom: calc(-1 * var(--space-xs)); }
-.this-week-rows .action-row { padding: 0; }
+.this-week-rows { margin-inline: calc(-1 * var(--space-md)); }
+.this-week-rows .action-row { padding: 0 var(--space-md); }
 /* Nothing under the search until something is typed: no empty grid track. */
 #pane-inventory .pane-body:empty { display: none; }
 
@@ -793,7 +796,6 @@ a.button-tint[data-open-link-page] {
 .voice-glance .panel-status:empty { display: none; }
 .carts-stores .action-row, .voice-glance-rows .action-row { padding: 0; }
 .carts-stores .action-row-main, .voice-glance-rows .action-row-main { padding-inline: 0; cursor: default; }
-.carts-stores .action-row-main:active, .voice-glance-rows .action-row-main:active { background: transparent; }
 .carts-actions, .voice-actions { display: grid; gap: var(--space-sm); }
 .carts-actions > [hidden], .voice-actions > [hidden] { display: none; }
 /* Redo and Cancel both hidden (most of the time): no empty slot in the glance. */
@@ -833,7 +835,6 @@ a.button-tint[data-open-link-page] {
 .checklist-items { padding-block: var(--space-xs); }
 .checklist-items .action-row { min-height: var(--row-sm); padding: 0; }
 .checklist-items .action-row-main { padding-inline: 0; cursor: default; }
-.checklist-items .action-row-main:active { background: transparent; }
 .checklist-items .action-row-trail { margin-right: 0; }
 /* The Done control scrolls the next zone's header to the top: the margin keeps it
    clear of the sticky top tab bar (54px) that a non-touch window shows. */
@@ -898,7 +899,6 @@ section:has(> .auto-update-row[hidden]) { display: none; }
    plain, an exception as a chip), then the two actions. */
 .login-rows .action-row { padding: 0; }
 .login-rows .action-row-main { padding-inline: 0; cursor: default; }
-.login-rows .action-row-main:active { background: transparent; }
 .login-rows .action-row-trail { margin-right: 0; }
 .login-ok { color: var(--muted); font-size: var(--font-body-sm); font-weight: 400; }
 .logins-actions { display: grid; gap: var(--space-sm); }
