@@ -1,4 +1,6 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {"key": "contract: button-padding @ app/webapp/static/styles/styles.css", "items": {"--space-md": 4, "0": 4, "a.button-tint": 1, "at": 4, "button": 4, "candidate-confirm": 2, "candidate-confirm-add": 1, "candidate-confirm-new": 1, "confirm-dialog": 1, "data-open-link-page": 1, "detail-save-btn": 1, "item-sheet-delete": 1, "on": 4, "overridden": 4, "padding": 8, "s": 4, "shared": 4, "status FAIL": 1, "styles.css": 4, "var": 4}}
+  ]
 }
